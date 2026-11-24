@@ -1,0 +1,45 @@
+{
+  "vad-ar-kompetens": {
+    "title": "Vad är kompetens? Betydelse och exempel i arbetslivet",
+    "summary": "Vad kompetens betyder: kunskaper, färdigheter och egenskaper, formell och reell kompetens, och exempel från vardagen och tiden utanför jobb.",
+    "category_key": "self-awareness",
+    "subcategory": "kompetens",
+    "tags": ["kompetens", "reell kompetens", "formell kompetens", "överförbara kompetenser", "färdigheter"],
+    "difficulty": "easy",
+    "energy_level": "low",
+    "related_article_slugs": ["kompetensinventering-guide", "vilka-kompetenser-har-jag", "personliga-egenskaper-exempel", "validering-av-yrkeskunskaper"],
+    "related_tools": ["/skills-gap-analysis"],
+    "checklist": [
+      "Skriv ner tre saker du gjort det senaste året, även obetalda",
+      "Skriv vad varje sak krävde av dig",
+      "Sortera i kunskap, färdighet, erfarenhet och egenskap",
+      "Välj ett jobb och markera vilka punkter som passar",
+      "Hitta ett konkret exempel till varje punkt"
+    ],
+    "actions": [
+      { "href": "/skills-gap-analysis", "label": "Se vad som skiljer dig från ditt drömjobb", "type": "primary" }
+    ]
+  },
+  "karriarvagledning": {
+    "title": "Karriärvägledning – var du får den och vad den ger",
+    "summary": "Vad karriärvägledning är, vem som erbjuder den till vuxna, hur länge den pågår och hur du förbereder dig inför samtalet.",
+    "category_key": "career-development",
+    "subcategory": "vagledning",
+    "tags": ["karriärvägledning", "studie- och yrkesvägledning", "Arbetsförmedlingen", "komvux", "omställning"],
+    "difficulty": "medium",
+    "energy_level": "medium",
+    "related_article_slugs": ["karriarplanering-guide", "karriarbyte-guide", "yrkestest-sa-anvander-du-det", "omstallningsstod-nar-du-blivit-uppsagd"],
+    "related_tools": ["/interest-guide", "/career"],
+    "checklist": [
+      "Bestäm vilken aktör som passar din situation",
+      "Skriv din fråga i en mening",
+      "Lista vad du redan vet om dina intressen och din erfarenhet",
+      "Skriv ner det som begränsar, som ork, ekonomi eller språk",
+      "Boka tid och fråga hur länge och hur ofta ni träffas",
+      "Anteckna under samtalet"
+    ],
+    "actions": [
+      { "href": "/interest-guide", "label": "Utforska yrken som passar dig", "type": "primary" }
+    ]
+  }
+}

@@ -1,48 +1,38 @@
 {
-  "arbetsskada-anmalan": {
-    "title": "Arbetsskada – så anmäls den och vad som händer sedan",
-    "summary": "Vad som räknas som arbetsskada, vem som anmäler, vad du själv gör och vilken ersättning som kan finnas från Försäkringskassan och AFA.",
+  "behovsanstallning": {
+    "title": "Behovsanställning – vad det betyder och vad som gäller",
+    "summary": "Behovsanställning är inget eget lagbegrepp. Så hänger den ihop med timanställning och visstid, och vad du bör fråga innan du tackar ja.",
     "category_key": "employment-law",
-    "subcategory": "arbetsskada",
-    "tags": ["arbetsskada", "anmäla arbetsskada", "Försäkringskassan", "AFA Försäkring", "färdolycksfall", "arbetssjukdom"],
-    "difficulty": "medium",
+    "subcategory": "anstallningsformer",
+    "tags": ["behovsanställning", "timanställning", "särskild visstidsanställning", "kollektivavtal", "LAS"],
+    "difficulty": "detailed",
     "energy_level": "low",
-    "related_article_slugs": ["arbetsmiljo-guide", "sjuklon-karens-och-vab", "tillbaka-till-jobb-efter-sjukskrivning", "kollektivavtal-vad-det-betyder"],
+    "related_article_slugs": ["timanstalld-vad-galler", "anstallningsformer-guide", "las-anstallningsavtal", "sjuklon-karens-och-vab"],
     "related_tools": [],
     "checklist": [
-      "Berätta för din närmaste chef att du skadat dig",
-      "Sök vård och säg att skadan hänger ihop med jobbet",
-      "Skriv ner vad som hände med datum och plats",
-      "Spara läkarintyg, kvitton och foton",
-      "Fråga arbetsgivaren om anmälan är gjord",
-      "Ansök om ersättning hos Försäkringskassan",
-      "Kolla om arbetsgivaren har kollektivavtal och anmäl till AFA"
+      "Hitta ditt anställningsavtal och läs vilken form det har",
+      "Skriv ner vad som gäller om du tackar nej till ett pass",
+      "Fråga hur sjuklön och semester fungerar för dig",
+      "Be om svaren skriftligt",
+      "Berätta för din a-kassa om alla pass du jobbar"
     ],
     "actions": [
-      { "href": "/knowledge-base/article/hitta-kollektivavtal-pa-arbetsplatsen", "label": "Ta reda på om ditt jobb har kollektivavtal", "type": "primary" }
+      { "href": "/job-search", "label": "Sök jobb som passar dig", "type": "primary" }
     ]
   },
-  "jobbmassa": {
-    "title": "Jobbmässa – så förbereder du dig och får ut något av den",
-    "summary": "Så hittar du en jobbmässa, förbereder dig lagom, tar dig igenom dagen med begränsad ork och följer upp efteråt.",
-    "category_key": "networking",
-    "subcategory": "jobbmassor",
-    "tags": ["jobbmässa", "rekryteringsmässa", "arbetsmarknadsdag", "nätverka", "förberedelse"],
-    "difficulty": "easy",
-    "energy_level": "medium",
-    "related_article_slugs": ["natverka-for-jobb", "fragor-att-stalla-till-arbetsgivaren", "beratta-om-dig-sjalv", "folja-upp-din-ansokan"],
-    "related_tools": ["/cv"],
-    "checklist": [
-      "Hitta en mässa och se vilka företag som kommer",
-      "Välj tre företag du vill prata med",
-      "Skriv en kort presentation av dig själv och öva högt",
-      "Förbered en fråga per företag",
-      "Packa CV, något att skriva på och vatten",
-      "Bestäm hur länge du stannar och var du kan vila",
-      "Skicka uppföljning inom en dag eller två"
-    ],
+  "lattsvenska-behovsanstallning": {
+    "title": "Vad betyder behovsanställning? Enkel förklaring",
+    "summary": "Vad behovsanställning betyder på lätt svenska: när du jobbar, vad avtalet säger och vad du ska fråga arbetsgivaren.",
+    "category_key": "easy-swedish",
+    "subcategory": "anstallning",
+    "tags": ["behovsanställning", "timanställd", "anställningsavtal", "lättläst"],
+    "difficulty": "easy-swedish",
+    "energy_level": "low",
+    "related_article_slugs": ["behovsanstallning", "lattsvenska-timanstallning", "lattsvenska-anstallningsavtal", "lattsvenska-tillsvidareanstallning"],
+    "related_tools": [],
+    "checklist": [],
     "actions": [
-      { "href": "/cv", "label": "Gör ditt CV redo för mässan", "type": "primary" }
+      { "href": "/job-search", "label": "Sök jobb som passar dig", "type": "primary" }
     ]
   }
 }

@@ -1,4 +1,4 @@
-# Alla 329 slugs som redan finns i prod-tabellen articles.
+# Alla 337 slugs som redan finns i prod-tabellen articles.
 
 a-kassa-sa-fungerar-det                       employment-law      Hur fungerar a-kassan? Medlemskap, villkor och ansökan
 a-kassa-utan-facket                           employment-law      A-kassa utan fack – så går du med i bara a-kassan
@@ -23,10 +23,11 @@ arbetsmiljo-guide                             job-market          Förstå din f
 arbetsmiljo-kultur-guide                      job-market          Arbetsmiljö och kultur – hitta rätt företag för dig
 arbetsprov-och-case                           interview           Arbetsprov och case – vad de bedömer, och var gränsen går
 arbetspsykologiska-tester                     interview           Arbetspsykologiska tester – exempel och vad de mäter
+arbetsskada-anmalan                           employment-law      Arbetsskada – så anmäls den och vad som händer sedan
 arbetstraning-vad-innebar-det                 accessibility       Arbetsträning – så fungerar det och vilken ersättning du får
 ats-optimering                                job-search          ATS-optimering – få ditt CV förbi datorn
 ats-system-guide                              job-search          ATS-system och CV – så fungerar det och så anpassar du
-ats-system-tips                               job-search          ATS-system: Så tar du dig förbi robotarna
+ats-system-tips                               job-search          CV för ATS-system – så formaterar du det rätt
 autism-och-arbete                             accessibility       Autism och arbete – de dolda kraven i en rekrytering
 avsked-eller-uppsagning                       employment-law      Avsked eller uppsägning – här är skillnaden
 bakgrundskontroll-och-belastningsregistret    employment-law      Bakgrundskontroll – vad får arbetsgivaren kontrollera?
@@ -40,8 +41,8 @@ bild-pa-cv-eller-inte                         job-search          Bild på CV el
 bli-uppsagd-pa-grund-av-arbetsbrist           employment-law      Uppsagd på grund av arbetsbrist – vad du gör nu
 bostadsbidrag-och-boendekostnad               employment-law      Bostadsbidrag och boendekostnad – så funkar det
 branscher-brist                               job-market          Bristyrken i Sverige – så läser du yrkesbarometern
-branschguide-it-tech                          job-market          Branschguide: IT och tech
-branschguide-vard-omsorg                      job-market          Branschguide: Vård och omsorg
+branschguide-it-tech                          job-market          IT-branschen – vilka jobb finns och hur tar du dig in?
+branschguide-vard-omsorg                      job-market          Jobba inom vård och omsorg – yrken och vägen in
 bygg-ditt-personliga-varumarke                digital-presence    Bygg ditt personliga varumärke online
 bygga-natverk-introverta                      networking          Nätverka som introvert – strategier som fungerar
 byta-handlaggare-arbetsformedlingen           job-search          Kan man byta handläggare på Arbetsförmedlingen?
@@ -64,6 +65,7 @@ dolda-jobbmarknaden                           job-market          Den dolda jobb
 dromjobbsanalys                               career-development  Drömjobb – så gör du en drömjobbsanalys steg för steg
 dyslexi-i-ansokan-och-pa-jobbet               accessibility       Dyslexi i ansökan och på jobbet – rätt hjälpmedel
 efter-manga-ar-utan-jobb                      accessibility       Efter många år utan jobb – så går du vidare
+ensam-som-arbetslos                           wellness            Ensam som arbetslös – små sätt att bryta isoleringen
 ersattning-nar-du-borjar-jobba                employment-law      Ersättning när du börjar jobba – så avslutar du den rätt
 ersattning-under-program                      employment-law      Ersättning i Rusta och matcha och andra program
 etableringsersattning                         job-search          Etableringsersättning – ansökan, barntillägg och ändringar
@@ -83,7 +85,7 @@ forsta-veckan-checklista                      getting-started     Komma igång �
 forstarkt-arbetstraning                       accessibility       Förstärkt arbetsträning – skillnaden mot arbetsträning
 fragor-arbetsgivaren-inte-far-stalla          interview           Frågor arbetsgivaren inte borde ställa på intervjun
 fragor-att-stalla-till-arbetsgivaren          interview           Frågor att ställa till arbetsgivaren på en intervju
-framtidens-jobb                               job-market          Framtidens jobb – vilka yrken växer och krymper?
+framtidens-jobb                               job-market          Yrken med framtid – så ser du vilka jobb som växer
 funktionsnedsattning-jobbsokning              accessibility       Jobbsökning med funktionsnedsättning – rättigheter och strategier
 fylla-i-en-digital-ansokan                    job-search          Fylla i en digital jobbansökan – steg för steg
 gig-ekonomin                                  job-market          Gig-ekonomin – frihet eller fälla?
@@ -103,7 +105,7 @@ indragen-sjukersattning                       accessibility       Indragen sjuke
 informationsintervju-guide                    networking          Informationsintervju – din hemliga jobbsökarstrategi
 inkomstforsakring-och-a-kassa                 employment-law      Inkomstförsäkring och a-kassa – så hänger de ihop
 intervju-forberedelser                        interview           Förbered dig inför intervjun – den ultimata guiden
-intervju-fragor                               interview           Vanliga intervjufrågor och hur du svarar
+intervju-fragor                               interview           Vanliga intervjufrågor och hur du svarar på dem
 intervju-pa-engelska                          interview           Intervju på engelska – så förbereder du dig
 intervjutraning-sa-ovar-du                    interview           Intervjuträning – så övar du inför en intervju
 introduktionsjobb                             employment-law      Introduktionsjobb – vad stödet innebär för dig
@@ -128,19 +130,21 @@ jobba-som-underskoterska                      job-market          Jobba som unde
 jobba-som-vaktare                             job-market          Jobba som väktare – skillnaden mot ordningsvakt
 jobba-som-vaktmastare                         job-market          Jobba som vaktmästare – bredden i uppdraget
 jobbgaranti-for-ungdomar                      job-search          Jobbgarantin för ungdomar – så fungerar den
+jobbmassa                                     networking          Jobbmässa – så förbereder du dig och får ut något av den
 jobbsokar-ordlista                            tools               Jobbsökarens ordlista - viktiga begrepp
 jobbsokning-50-plus                           job-search          Jobbsökning efter 50 – erfarenhet som styrka
 jobbsokning-depression                        wellness            När jobbsökning påverkar din mentala hälsa
 jobbsokning-funktionsnedsattning              accessibility       Jobbsökning med funktionsnedsättning – rättigheter och stöd
 karriarbyte-guide                             career-development  Byta karriär – en komplett guide
 karriarplanering-guide                        career-development  Karriärplanering – så gör du en karriärplan steg för steg
+karriarvagledning                             career-development  Karriärvägledning – var du får den och vad den ger
 karriarvaxling-guide                          career-development  Karriärväxling – så byter du bana
 kladsel-pa-intervju                           interview           Klädsel på intervju – vad ska man ha på sig?
 kollektivavtal-vad-det-betyder                employment-law      Kollektivavtal – vad är det och vad betyder det för dig?
 komma-igang-intro                             getting-started     Komma igång – så funkar portalen
 kommunala-aktivitetsansvaret                  job-search          Kommunala aktivitetsansvaret – stöd när du inte går i skolan
 kompetensbaserad-intervju-star-metoden        interview           STAR-metoden – så svarar du på intervjufrågor
-kompetensinventering-guide                    self-awareness      Kompetensinventering – kartlägg allt du kan
+kompetensinventering-guide                    self-awareness      Kompetensprofil – så dokumenterar och styrker du det du kan
 kompetensportfolj                             job-search          Bygg en kompetensportfölj som imponerar
 kompetensutvardering                          self-awareness      Kompetensinventering och kompetenskartläggning – så gör du
 kompetensutveckling-guide                     career-development  Kompetensutveckling – vad det är och hur du utvecklar din
@@ -155,7 +159,7 @@ latt-svenska-cv                               job-search          Vad är ett CV
 latt-svenska-intervju                         interview           Vad är en jobbintervju? Så går den till
 latt-svenska-personligt-brev                  job-search          Personligt brev på lätt svenska – så skriver du ett
 latt-svenska-soka-jobb                        job-search          Hur söker man jobb? Enkel guide steg för steg
-lattsvenska-a-kassa                           easy-swedish        Vad är a-kassa?
+lattsvenska-a-kassa                           easy-swedish        Vad är a-kassa? Så fungerar den och så går du med
 lattsvenska-adhd-och-jobb                     easy-swedish        ADHD och jobbet – vad kan du göra?
 lattsvenska-aktivitetsstod                    easy-swedish        Vad är aktivitetsstöd?
 lattsvenska-anstallningsavtal                 easy-swedish        Vad är ett anställningsavtal? Enkel förklaring
@@ -182,6 +186,7 @@ lattsvenska-fragor-intervju                   easy-swedish        Vanliga frågo
 lattsvenska-heltid-och-deltid                 easy-swedish        Vad betyder deltid och heltid? Enkel förklaring
 lattsvenska-inkomstforsakring                 easy-swedish        Vad är en inkomstförsäkring? – lättläst
 lattsvenska-intervju                          easy-swedish        Så klarar du jobbintervjun
+lattsvenska-karriarvagledning                 easy-swedish        Vad är karriärvägledning? Enkel förklaring
 lattsvenska-kollektivavtal                    easy-swedish        Vad är ett kollektivavtal? Enkel förklaring
 lattsvenska-kompetens                         easy-swedish        Vad betyder kompetens?
 lattsvenska-lasa-jobbannons                   easy-swedish        Hur läser jag en jobbannons?
@@ -206,9 +211,10 @@ lattsvenska-skulder                           easy-swedish        Vad gör jag o
 lattsvenska-spontanansokan                    easy-swedish        Vad är en spontanansökan? Enkel förklaring
 lattsvenska-tillsvidareanstallning            easy-swedish        Vad betyder tillsvidareanställning? Enkel förklaring
 lattsvenska-timanstallning                    easy-swedish        Vad betyder timanställd? Enkel förklaring
-lattsvenska-tips-bra-cv                       easy-swedish        10 tips för ett bra CV
+lattsvenska-tips-bra-cv                       easy-swedish        Hjälp med CV – 10 enkla tips för ett bra CV
 lattsvenska-uppsagningstid                    easy-swedish        Vad är uppsägningstid? Enkel förklaring
 lattsvenska-vad-ar-cv                         easy-swedish        Vad betyder CV på svenska? Enkel förklaring
+lattsvenska-vad-ar-kompetens                  easy-swedish        Vad är kompetens? Enkel förklaring
 lattsvenska-validering                        easy-swedish        Vad betyder validering? Enkel förklaring
 lattsvenska-varsel                            easy-swedish        Vad är varsel?
 lattsvenska-vikariat                          easy-swedish        Vad betyder vikariat? Enkel förklaring
@@ -257,6 +263,7 @@ professionell-kommunikation                   career-development  Professionell 
 prova-jobb-med-sjukersattning-aktivitetsersattningaccessibility       Vilande sjukersättning – så provar du att jobba
 provanstallning-guide                         employment-law      Provanställning – regler, semester och hur den avslutas
 provjobba-utan-lon                            employment-law      Provjobba utan lön – får man det och vad gäller?
+psykisk-ohalsa-och-jobbsokning                wellness            Söka jobb när du mår psykiskt dåligt
 rattigheter-stod                              accessibility       Dina rättigheter som arbetssökande med stödbehov
 referenser-guide                              job-search          Referenser – så väljer och förbereder du dem
 referenssamtal-guide                          interview           Referenssamtal – frågor, tidpunkt och hur du förbereder dig
@@ -311,6 +318,7 @@ upptack-dina-styrkor                          self-awareness      Vad är dina s
 utan-fast-adress-och-soka-jobb                job-search          Utan fast adress och söker jobb – så löser du posten
 utlandsk-erfarenhet-i-cv                      job-search          CV med utländsk arbetslivserfarenhet – så skriver du
 utvecklingsanstallning                        accessibility       Utvecklingsanställning (lönebidrag för utveckling)
+vad-ar-kompetens                              self-awareness      Vad är kompetens? Betydelse och exempel i arbetslivet
 vad-ska-jag-jobba-med                         self-awareness      Vad ska jag jobba med? Så tar du reda på det
 validera-utlandsk-utbildning                  career-development  Bedömning av utländsk utbildning – så går det till
 validering-av-yrkeskunskaper                  career-development  Validering av yrkeskunskaper – så får du ett intyg

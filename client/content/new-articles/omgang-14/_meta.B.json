@@ -1,0 +1,48 @@
+{
+  "arbetsskada-anmalan": {
+    "title": "Arbetsskada – så anmäls den och vad som händer sedan",
+    "summary": "Vad som räknas som arbetsskada, vem som anmäler, vad du själv gör och vilken ersättning som kan finnas från Försäkringskassan och AFA.",
+    "category_key": "employment-law",
+    "subcategory": "arbetsskada",
+    "tags": ["arbetsskada", "anmäla arbetsskada", "Försäkringskassan", "AFA Försäkring", "färdolycksfall", "arbetssjukdom"],
+    "difficulty": "medium",
+    "energy_level": "low",
+    "related_article_slugs": ["arbetsmiljo-guide", "sjuklon-karens-och-vab", "tillbaka-till-jobb-efter-sjukskrivning", "kollektivavtal-vad-det-betyder"],
+    "related_tools": [],
+    "checklist": [
+      "Berätta för din närmaste chef att du skadat dig",
+      "Sök vård och säg att skadan hänger ihop med jobbet",
+      "Skriv ner vad som hände med datum och plats",
+      "Spara läkarintyg, kvitton och foton",
+      "Fråga arbetsgivaren om anmälan är gjord",
+      "Ansök om ersättning hos Försäkringskassan",
+      "Kolla om arbetsgivaren har kollektivavtal och anmäl till AFA"
+    ],
+    "actions": [
+      { "href": "/knowledge-base/article/hitta-kollektivavtal-pa-arbetsplatsen", "label": "Ta reda på om ditt jobb har kollektivavtal", "type": "primary" }
+    ]
+  },
+  "jobbmassa": {
+    "title": "Jobbmässa – så förbereder du dig och får ut något av den",
+    "summary": "Så hittar du en jobbmässa, förbereder dig lagom, tar dig igenom dagen med begränsad ork och följer upp efteråt.",
+    "category_key": "networking",
+    "subcategory": "jobbmassor",
+    "tags": ["jobbmässa", "rekryteringsmässa", "arbetsmarknadsdag", "nätverka", "förberedelse"],
+    "difficulty": "easy",
+    "energy_level": "medium",
+    "related_article_slugs": ["natverka-for-jobb", "fragor-att-stalla-till-arbetsgivaren", "beratta-om-dig-sjalv", "folja-upp-din-ansokan"],
+    "related_tools": ["/cv"],
+    "checklist": [
+      "Hitta en mässa och se vilka företag som kommer",
+      "Välj tre företag du vill prata med",
+      "Skriv en kort presentation av dig själv och öva högt",
+      "Förbered en fråga per företag",
+      "Packa CV, något att skriva på och vatten",
+      "Bestäm hur länge du stannar och var du kan vila",
+      "Skicka uppföljning inom en dag eller två"
+    ],
+    "actions": [
+      { "href": "/cv", "label": "Gör ditt CV redo för mässan", "type": "primary" }
+    ]
+  }
+}

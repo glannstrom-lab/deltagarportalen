@@ -1,32 +1,42 @@
 {
-  "lattsvenska-vad-ar-kompetens": {
-    "title": "Vad är kompetens? Enkel förklaring",
-    "summary": "Kompetens är det du kan, också från hem, förening och hemland. Lätt svenska: vad ordet betyder och hur du skriver det i ditt CV.",
+  "lattsvenska-yrkesbevis": {
+    "title": "Vad är ett yrkesbevis? Enkel förklaring",
+    "summary": "Vad ett yrkesbevis är, vem som gör bedömningen, skillnaden mot legitimation och vart du vänder dig med utländsk utbildning.",
     "category_key": "easy-swedish",
-    "subcategory": "cv",
-    "tags": ["kompetens", "lättläst", "CV", "nyanländ"],
+    "subcategory": "lattsvenska",
+    "tags": ["yrkesbevis", "lättläst", "validering", "legitimation", "bransch"],
     "difficulty": "easy-swedish",
     "energy_level": "low",
-    "related_article_slugs": ["lattsvenska-kompetens", "kompetensinventering-guide", "lattsvenska-validering", "lattsvenska-vad-ar-cv"],
+    "related_article_slugs": ["validering-av-yrkeskunskaper", "lattsvenska-validering", "yrkesbevis", "lattsvenska-kompetens"],
     "related_tools": ["/cv"],
-    "checklist": [],
+    "checklist": [
+      "Skriv ner vilket yrke du har arbetat i",
+      "Fråga din arbetsförmedlare om det finns en bedömning för yrket",
+      "Fråga vem som gör bedömningen och vad den innehåller",
+      "Kontakta UHR om du har utbildning från ett annat land"
+    ],
     "actions": [
-      { "href": "/cv", "label": "Skriv ner det du kan i ditt CV", "type": "primary" }
+      { "href": "/cv", "label": "Bygg ditt CV med rätt kompetenser", "type": "primary" }
     ]
   },
-  "lattsvenska-karriarvagledning": {
-    "title": "Vad är karriärvägledning? Enkel förklaring",
-    "summary": "Någon hjälper dig tänka på vilket jobb eller vilken utbildning som passar. Lätt svenska: vem som kan hjälpa och hur du förbereder dig.",
+  "lattsvenska-omstallningsstudiestod": {
+    "title": "Vad är omställningsstudiestöd? Enkel förklaring",
+    "summary": "Ett studiestöd från CSN för dig som jobbar och vill studera. Så fungerar det, vem som beslutar och hur du ansöker.",
     "category_key": "easy-swedish",
-    "subcategory": "vagledning",
-    "tags": ["karriärvägledning", "studie- och yrkesvägledning", "lättläst", "nyanländ"],
+    "subcategory": "lattsvenska",
+    "tags": ["omställningsstudiestöd", "lättläst", "CSN", "studier", "omställning"],
     "difficulty": "easy-swedish",
     "energy_level": "low",
-    "related_article_slugs": ["lattsvenska-kompetens", "yrkestest-sa-anvander-du-det", "lattsvenska-arbetsformedlingen", "lattsvenska-validering"],
-    "related_tools": ["/interest-guide"],
-    "checklist": [],
+    "related_article_slugs": ["omstallningsstudiestod", "lattsvenska-omstallningsstod", "omstallningsstod-nar-du-blivit-uppsagd", "studier-med-ersattning"],
+    "related_tools": [],
+    "checklist": [
+      "Läs villkoren på csn.se",
+      "Ta reda på vilken omställningsorganisation du tillhör",
+      "Fråga organisationen vad de tycker om din utbildning",
+      "Ansök hos CSN i god tid"
+    ],
     "actions": [
-      { "href": "/interest-guide", "label": "Hitta yrken som kan passa dig", "type": "primary" }
+      { "href": "/knowledge-base/article/omstallningsstudiestod", "label": "Läs om hur du ansöker", "type": "primary" }
     ]
   }
 }
