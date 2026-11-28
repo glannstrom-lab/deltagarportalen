@@ -1,0 +1,32 @@
+{
+  "lattsvenska-trygghetsanstallning": {
+    "title": "Vad är trygghetsanställning? Enkel förklaring",
+    "summary": "Vad trygghetsanställning är, vem stödet passar och vem som beslutar. Förklarat på lätt svenska, med länk till den vanliga guiden.",
+    "category_key": "easy-swedish",
+    "subcategory": "lonebidrag",
+    "tags": ["trygghetsanställning", "lönebidrag", "Arbetsförmedlingen", "lätt svenska"],
+    "difficulty": "easy-swedish",
+    "energy_level": "low",
+    "related_article_slugs": ["lattsvenska-lonebidrag", "trygghetsanstallning", "lonebidrag-sa-fungerar-det"],
+    "related_tools": [],
+    "checklist": [],
+    "actions": [
+      { "href": "/job-search", "label": "Hitta jobb du kan söka", "type": "primary" }
+    ]
+  },
+  "lattsvenska-sius": {
+    "title": "Vad är SIUS? Enkel förklaring",
+    "summary": "Vad SIUS är, vem som ger stödet och hur du får det. Förklarat på lätt svenska, med skillnaden mot lönebidrag.",
+    "category_key": "easy-swedish",
+    "subcategory": "lonebidrag",
+    "tags": ["SIUS", "stödperson", "introduktion", "lätt svenska"],
+    "difficulty": "easy-swedish",
+    "energy_level": "low",
+    "related_article_slugs": ["sius-stod-vid-introduktion", "lattsvenska-lonebidrag", "arbetshjalpmedel-pa-jobbet"],
+    "related_tools": [],
+    "checklist": [],
+    "actions": [
+      { "href": "/resources", "label": "Hitta fler stöd och resurser", "type": "primary" }
+    ]
+  }
+}

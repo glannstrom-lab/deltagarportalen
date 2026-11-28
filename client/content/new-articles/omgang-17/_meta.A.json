@@ -1,0 +1,32 @@
+{
+  "lattsvenska-gruppintervju": {
+    "title": "Vad är en gruppintervju? Enkel förklaring",
+    "summary": "Vad en gruppintervju är, vilka övningar som kan ingå och hur du beter dig i gruppen. Skrivet på lätt svenska.",
+    "category_key": "easy-swedish",
+    "subcategory": "intervju",
+    "tags": ["gruppintervju", "intervju", "lätt svenska"],
+    "difficulty": "easy-swedish",
+    "energy_level": "low",
+    "related_article_slugs": ["grupperintervju-guide", "lattsvenska-intervju", "lattsvenska-fragor-intervju", "intervju-fragor"],
+    "related_tools": ["/interview-simulator"],
+    "checklist": [],
+    "actions": [
+      { "href": "/interview-simulator", "label": "Öva svaren högt i intervjusimulatorn", "type": "primary" }
+    ]
+  },
+  "lattsvenska-arbetsprov": {
+    "title": "Vad är ett arbetsprov? Enkel förklaring",
+    "summary": "Vad ett arbetsprov är, vilka former det finns och vad du kan fråga innan du börjar. Skrivet på lätt svenska.",
+    "category_key": "easy-swedish",
+    "subcategory": "intervju",
+    "tags": ["arbetsprov", "case", "intervju", "lätt svenska"],
+    "difficulty": "easy-swedish",
+    "energy_level": "low",
+    "related_article_slugs": ["arbetsprov-och-case", "lattsvenska-intervju", "lattsvenska-fragor-intervju", "intervju-fragor"],
+    "related_tools": [],
+    "checklist": [],
+    "actions": [
+      { "href": "/interview-simulator", "label": "Öva att förklara din lösning högt", "type": "primary" }
+    ]
+  }
+}

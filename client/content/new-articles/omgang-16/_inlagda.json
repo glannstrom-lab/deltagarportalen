@@ -1,0 +1,14 @@
+{
+  "_kommentar": "Slugs som apply-new-articles.cjs lagt in i prod. Radera dem igen med `node scripts/apply-new-articles.cjs --rollback --skriv`.",
+  "skrivet": "2026-11-28",
+  "slugs": [
+    "flytta-eller-pendla-for-jobb",
+    "lamna-arbetsformedlingen-nar-du-fatt-jobb",
+    "lattsvenska-offentligt-skyddat-arbete",
+    "lattsvenska-star-metoden",
+    "lattsvenska-styrkor-och-svagheter",
+    "lattsvenska-tacka-nej-till-jobb",
+    "overkvalificerad-for-jobbet",
+    "tacka-nej-till-jobberbjudande"
+  ]
+}

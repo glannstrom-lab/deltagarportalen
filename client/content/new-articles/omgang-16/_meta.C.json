@@ -1,0 +1,37 @@
+{
+  "lamna-arbetsformedlingen-nar-du-fatt-jobb": {
+    "title": "Fått jobb? Så skriver du ut dig från Arbetsförmedlingen",
+    "summary": "Vad du gör med Arbetsförmedlingen, aktivitetsrapporten, programmet och a-kassan när du fått jobb, och vem som avgör vad.",
+    "category_key": "job-search",
+    "subcategory": "arbetsformedlingen",
+    "tags": ["Arbetsförmedlingen", "skriva ut dig", "aktivitetsrapport", "a-kassa", "deltid"],
+    "difficulty": "easy",
+    "energy_level": "low",
+    "related_article_slugs": ["skriva-in-dig-arbetsformedlingen", "aktivitetsrapport-guide", "ersattning-nar-du-borjar-jobba", "nystartsjobb-guide"],
+    "related_tools": [],
+    "checklist": [
+      "Ta reda på om du fortfarande söker jobb",
+      "Fråga din handläggare vad som gäller för jobbet och programmet",
+      "Skriv ut dig på Mina sidor när du inte längre söker jobb",
+      "Meddela din a-kassa, om du har en"
+    ],
+    "actions": [
+      { "href": "/calendar", "label": "Lägg in aktivitetsrapporten i kalendern", "type": "primary" }
+    ]
+  },
+  "lattsvenska-offentligt-skyddat-arbete": {
+    "title": "Vad är OSA? Offentligt skyddat arbete enkelt förklarat",
+    "summary": "Vad OSA är, vem som kan få det och vem som bestämmer. Skrivet på lätt svenska.",
+    "category_key": "easy-swedish",
+    "subcategory": "osa",
+    "tags": ["OSA", "offentligt skyddat arbete", "skyddat arbete", "lätt svenska"],
+    "difficulty": "easy-swedish",
+    "energy_level": "low",
+    "related_article_slugs": ["offentligt-skyddat-arbete", "lattsvenska-lonebidrag", "lattsvenska-kollektivavtal", "lattsvenska-arbetsformedlingen"],
+    "related_tools": [],
+    "checklist": [],
+    "actions": [
+      { "href": "/interest-guide", "label": "Hitta yrken som passar dig", "type": "primary" }
+    ]
+  }
+}

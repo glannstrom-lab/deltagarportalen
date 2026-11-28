@@ -90,6 +90,16 @@ storlek som fungerat. Alla `model: sonnet`, alla i **ett** meddelande så de kö
 parallellt. Exklusiva filer per agent: en `_meta.<BOKSTAV>.json` var,
 landningssideagenten äger `content/tools.json` ensam.
 
+**Ber Mikael om Haiku (omgång 16–17, 2026-11-28):** Haiku duger för lättlästa sidor
+som förenklas ur en redan faktagranskad guide, och för att slipa råd- och intervjusidor.
+På regelsidor hittade Haiku-skribenterna på mindre men strök mer: trygghetsanställning
+gick från 692 till 411 ord. De skrev också texter som motsade sig själva ("vi har inte
+kunnat belägga" och "det jag kunde läsa" i brödtexten), och läste ofta bara sökutdrag
+i stället för hela myndighetssidan. Haiku-faktagranskarna gav ändå användbara fynd,
+men varje fynd måste prövas: två av dem byggde på en dom från 2006 och på ett
+sökutdrag. Lägg alltså regelsidorna i omgången med lättläst-av-befintligt, och skriv in
+i uppdraget att jag- och vi-form om det egna arbetet hör hemma i rapporten, aldrig i texten.
+
 Varje agentuppdrag ska innehålla, ordagrant:
 
 - Läs `BRIEF.md` och `_befintliga-slugs.txt` i sin helhet först.

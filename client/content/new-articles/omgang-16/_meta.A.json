@@ -1,0 +1,37 @@
+{
+  "tacka-nej-till-jobberbjudande": {
+    "title": "Tacka nej till jobberbjudande – så gör du det artigt",
+    "summary": "Så tackar du nej till ett jobb eller en intervju på ett artigt sätt, och varför du ska fråga din handläggare eller a-kassa först.",
+    "category_key": "job-search",
+    "subcategory": "arbetsformedlingen",
+    "tags": ["tacka nej", "jobberbjudande", "Arbetsförmedlingen", "a-kassa", "anvisat arbete"],
+    "difficulty": "medium",
+    "energy_level": "low",
+    "related_article_slugs": ["lampligt-arbete-maste-jag-ta-jobbet", "varning-fran-arbetsformedlingen", "intervju-forberedelser", "a-kassa-sa-fungerar-det"],
+    "related_tools": ["/interview-simulator"],
+    "checklist": [
+      "Skriv upp vilket erbjudande det gäller och när du måste svara",
+      "Fråga din handläggare eller a-kassan innan du säger nej",
+      "Tacka nej skriftligt samma dag om du bestämt dig",
+      "Spara mejl, brev och anteckningar från samtalet"
+    ],
+    "actions": [
+      { "href": "/interview-simulator", "label": "Öva inför nästa intervju", "type": "primary" }
+    ]
+  },
+  "lattsvenska-tacka-nej-till-jobb": {
+    "title": "Hur tackar jag nej till ett jobb?",
+    "summary": "Så tackar du nej till ett jobb på ett bra sätt. Och varför du ska fråga först om du har a-kassa eller är inskriven hos Arbetsförmedlingen.",
+    "category_key": "easy-swedish",
+    "subcategory": "arbetsformedlingen",
+    "tags": ["tacka nej", "jobberbjudande", "lätt svenska", "a-kassa"],
+    "difficulty": "easy-swedish",
+    "energy_level": "low",
+    "related_article_slugs": ["lattsvenska-a-kassa", "lattsvenska-arbetsformedlingen", "lattsvenska-avslag"],
+    "related_tools": [],
+    "checklist": [],
+    "actions": [
+      { "href": "/job-search", "label": "Sök jobb och spara dem du vill söka", "type": "primary" }
+    ]
+  }
+}

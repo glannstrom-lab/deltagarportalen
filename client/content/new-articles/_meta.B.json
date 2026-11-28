@@ -1,38 +1,32 @@
 {
-  "behovsanstallning": {
-    "title": "Behovsanställning – vad det betyder och vad som gäller",
-    "summary": "Behovsanställning är inget eget lagbegrepp. Så hänger den ihop med timanställning och visstid, och vad du bör fråga innan du tackar ja.",
-    "category_key": "employment-law",
-    "subcategory": "anstallningsformer",
-    "tags": ["behovsanställning", "timanställning", "särskild visstidsanställning", "kollektivavtal", "LAS"],
-    "difficulty": "detailed",
-    "energy_level": "low",
-    "related_article_slugs": ["timanstalld-vad-galler", "anstallningsformer-guide", "las-anstallningsavtal", "sjuklon-karens-och-vab"],
-    "related_tools": [],
-    "checklist": [
-      "Hitta ditt anställningsavtal och läs vilken form det har",
-      "Skriv ner vad som gäller om du tackar nej till ett pass",
-      "Fråga hur sjuklön och semester fungerar för dig",
-      "Be om svaren skriftligt",
-      "Berätta för din a-kassa om alla pass du jobbar"
-    ],
-    "actions": [
-      { "href": "/job-search", "label": "Sök jobb som passar dig", "type": "primary" }
-    ]
-  },
-  "lattsvenska-behovsanstallning": {
-    "title": "Vad betyder behovsanställning? Enkel förklaring",
-    "summary": "Vad behovsanställning betyder på lätt svenska: när du jobbar, vad avtalet säger och vad du ska fråga arbetsgivaren.",
+  "lattsvenska-lonegaranti": {
+    "title": "Vad är lönegaranti? Om din arbetsgivare går i konkurs",
+    "summary": "Vad lönegaranti är när arbetsgivaren gått i konkurs, vem som beslutar, vem som betalar och vad du själv gör. Lättläst.",
     "category_key": "easy-swedish",
-    "subcategory": "anstallning",
-    "tags": ["behovsanställning", "timanställd", "anställningsavtal", "lättläst"],
+    "subcategory": "employment-law",
+    "tags": ["lönegaranti", "konkurs", "Skatteverket", "lätt svenska"],
     "difficulty": "easy-swedish",
     "energy_level": "low",
-    "related_article_slugs": ["behovsanstallning", "lattsvenska-timanstallning", "lattsvenska-anstallningsavtal", "lattsvenska-tillsvidareanstallning"],
+    "related_article_slugs": ["lonegaranti-vid-konkurs", "lonen-uteblir-vad-gor-jag", "lattsvenska-a-kassa", "lattsvenska-arbetsformedlingen"],
     "related_tools": [],
     "checklist": [],
     "actions": [
-      { "href": "/job-search", "label": "Sök jobb som passar dig", "type": "primary" }
+      { "href": "/job-search", "label": "Hitta jobb du kan söka", "type": "primary" }
+    ]
+  },
+  "lattsvenska-samhall": {
+    "title": "Vad är Samhall? Enkel förklaring",
+    "summary": "Vad skyddat arbete hos Samhall är, vem som bedömer om det passar dig och varför du inte söker själv. Lättläst.",
+    "category_key": "easy-swedish",
+    "subcategory": "accessibility",
+    "tags": ["Samhall", "skyddat arbete", "Arbetsförmedlingen", "lätt svenska"],
+    "difficulty": "easy-swedish",
+    "energy_level": "low",
+    "related_article_slugs": ["skyddat-arbete-och-samhall", "lattsvenska-offentligt-skyddat-arbete", "lattsvenska-lonebidrag"],
+    "related_tools": ["/interest-guide"],
+    "checklist": [],
+    "actions": [
+      { "href": "/interest-guide", "label": "Hitta yrken som passar dig", "type": "primary" }
     ]
   }
 }

@@ -1,37 +1,32 @@
 {
-  "lattsvenska-etableringsprogrammet": {
-    "title": "Vad är etableringsprogrammet? Enkel förklaring",
-    "summary": "Vad etableringsprogrammet är, vem det är för, vem som bestämmer och var pengarna kommer ifrån. Skrivet på lätt svenska.",
+  "lattsvenska-ipsu": {
+    "title": "Vad är IPSU? Stöd när du går en utbildning",
+    "summary": "Vad IPSU är, vem stödet passar och hur du begär det innan utbildningen börjar. Förklarat på lätt svenska.",
     "category_key": "easy-swedish",
-    "subcategory": "etablering",
-    "tags": ["etableringsprogrammet", "Arbetsförmedlingen", "etableringsersättning", "lätt svenska"],
+    "subcategory": "utbildning",
+    "tags": ["IPSU", "individuellt pedagogiskt stöd", "utbildning", "lätt svenska"],
     "difficulty": "easy-swedish",
     "energy_level": "low",
-    "related_article_slugs": ["etableringsprogrammet", "lattsvenska-etableringsersattning", "lattsvenska-etableringsjobb", "etableringsersattning"],
+    "related_article_slugs": ["individuellt-pedagogiskt-stod", "lattsvenska-arbetshjalpmedel", "lattsvenska-arbetsformedlingen"],
     "related_tools": [],
     "checklist": [],
     "actions": [
-      { "href": "/job-search", "label": "Sök jobb och spara dem du vill söka", "type": "primary" }
+      { "href": "/education", "label": "Titta på utbildningar", "type": "primary" }
     ]
   },
-  "lattsvenska-tillbaka-efter-sjukskrivning": {
-    "title": "Hur börjar jag jobba igen efter sjukskrivning?",
-    "summary": "Så börjar du jobba igen efter sjukskrivning: vad arbetsgivaren gör, vad Försäkringskassan gör och vad du kan be om.",
+  "lattsvenska-utvecklingsanstallning": {
+    "title": "Vad är utvecklingsanställning? Enkel förklaring",
+    "summary": "Vad utvecklingsanställning är, vem som beslutar och varför du pratar med din handläggare först. Förklarat på lätt svenska.",
     "category_key": "easy-swedish",
-    "subcategory": "sjukskrivning",
-    "tags": ["sjukskrivning", "återgång i arbete", "arbetsträning", "lätt svenska"],
+    "subcategory": "lonebidrag",
+    "tags": ["utvecklingsanställning", "lönebidrag", "Arbetsförmedlingen", "lätt svenska"],
     "difficulty": "easy-swedish",
     "energy_level": "low",
-    "related_article_slugs": ["tillbaka-till-jobb-efter-sjukskrivning", "lattsvenska-arbetstraning", "lattsvenska-nar-du-blir-sjuk", "sjuk-nar-du-ar-arbetslos"],
-    "related_tools": ["/wellness"],
-    "checklist": [
-      "Be din arbetsgivare om ett möte om planen för återgång",
-      "Fråga Försäkringskassan var i processen du är",
-      "Gör en anmälan innan du provar att jobba",
-      "Skriv ner hur veckorna känns"
-    ],
+    "related_article_slugs": ["utvecklingsanstallning", "lattsvenska-lonebidrag", "lattsvenska-trygghetsanstallning"],
+    "related_tools": [],
+    "checklist": [],
     "actions": [
-      { "href": "/wellness", "label": "Följ hur du mår under upptrappningen", "type": "primary" }
+      { "href": "/job-search", "label": "Hitta jobb du kan söka", "type": "primary" }
     ]
   }
 }

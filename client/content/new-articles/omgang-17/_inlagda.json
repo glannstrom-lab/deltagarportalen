@@ -1,0 +1,14 @@
+{
+  "_kommentar": "Slugs som apply-new-articles.cjs lagt in i prod. Radera dem igen med `node scripts/apply-new-articles.cjs --rollback --skriv`.",
+  "skrivet": "2026-11-28",
+  "slugs": [
+    "lattsvenska-andra-intervjun",
+    "lattsvenska-arbetsprov",
+    "lattsvenska-gruppintervju",
+    "lattsvenska-kladsel-intervju",
+    "lattsvenska-provjobba",
+    "lattsvenska-sius",
+    "lattsvenska-trygghetsanstallning",
+    "lattsvenska-varfor-vill-du-jobba-hos-oss"
+  ]
+}

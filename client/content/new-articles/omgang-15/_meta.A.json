@@ -1,0 +1,37 @@
+{
+  "lattsvenska-etableringsprogrammet": {
+    "title": "Vad är etableringsprogrammet? Enkel förklaring",
+    "summary": "Vad etableringsprogrammet är, vem det är för, vem som bestämmer och var pengarna kommer ifrån. Skrivet på lätt svenska.",
+    "category_key": "easy-swedish",
+    "subcategory": "etablering",
+    "tags": ["etableringsprogrammet", "Arbetsförmedlingen", "etableringsersättning", "lätt svenska"],
+    "difficulty": "easy-swedish",
+    "energy_level": "low",
+    "related_article_slugs": ["etableringsprogrammet", "lattsvenska-etableringsersattning", "lattsvenska-etableringsjobb", "etableringsersattning"],
+    "related_tools": [],
+    "checklist": [],
+    "actions": [
+      { "href": "/job-search", "label": "Sök jobb och spara dem du vill söka", "type": "primary" }
+    ]
+  },
+  "lattsvenska-tillbaka-efter-sjukskrivning": {
+    "title": "Hur börjar jag jobba igen efter sjukskrivning?",
+    "summary": "Så börjar du jobba igen efter sjukskrivning: vad arbetsgivaren gör, vad Försäkringskassan gör och vad du kan be om.",
+    "category_key": "easy-swedish",
+    "subcategory": "sjukskrivning",
+    "tags": ["sjukskrivning", "återgång i arbete", "arbetsträning", "lätt svenska"],
+    "difficulty": "easy-swedish",
+    "energy_level": "low",
+    "related_article_slugs": ["tillbaka-till-jobb-efter-sjukskrivning", "lattsvenska-arbetstraning", "lattsvenska-nar-du-blir-sjuk", "sjuk-nar-du-ar-arbetslos"],
+    "related_tools": ["/wellness"],
+    "checklist": [
+      "Be din arbetsgivare om ett möte om planen för återgång",
+      "Fråga Försäkringskassan var i processen du är",
+      "Gör en anmälan innan du provar att jobba",
+      "Skriv ner hur veckorna känns"
+    ],
+    "actions": [
+      { "href": "/wellness", "label": "Följ hur du mår under upptrappningen", "type": "primary" }
+    ]
+  }
+}

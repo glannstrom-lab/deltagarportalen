@@ -1,0 +1,32 @@
+{
+  "lattsvenska-varfor-vill-du-jobba-hos-oss": {
+    "title": "Varför vill du jobba hos oss? Så svarar du enkelt",
+    "summary": "Så bygger du ett svar på frågan varför du vill jobba där. Med enkla exempel för butik, lager och vård. På lätt svenska.",
+    "category_key": "easy-swedish",
+    "subcategory": "intervju",
+    "tags": ["varför vill du jobba här", "intervju", "lätt svenska"],
+    "difficulty": "easy-swedish",
+    "energy_level": "low",
+    "related_article_slugs": ["varfor-ska-vi-anstalla-dig", "lattsvenska-fragor-intervju", "fragor-att-stalla-till-arbetsgivaren", "intervju-forberedelser"],
+    "related_tools": ["/interview-simulator"],
+    "checklist": [],
+    "actions": [
+      { "href": "/interview-simulator", "label": "Öva svaret högt i intervjusimulatorn", "type": "primary" }
+    ]
+  },
+  "lattsvenska-andra-intervjun": {
+    "title": "Vad händer på en andra intervju? Enkel förklaring",
+    "summary": "Vad som kan vara annorlunda på en andra intervju, vem som kan sitta med och hur du förbereder dig. På lätt svenska.",
+    "category_key": "easy-swedish",
+    "subcategory": "intervju",
+    "tags": ["andra intervju", "intervju", "lätt svenska"],
+    "difficulty": "easy-swedish",
+    "energy_level": "low",
+    "related_article_slugs": ["panelintervju", "lattsvenska-fragor-intervju", "videointervju-tips", "intervju-fragor"],
+    "related_tools": ["/interview-simulator"],
+    "checklist": [],
+    "actions": [
+      { "href": "/interview-simulator", "label": "Öva ett scenario i intervjusimulatorn", "type": "primary" }
+    ]
+  }
+}

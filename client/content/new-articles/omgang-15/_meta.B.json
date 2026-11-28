@@ -1,0 +1,38 @@
+{
+  "behovsanstallning": {
+    "title": "Behovsanställning – vad det betyder och vad som gäller",
+    "summary": "Behovsanställning är inget eget lagbegrepp. Så hänger den ihop med timanställning och visstid, och vad du bör fråga innan du tackar ja.",
+    "category_key": "employment-law",
+    "subcategory": "anstallningsformer",
+    "tags": ["behovsanställning", "timanställning", "särskild visstidsanställning", "kollektivavtal", "LAS"],
+    "difficulty": "detailed",
+    "energy_level": "low",
+    "related_article_slugs": ["timanstalld-vad-galler", "anstallningsformer-guide", "las-anstallningsavtal", "sjuklon-karens-och-vab"],
+    "related_tools": [],
+    "checklist": [
+      "Hitta ditt anställningsavtal och läs vilken form det har",
+      "Skriv ner vad som gäller om du tackar nej till ett pass",
+      "Fråga hur sjuklön och semester fungerar för dig",
+      "Be om svaren skriftligt",
+      "Berätta för din a-kassa om alla pass du jobbar"
+    ],
+    "actions": [
+      { "href": "/job-search", "label": "Sök jobb som passar dig", "type": "primary" }
+    ]
+  },
+  "lattsvenska-behovsanstallning": {
+    "title": "Vad betyder behovsanställning? Enkel förklaring",
+    "summary": "Vad behovsanställning betyder på lätt svenska: när du jobbar, vad avtalet säger och vad du ska fråga arbetsgivaren.",
+    "category_key": "easy-swedish",
+    "subcategory": "anstallning",
+    "tags": ["behovsanställning", "timanställd", "anställningsavtal", "lättläst"],
+    "difficulty": "easy-swedish",
+    "energy_level": "low",
+    "related_article_slugs": ["behovsanstallning", "lattsvenska-timanstallning", "lattsvenska-anstallningsavtal", "lattsvenska-tillsvidareanstallning"],
+    "related_tools": [],
+    "checklist": [],
+    "actions": [
+      { "href": "/job-search", "label": "Sök jobb som passar dig", "type": "primary" }
+    ]
+  }
+}

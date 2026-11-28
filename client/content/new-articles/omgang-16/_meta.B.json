@@ -1,0 +1,44 @@
+{
+  "overkvalificerad-for-jobbet": {
+    "title": "Överkvalificerad för jobbet – så söker du och förklarar det",
+    "summary": "Söker du ett jobb under din utbildning eller erfarenhet? Så anpassar du CV och brev utan att ljuga, och svarar på invändningen i intervjun.",
+    "category_key": "job-search",
+    "subcategory": "soka-under-nivan",
+    "tags": ["överkvalificerad", "CV", "personligt brev", "intervju", "jobbsökning"],
+    "difficulty": "medium",
+    "energy_level": "medium",
+    "related_article_slugs": ["cv-grunder", "intervju-fragor", "styrkor-svagheter-intervju", "luckor-i-cv"],
+    "related_tools": ["/cv", "/interview-simulator"],
+    "checklist": [
+      "Läs annonsen och skriv ner vad jobbet kräver",
+      "Gör en CV-version som lyfter fram det som gäller jobbet",
+      "Skriv tre meningar om varför du söker just det här",
+      "Skriv en egen fråga att ställa på intervjun",
+      "Öva svaret på överkvalificeringsfrågan högt"
+    ],
+    "actions": [
+      { "href": "/cv", "label": "Bygg ditt CV", "type": "primary" }
+    ]
+  },
+  "flytta-eller-pendla-for-jobb": {
+    "title": "Jobb på annan ort – pendla eller flytta?",
+    "summary": "Jobbet ligger på en annan ort. Så väger du att pendla mot att flytta, söker jobb på avstånd och tar reda på vilket stöd som finns.",
+    "category_key": "job-search",
+    "subcategory": "jobb-pa-annan-ort",
+    "tags": ["pendling", "flytt", "jobb på annan ort", "Arbetsförmedlingen", "reseavdrag"],
+    "difficulty": "medium",
+    "energy_level": "high",
+    "related_article_slugs": ["resa-bort-som-arbetslos", "inkomstforsakring-och-a-kassa", "ansokningsstrategi", "anstallningsformer-guide"],
+    "related_tools": ["/job-search"],
+    "checklist": [
+      "Skriv ner jobbet, orten och hur resan ser ut en vanlig dag",
+      "Räkna på tid och pengar för pendling och för flytt",
+      "Fråga arbetsgivaren om ett första samtal på distans",
+      "Kontrollera Skatteverkets villkor för avdrag om du pendlar",
+      "Fråga din a-kassa och Arbetsförmedlingen, och be om svaret skriftligt"
+    ],
+    "actions": [
+      { "href": "/job-search", "label": "Sök jobb och spara dem du vill söka", "type": "primary" }
+    ]
+  }
+}

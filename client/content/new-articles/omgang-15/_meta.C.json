@@ -1,0 +1,72 @@
+{
+  "lattsvenska-telefonintervju": {
+    "title": "Telefonintervju: vad som händer och hur du förbereder dig",
+    "summary": "Vad en telefonintervju är, hur du förbereder dig och vad du kan säga om du inte hör eller förstår frågan.",
+    "category_key": "easy-swedish",
+    "subcategory": "intervju",
+    "tags": [
+      "telefonintervju",
+      "kort telefonintervju frågor",
+      "jobbintervju",
+      "lättläst"
+    ],
+    "difficulty": "easy-swedish",
+    "energy_level": "medium",
+    "related_article_slugs": [
+      "telefonintervju-tips",
+      "lattsvenska-intervju",
+      "lattsvenska-fragor-intervju"
+    ],
+    "related_tools": [
+      "/interview-simulator"
+    ],
+    "checklist": [
+      "Läs jobbannonsen en gång till",
+      "Ha ditt CV framför dig",
+      "Skriv några frågor du vill ställa",
+      "Hitta ett lugnt ställe med bra täckning",
+      "Be om en paus om du inte hörde frågan"
+    ],
+    "actions": [
+      {
+        "href": "/interview-simulator",
+        "label": "Öva svar på intervjufrågor",
+        "type": "primary"
+      }
+    ]
+  },
+  "lattsvenska-arbetspsykologiska-tester": {
+    "title": "Arbetspsykologiska tester: vad de mäter och vad du kan fråga",
+    "summary": "Vad ett arbetspsykologiskt test är, vad det mäter och vad du kan be om om du har en funktionsnedsättning.",
+    "category_key": "easy-swedish",
+    "subcategory": "rekrytering",
+    "tags": [
+      "arbetspsykologiska tester",
+      "logiktest",
+      "personlighetstest",
+      "anpassning",
+      "lättläst"
+    ],
+    "difficulty": "easy-swedish",
+    "energy_level": "medium",
+    "related_article_slugs": [
+      "arbetspsykologiska-tester",
+      "rekryteringsprocessen-steg-for-steg",
+      "lattsvenska-intervju"
+    ],
+    "related_tools": [],
+    "checklist": [
+      "Ta reda på vilket slags test det är",
+      "Fråga hur resultatet används",
+      "Fråga om anpassning i förväg om du behöver det",
+      "Be om återkoppling efteråt"
+    ],
+    "actions": [
+      {
+        "href": "/interview-simulator",
+        "label": "Öva inför intervjun i processen",
+        "type": "primary"
+      }
+    ]
+  }
+}

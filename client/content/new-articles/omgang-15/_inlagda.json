@@ -1,0 +1,14 @@
+{
+  "_kommentar": "Slugs som apply-new-articles.cjs lagt in i prod. Radera dem igen med `node scripts/apply-new-articles.cjs --rollback --skriv`.",
+  "skrivet": "2026-11-24",
+  "slugs": [
+    "behovsanstallning",
+    "lattsvenska-arbetspsykologiska-tester",
+    "lattsvenska-behovsanstallning",
+    "lattsvenska-etableringsprogrammet",
+    "lattsvenska-omstallningsstudiestod",
+    "lattsvenska-telefonintervju",
+    "lattsvenska-tillbaka-efter-sjukskrivning",
+    "lattsvenska-yrkesbevis"
+  ]
+}

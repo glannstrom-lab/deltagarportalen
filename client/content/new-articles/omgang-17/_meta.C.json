@@ -1,0 +1,32 @@
+{
+  "lattsvenska-provjobba": {
+    "title": "Får man provjobba utan lön? Enkel förklaring",
+    "summary": "Arbetsförmedlingen råder dig att inte jobba gratis. Så skiljer du ett provjobb från praktik, och vad du ska fråga innan du säger ja.",
+    "category_key": "easy-swedish",
+    "subcategory": "rattigheter",
+    "tags": ["provjobb", "arbetsprov", "lön", "lätt svenska"],
+    "difficulty": "easy-swedish",
+    "energy_level": "low",
+    "related_article_slugs": ["arbetsprov-och-case", "praktik-som-vag-in", "provanstallning-guide", "lattsvenska-provanstallning"],
+    "related_tools": ["/job-search"],
+    "checklist": [],
+    "actions": [
+      { "href": "/job-search", "label": "Sök jobb och spara dem du vill fråga om", "type": "primary" }
+    ]
+  },
+  "lattsvenska-kladsel-intervju": {
+    "title": "Vad ska jag ha på mig på intervjun? Enkla råd",
+    "summary": "Klä dig lite finare än på jobbet till vardags. Så tar du reda på vad som gäller på arbetsplatsen, och vad du gör utan nya kläder.",
+    "category_key": "easy-swedish",
+    "subcategory": "intervju",
+    "tags": ["klädsel", "intervju", "lätt svenska"],
+    "difficulty": "easy-swedish",
+    "energy_level": "low",
+    "related_article_slugs": ["lattsvenska-intervju", "lattsvenska-fragor-intervju", "checklista-fore-intervju"],
+    "related_tools": ["/interview-simulator"],
+    "checklist": [],
+    "actions": [
+      { "href": "/interview-simulator", "label": "Öva intervjun innan den är på riktigt", "type": "primary" }
+    ]
+  }
+}

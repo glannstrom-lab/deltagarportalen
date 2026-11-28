@@ -1,0 +1,32 @@
+{
+  "lattsvenska-styrkor-och-svagheter": {
+    "title": "Vad är styrkor och svagheter? Så svarar du på intervjun",
+    "summary": "Vad en styrka och en svaghet är, varför arbetsgivaren frågar och exempel du kan ändra efter dig. På lätt svenska.",
+    "category_key": "easy-swedish",
+    "subcategory": "intervju",
+    "tags": ["styrkor", "svagheter", "intervju", "lätt svenska"],
+    "difficulty": "easy-swedish",
+    "energy_level": "low",
+    "related_article_slugs": ["styrkor-svagheter-intervju", "lattsvenska-fragor-intervju", "lattsvenska-intervju", "upptack-dina-styrkor"],
+    "related_tools": ["/interview-simulator"],
+    "checklist": [],
+    "actions": [
+      { "href": "/interview-simulator", "label": "Öva svaren högt i intervjusimulatorn", "type": "primary" }
+    ]
+  },
+  "lattsvenska-star-metoden": {
+    "title": "Vad är STAR-metoden? Enkel förklaring",
+    "summary": "Vad STAR-metoden är: situation, uppgift, handling och resultat. Ett enkelt exempel från butiken och lagret. På lätt svenska.",
+    "category_key": "easy-swedish",
+    "subcategory": "intervju",
+    "tags": ["STAR-metoden", "STAR-modellen", "intervju", "lätt svenska"],
+    "difficulty": "easy-swedish",
+    "energy_level": "low",
+    "related_article_slugs": ["kompetensbaserad-intervju-star-metoden", "lattsvenska-fragor-intervju", "lattsvenska-intervju"],
+    "related_tools": ["/interview-simulator"],
+    "checklist": [],
+    "actions": [
+      { "href": "/interview-simulator", "label": "Öva ett STAR-svar i intervjusimulatorn", "type": "primary" }
+    ]
+  }
+}
