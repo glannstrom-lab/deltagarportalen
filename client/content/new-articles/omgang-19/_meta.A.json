@@ -1,0 +1,23 @@
+{
+  "vad-motiverar-dig-intervjufraga": {
+    "title": "Vad motiverar dig i arbetet? Så svarar du på frågan",
+    "summary": "Så hittar du ett sant svar på frågan vad som motiverar dig i arbetet, med exempel för första jobbet, byte av bana och fler.",
+    "category_key": "interview",
+    "subcategory": "intervju",
+    "tags": ["intervjufråga", "motivation", "intervju", "drivkraft", "förberedelse"],
+    "difficulty": "medium",
+    "energy_level": "medium",
+    "related_article_slugs": ["styrkor-svagheter-intervju", "varfor-vill-du-jobba-hos-oss", "intervju-fragor", "varderingar-karriarval"],
+    "related_tools": ["/interview-simulator"],
+    "checklist": [
+      "Skriv ner tre tillfällen då tiden gick fort",
+      "Välj en eller två drivkrafter som stämmer",
+      "Hitta en uppgift i jobbannonsen som ger just det du trivs med",
+      "Säg svaret högt tre gånger tills det låter som du",
+      "Öva frågan i intervjusimulatorn"
+    ],
+    "actions": [
+      { "href": "/interview-simulator", "label": "Öva inför nästa intervju", "type": "primary" }
+    ]
+  }
+}

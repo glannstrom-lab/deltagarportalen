@@ -1,0 +1,38 @@
+{
+  "sjukpenning-sa-fungerar-det": {
+    "title": "Sjukpenning – så ansöker du och vad som gäller",
+    "summary": "Vem som betalar när du är sjuk, hur du sjukanmäler dig och ansöker, vad som gäller om du är arbetslös och hur du överklagar.",
+    "category_key": "employment-law",
+    "subcategory": "sjukpenning",
+    "tags": ["sjukpenning", "Försäkringskassan", "sjukanmälan", "arbetslös", "SGI", "läkarintyg"],
+    "difficulty": "medium",
+    "energy_level": "medium",
+    "related_article_slugs": ["sjuk-nar-du-ar-arbetslos", "sjuklon-karens-och-vab", "sjukersattning-vem-kan-fa", "tillbaka-till-jobb-efter-sjukskrivning"],
+    "related_tools": [],
+    "checklist": [
+      "Sjukanmäl dig den första sjukdagen",
+      "Anmäl sjukdomen till arbetsgivaren om du har ett deltidsjobb",
+      "Ansök om sjukpenning i Försäkringskassans e-tjänst",
+      "Lämna läkarintyget i tid",
+      "Begär omprövning skriftligt om du får nej"
+    ],
+    "actions": [
+      { "href": "/wellness", "label": "Följ hur du mår under sjukperioden", "type": "primary" }
+    ]
+  },
+  "lattsvenska-sjukpenning": {
+    "title": "Vad är sjukpenning? Enkel förklaring",
+    "summary": "Vad sjukpenning är, vem som betalar när du är sjuk och hur du söker. Enkel förklaring på lätt svenska.",
+    "category_key": "easy-swedish",
+    "subcategory": "employment-law",
+    "tags": ["sjukpenning", "Försäkringskassan", "lätt svenska"],
+    "difficulty": "easy-swedish",
+    "energy_level": "low",
+    "related_article_slugs": ["lattsvenska-sjukersattning", "lattsvenska-sjuklon-och-karens", "sjuk-nar-du-ar-arbetslos"],
+    "related_tools": [],
+    "checklist": [],
+    "actions": [
+      { "href": "/wellness", "label": "Följ hur du mår under sjukperioden", "type": "primary" }
+    ]
+  }
+}

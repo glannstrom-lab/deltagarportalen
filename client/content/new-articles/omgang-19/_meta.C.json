@@ -1,0 +1,47 @@
+{
+  "lattsvenska-varning-arbetsformedlingen": {
+    "title": "Varning från Arbetsförmedlingen – vad betyder det?",
+    "summary": "Vad en varning från Arbetsförmedlingen betyder, vem som beslutar och vad du gör när du fått ett brev. Lättläst.",
+    "category_key": "easy-swedish",
+    "subcategory": "arbetsformedlingen",
+    "tags": ["varning", "Arbetsförmedlingen", "a-kassa", "lätt svenska"],
+    "difficulty": "easy-swedish",
+    "energy_level": "low",
+    "related_article_slugs": ["lattsvenska-a-kassa", "lattsvenska-overklaga", "lattsvenska-arbetsformedlingen", "lattsvenska-aktivitetsstod"],
+    "related_tools": [],
+    "checklist": [],
+    "actions": [
+      { "href": "/applications", "label": "Håll ordning på dina ansökningar", "type": "primary" }
+    ]
+  },
+  "lattsvenska-arbetsskada": {
+    "title": "Vad är en arbetsskada? Vem anmäler och vart?",
+    "summary": "Vad en arbetsskada är, vem som ska anmäla den, till vilken myndighet och vad du själv gör direkt. Lättläst.",
+    "category_key": "easy-swedish",
+    "subcategory": "employment-law",
+    "tags": ["arbetsskada", "Försäkringskassan", "anmälan", "lätt svenska"],
+    "difficulty": "easy-swedish",
+    "energy_level": "low",
+    "related_article_slugs": ["arbetsskada-anmalan", "lattsvenska-kollektivavtal", "lattsvenska-facket", "lattsvenska-nar-du-blir-sjuk"],
+    "related_tools": [],
+    "checklist": [],
+    "actions": [
+      { "href": "/diary", "label": "Skriv ner vad som hände, med datum", "type": "primary" }
+    ]
+  },
+  "lattsvenska-sjuklon-och-karens": {
+    "title": "Vad är sjuklön och karensavdrag? Och vab?",
+    "summary": "Vad sjuklön är, vad karensavdrag betyder, vem som betalar när du är sjuk och vad vab är. Lättläst.",
+    "category_key": "easy-swedish",
+    "subcategory": "employment-law",
+    "tags": ["sjuklön", "karensavdrag", "vab", "Försäkringskassan", "lätt svenska"],
+    "difficulty": "easy-swedish",
+    "energy_level": "low",
+    "related_article_slugs": ["sjuklon-karens-och-vab", "lattsvenska-sjukanmalan", "lattsvenska-nar-du-blir-sjuk", "lattsvenska-kollektivavtal"],
+    "related_tools": [],
+    "checklist": [],
+    "actions": [
+      { "href": "/wellness", "label": "Följ hur du mår under tiden", "type": "primary" }
+    ]
+  }
+}

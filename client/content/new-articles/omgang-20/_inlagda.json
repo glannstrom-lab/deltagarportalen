@@ -1,0 +1,13 @@
+{
+  "_kommentar": "Slugs som apply-new-articles.cjs lagt in i prod. Radera dem igen med `node scripts/apply-new-articles.cjs --rollback --skriv`.",
+  "skrivet": "2026-11-30",
+  "slugs": [
+    "lattsvenska-a-kassa-deltid",
+    "lattsvenska-loneforhandling",
+    "lattsvenska-rekryteringsprocessen",
+    "lattsvenska-sjukpenning",
+    "lattsvenska-starta-eget",
+    "lattsvenska-utvecklingsersattning",
+    "sjukpenning-sa-fungerar-det"
+  ]
+}

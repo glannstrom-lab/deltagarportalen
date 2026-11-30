@@ -58,7 +58,7 @@ export const KURSER: readonly Kurs[] = [
       { slug: 'las-anstallningsavtal', minuter: 4 },
       { slug: 'kollektivavtal-vad-det-betyder', minuter: 4 },
       { slug: 'facket-ska-jag-ga-med', minuter: 3 },
-      { slug: 'sjuklon-karens-och-vab', minuter: 4 },
+      { slug: 'sjuklon-karens-och-vab', minuter: 3 },
       { slug: 'diskriminering-jobbsokning', minuter: 3 },
     ],
   },

@@ -1,0 +1,32 @@
+{
+  "lattsvenska-utvecklingsersattning": {
+    "title": "Vad är utvecklingsersättning? Enkel förklaring",
+    "summary": "Vad utvecklingsersättning är, vem som betalar ut den och vem som bestämmer programmet. Lättläst.",
+    "category_key": "easy-swedish",
+    "subcategory": "employment-law",
+    "tags": ["utvecklingsersättning", "Försäkringskassan", "Arbetsförmedlingen", "lätt svenska"],
+    "difficulty": "easy-swedish",
+    "energy_level": "low",
+    "related_article_slugs": ["utvecklingsersattning", "aktivitetsstod-sa-fungerar-det", "ersattning-under-program", "varning-fran-arbetsformedlingen"],
+    "related_tools": [],
+    "checklist": [],
+    "actions": [
+      { "href": "/calendar", "label": "Planera dina programdagar i kalendern", "type": "primary" }
+    ]
+  },
+  "lattsvenska-a-kassa-deltid": {
+    "title": "A-kassa när du jobbar deltid – enkel förklaring",
+    "summary": "Kan du få a-kassa när du jobbar deltid? Vem som beslutar, vad du rapporterar varje månad och vem du frågar. Lättläst.",
+    "category_key": "easy-swedish",
+    "subcategory": "employment-law",
+    "tags": ["a-kassa", "deltid", "aktivitetsrapport", "Arbetsförmedlingen", "lätt svenska"],
+    "difficulty": "easy-swedish",
+    "energy_level": "low",
+    "related_article_slugs": ["a-kassa-nar-du-jobbar-deltid", "a-kassa-sa-fungerar-det", "aktivitetsrapport-guide", "skriva-in-dig-arbetsformedlingen"],
+    "related_tools": [],
+    "checklist": [],
+    "actions": [
+      { "href": "/calendar", "label": "Planera dina rapporteringsdatum i kalendern", "type": "primary" }
+    ]
+  }
+}

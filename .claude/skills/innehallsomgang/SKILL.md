@@ -100,6 +100,24 @@ men varje fynd måste prövas: två av dem byggde på en dom från 2006 och på 
 sökutdrag. Lägg alltså regelsidorna i omgången med lättläst-av-befintligt, och skriv in
 i uppdraget att jag- och vi-form om det egna arbetet hör hemma i rapporten, aldrig i texten.
 
+**Omgång 19–20 (2026-11-30, Haiku igen) bekräftade mönstret och gav tre tillägg:**
+- Haiku-slipare stryker *belagda* regler när de inte hittar källan själva (hälsoskäl som giltig
+  anledning, förordning 2024:1350 11 §; skriftlig information, LAS 6 c §). Uppdraget kräver nu en
+  OBELAGT-lista ("kvar" / "struket" med motivering) i stället för tyst strykning — det gjorde
+  omgång 20:s rapporter granskningsbara. Lägg raden i UPPDRAG-SLIPNING.md.
+- Faktagranskare som läser lagtext via `https://data.riksdagen.se/dokument/sfs-<år>-<nr>.text`
+  hittar mest: fel aktör (Arbetsförmedlingen vs a-kassan), fel övergångsregel ("började före"
+  i stället för "pågående" ersättningsperiod), fyra LAS-fel. riksdagen.se:s HTML-sida gav HTTP 500
+  för flera agenter; `.text`-adressen fungerade.
+- Granskarnas fynd är inte facit: tre av ungefär fyrtio var fel (utvecklingsersättningens fasta
+  belopp, "domar kommer alltid som brev", bemanningsexemplen som står i lagens 5 §). Kontrollera
+  de viktigaste själv mot källan med curl innan du ändrar.
+- `guides-avskaffade-regler.test.ts` gav falsklarm på "aktivitetsstöd med grundbelopp" (Försäkringskassans
+  gällande term) och på en negation om länsstyrelsen. Mönstren är nu avsmalnade och mutationstestade —
+  smalna av grinden när den har fel, stryk inte en korrekt mening för att bli grön.
+- `kurser.test.ts` fäller när en slipad sida byter `reading_time`. Synka `src/data/kurser.ts` mot snapshoten
+  direkt efter `content:refresh`.
+
 Varje agentuppdrag ska innehålla, ordagrant:
 
 - Läs `BRIEF.md` och `_befintliga-slugs.txt` i sin helhet först.

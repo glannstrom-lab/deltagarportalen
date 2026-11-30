@@ -1,0 +1,47 @@
+{
+  "lattsvenska-bakgrundskontroll": {
+    "title": "Vad är en bakgrundskontroll? Enkel förklaring",
+    "summary": "Vad en bakgrundskontroll är, vad ett utdrag ur belastningsregistret är och hur du beställer det hos Polisen. På lätt svenska.",
+    "category_key": "easy-swedish",
+    "subcategory": "rekrytering",
+    "tags": ["bakgrundskontroll", "belastningsregistret", "Polisen", "lätt svenska"],
+    "difficulty": "easy-swedish",
+    "energy_level": "low",
+    "related_article_slugs": ["bakgrundskontroll-och-belastningsregistret", "lattsvenska-diskriminering", "lattsvenska-arbetsformedlingen"],
+    "related_tools": [],
+    "checklist": [],
+    "actions": [
+      { "href": "/applications", "label": "Håll koll på dina ansökningar", "type": "primary" }
+    ]
+  },
+  "lattsvenska-stress": {
+    "title": "Vad är stress? Tecken och vad du kan göra",
+    "summary": "Vad stress är, vilka tecken du kan märka och vad du kan göra själv. Var du får råd och när du ska söka vård. På lätt svenska.",
+    "category_key": "easy-swedish",
+    "subcategory": "halsa",
+    "tags": ["stress", "stresshantering", "1177", "lätt svenska"],
+    "difficulty": "easy-swedish",
+    "energy_level": "low",
+    "related_article_slugs": ["stresshantering", "stresshantering-jobbsokning", "mindfulness-stresshantering-jobbsokare"],
+    "related_tools": [],
+    "checklist": [],
+    "actions": [
+      { "href": "/wellness", "label": "Se hur du mår och hur din energi är", "type": "primary" }
+    ]
+  },
+  "lattsvenska-jobbgarantin": {
+    "title": "Vad är jobb- och utvecklingsgarantin? Enkel förklaring",
+    "summary": "Vad jobb- och utvecklingsgarantin är, vem Arbetsförmedlingen kan ta med och vad du ska göra i programmet. På lätt svenska.",
+    "category_key": "easy-swedish",
+    "subcategory": "arbetsformedlingen",
+    "tags": ["jobbgarantin", "utvecklingsgarantin", "Arbetsförmedlingen", "lätt svenska"],
+    "difficulty": "easy-swedish",
+    "energy_level": "low",
+    "related_article_slugs": ["jobb-och-utvecklingsgarantin", "jobbgaranti-for-ungdomar", "lattsvenska-arbetsformedlingen"],
+    "related_tools": [],
+    "checklist": [],
+    "actions": [
+      { "href": "/applications", "label": "Håll koll på dina ansökningar", "type": "primary" }
+    ]
+  }
+}

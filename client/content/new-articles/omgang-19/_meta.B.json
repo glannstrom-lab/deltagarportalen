@@ -1,0 +1,44 @@
+{
+  "a-kassa-nar-du-jobbar-deltid": {
+    "title": "A-kassa när du jobbar deltid – så fungerar det",
+    "summary": "Har du ett deltidsjobb eller timjobb? Så fungerar a-kassan, vad du rapporterar varje månad och vem som avgör vad.",
+    "category_key": "employment-law",
+    "subcategory": "a-kassa-deltid",
+    "tags": ["a-kassa", "deltid", "deltidsarbetslös", "månadsansökan", "aktivitetsrapport"],
+    "difficulty": "medium",
+    "energy_level": "medium",
+    "related_article_slugs": ["a-kassa-sa-fungerar-det", "inkomstforsakring-och-a-kassa", "aktivitetsrapport-guide", "lattsvenska-heltid-och-deltid"],
+    "related_tools": ["/applications"],
+    "checklist": [
+      "Ta reda på vilken a-kassa du är med i",
+      "Be kassan om besked i skrift om ditt deltidsjobb",
+      "Lämna aktivitetsrapporten varje månad",
+      "Fyll i månadsansökan med lönen före skatt",
+      "Lämna månadsansökan i tid"
+    ],
+    "actions": [
+      { "href": "/applications", "label": "Håll ordning på dina sökta jobb", "type": "primary" }
+    ]
+  },
+  "utvecklingsersattning": {
+    "title": "Utvecklingsersättning – vad det är och vem som betalar",
+    "summary": "Ersättning för unga i ett program hos Arbetsförmedlingen när de inte har rätt till aktivitetsstöd. Så ansöker du och vad frånvaro kostar.",
+    "category_key": "employment-law",
+    "subcategory": "program-ersattning",
+    "tags": ["utvecklingsersättning", "aktivitetsstöd", "Försäkringskassan", "Arbetsförmedlingen", "program"],
+    "difficulty": "medium",
+    "energy_level": "medium",
+    "related_article_slugs": ["ersattning-under-program", "aktivitetsstod-sa-fungerar-det", "lattsvenska-aktivitetsstod", "jobb-och-utvecklingsgarantin"],
+    "related_tools": ["/calendar"],
+    "checklist": [
+      "Fråga Arbetsförmedlingen vilket program du är anvisad till",
+      "Fråga Försäkringskassan vilken ersättning som gäller för dig",
+      "Ansök hos Försäkringskassan månaden efter programmet",
+      "Anmäl sjukdom till Arbetsförmedlingen första sjukdagen",
+      "Anmäl annan frånvaro i förväg"
+    ],
+    "actions": [
+      { "href": "/calendar", "label": "Planera dina dagar i programmet", "type": "primary" }
+    ]
+  }
+}

@@ -48,7 +48,10 @@ const AVSKAFFAT: { monster: RegExp; vad: string }[] = [
     vad: 'arbetsvillkoret — ersatt av inkomstvillkoret 2025-10-01 (iaf.se, ny lag om arbetslöshetsförsäkring)',
   },
   {
-    monster: /grundersättning|grundbelopp|grundförsäkring/i,
+    // "Aktivitetsstöd med grundbelopp" är Försäkringskassans gällande namn på
+    // programersättningen (forsakringskassan.se, läst 2026-11-30) — inte a-kassans
+    // avskaffade grundbelopp. Undantaget gäller bara just den sammansättningen.
+    monster: /grundersättning|grundförsäkring|(?<!aktivitetsstöd med (?:ett )?)grundbelopp/i,
     vad: 'grundersättning/grundbelopp i a-kassan — all ersättning är inkomstbaserad sedan 2025-10-01 (iaf.se)',
   },
   {
@@ -56,7 +59,9 @@ const AVSKAFFAT: { monster: RegExp; vad: string }[] = [
     vad: 'kassakort — ersättning söks per månad sedan 2025-10-01 (iaf.se)',
   },
   {
-    monster: /länsstyrelsen (?:betalar|som betalar)[^.]{0,40}lönegaranti|lönegaranti[^.]{0,60}betalas ut av länsstyrelsen/i,
+    // Negationen ("Länsstyrelsen betalar alltså inte ut lönegaranti i nya ärenden")
+    // är den korrekta meningen och ska inte fällas.
+    monster: /länsstyrelsen (?:betalar|som betalar)(?![^.]{0,15}\binte\b)[^.]{0,40}lönegaranti|lönegaranti[^.]{0,60}betalas ut av länsstyrelsen/i,
     vad: 'länsstyrelsen betalar lönegaranti — Skatteverket tog över 2025-02-01 (skatteverket.se)',
   },
 ]

@@ -1,0 +1,47 @@
+{
+  "lattsvenska-starta-eget": {
+    "title": "Starta eget på lätt svenska – vad du behöver veta",
+    "summary": "Vad det betyder att starta eget, vad F-skatt är och vart du vänder dig för råd. Skrivet på lätt svenska.",
+    "category_key": "easy-swedish",
+    "subcategory": "starta-eget",
+    "tags": ["starta eget", "F-skatt", "Skatteverket", "lätt svenska"],
+    "difficulty": "easy-swedish",
+    "energy_level": "medium",
+    "related_article_slugs": ["starta-eget-guide", "gig-ekonomin", "skriva-in-dig-arbetsformedlingen"],
+    "related_tools": [],
+    "checklist": [],
+    "actions": [
+      { "href": "/career", "label": "Utforska dina karriärvägar", "type": "primary" }
+    ]
+  },
+  "lattsvenska-loneforhandling": {
+    "title": "Löneförhandling på lätt svenska – så förbereder du dig",
+    "summary": "Vad en löneförhandling är, när du kan ta upp lönen och hur du förbereder dig. Var du hittar lönestatistik. Lätt svenska.",
+    "category_key": "easy-swedish",
+    "subcategory": "lon",
+    "tags": ["löneförhandling", "lönestatistik", "SCB", "lätt svenska"],
+    "difficulty": "easy-swedish",
+    "energy_level": "medium",
+    "related_article_slugs": ["loneforhandling-guide", "loneforhandling-komplett", "loneforhandling-tips"],
+    "related_tools": ["/salary"],
+    "checklist": [],
+    "actions": [
+      { "href": "/salary", "label": "Se lönebilden för ditt yrke", "type": "primary" }
+    ]
+  },
+  "lattsvenska-rekryteringsprocessen": {
+    "title": "Rekryteringsprocessen på lätt svenska – steg för steg",
+    "summary": "Stegen från din ansökan till erbjudandet, på lätt svenska. Vad du kan göra när du inte hör något från arbetsgivaren.",
+    "category_key": "easy-swedish",
+    "subcategory": "rekrytering",
+    "tags": ["rekrytering", "intervju", "ansökan", "lätt svenska"],
+    "difficulty": "easy-swedish",
+    "energy_level": "low",
+    "related_article_slugs": ["rekryteringsprocessen-steg-for-steg", "andra-intervjun", "folja-upp-din-ansokan"],
+    "related_tools": [],
+    "checklist": [],
+    "actions": [
+      { "href": "/applications", "label": "Håll koll på dina ansökningar", "type": "primary" }
+    ]
+  }
+}
