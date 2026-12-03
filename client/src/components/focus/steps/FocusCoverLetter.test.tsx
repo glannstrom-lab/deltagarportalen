@@ -59,6 +59,15 @@ describe('FocusCoverLetter — sparningen', () => {
     expect(screen.queryByText('Sparat!')).not.toBeInTheDocument()
   })
 
+  // BP8 2026-12-03: mallen påstod egenskaper personen aldrig angett.
+  // Mutation: återställ "Jag är en pålitlig person …" i standardmallen → RÖD.
+  it('mallen påstår inga egenskaper personen inte valt, och säger vad som ska fyllas i', async () => {
+    const brev = await tillBrevet()
+    expect(brev.value).not.toMatch(/pålitlig|noggrann|motiverad och engagerad|gör mitt bästa/)
+    expect(brev.value).toContain('[Skriv här')
+    expect(screen.getByText(/inom hakparentes skriver du själv/)).toBeInTheDocument()
+  })
+
   it('kopieringsknappen har ett namn', async () => {
     await tillBrevet()
     expect(screen.getByRole('button', { name: 'Kopiera' })).toBeInTheDocument()

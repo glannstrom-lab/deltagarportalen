@@ -646,7 +646,7 @@
       "copy": "(copy)",
       "duplicated": "CV duplicated",
       "deleted": "CV deleted",
-      "setAsDefault": "Set as default CV",
+      "setAsDefault": "Set as default CV on this device",
       "default": "Default",
       "searchLabel": "Search your CVs",
       "searchPlaceholder": "Search your CVs...",
@@ -690,7 +690,8 @@
       "tips": {
         "title": "💡 Tip: Customize CV for different jobs",
         "description": "Create different versions of your CV for different types of jobs. A CV for retail should highlight customer service, while one for warehouse should focus on logistics and work pace. Mark the CV you use most as \"Default\" to quickly find it."
-      }
+      },
+      "setAsDefaultFailed": "Could not set the default CV. Please try again."
     },
     "ats": {
       "loadingCV": "Loading CV data...",
@@ -5637,7 +5638,7 @@
       "title": "Profile Settings",
       "description": "Your personal information and profile picture",
       "changePhoto": "Change profile picture",
-      "photoHint": "JPG, PNG or GIF. Max 2MB.",
+      "photoHint": "You add your profile picture on your profile page.",
       "personalInfo": "Personal information",
       "firstName": "First name",
       "lastName": "Last name",
@@ -9483,7 +9484,8 @@
           "name": "Formal",
           "description": "Traditional tone"
         }
-      }
+      },
+      "fillInHint": "You write the text in square brackets yourself. Replace it with your own words before you send the letter."
     }
   },
   "hubs": {

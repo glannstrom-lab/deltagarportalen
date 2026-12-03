@@ -646,7 +646,7 @@
       "copy": "(kopia)",
       "duplicated": "CV duplicerat",
       "deleted": "CV borttaget",
-      "setAsDefault": "Satt som standard-CV",
+      "setAsDefault": "Satt som standard-CV på den här enheten",
       "default": "Standard",
       "searchLabel": "Sök bland dina CV",
       "searchPlaceholder": "Sök bland dina CV...",
@@ -690,7 +690,8 @@
       "tips": {
         "title": "💡 Tips: Anpassa CV för olika jobb",
         "description": "Skapa olika versioner av ditt CV för olika typer av jobb. Ett CV för butiksjobb bör framhäva kundservice, medan ett för lager bör fokusera på logistik och arbets tempo. Markera det CV du använder mest som \"Standard\" så du snabbt hittar det."
-      }
+      },
+      "setAsDefaultFailed": "Det gick inte att välja standard-CV. Försök igen."
     },
     "ats": {
       "loadingCV": "Laddar CV-data...",
@@ -5637,7 +5638,7 @@
       "title": "Profilinställningar",
       "description": "Dina personuppgifter och profilbild",
       "changePhoto": "Byt profilbild",
-      "photoHint": "JPG, PNG eller GIF. Max 2MB.",
+      "photoHint": "Profilbilden lägger du till på din profilsida.",
       "personalInfo": "Personlig information",
       "firstName": "Förnamn",
       "lastName": "Efternamn",
@@ -9483,7 +9484,8 @@
           "name": "Formell",
           "description": "Traditionell ton"
         }
-      }
+      },
+      "fillInHint": "Texten inom hakparentes skriver du själv. Byt ut den mot dina egna ord innan du skickar brevet."
     }
   },
   "hubs": {

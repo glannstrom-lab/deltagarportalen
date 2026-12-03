@@ -86,9 +86,12 @@ export function FocusCoverLetter({ onComplete, onSkip, onBack: _onBack }: FocusC
   const generateLetter = (template: CoverLetterTemplate | undefined) => {
     const name = profile?.first_name || 'Jag'
     const lastName = profile?.last_name || ''
+    // BP8 2026-12-03 (B21-klassen): mallen skrev egenskaper personen aldrig
+    // angett ("noggrann och pålitlig", "motiverad och engagerad"). Det som
+    // inte kommer ur personens egna val står nu som en plats att fylla i.
     const motivationText = motivations.length > 0
       ? motivations.join('. ') + '.'
-      : 'Jag är motiverad och engagerad.'
+      : '[Skriv här varför du vill ha jobbet.]'
 
     // Build extra context from profile preferences
     const extraDetails: string[] = []
@@ -97,7 +100,7 @@ export function FocusCoverLetter({ onComplete, onSkip, onBack: _onBack }: FocusC
       // Availability
       if (profilePrefs.availability) {
         const av = profilePrefs.availability
-        if (av.availableFrom === 'immediately' || av.status === 'unemployed') {
+        if (av.availableFrom === 'immediately') {
           extraDetails.push('Jag kan börja omgående')
         }
         if (av.remoteWork === 'yes') {
@@ -146,7 +149,7 @@ Jag vill härmed ansöka om tjänsten som ${jobTitle}${companyName ? ` vid ${com
 
 ${motivationText}
 
-Med min bakgrund och erfarenhet anser jag mig vara en lämplig kandidat för denna befattning. Jag är en noggrann och pålitlig person som alltid strävar efter att leverera högkvalitativt arbete.${extraText ? ' ' + extraText.charAt(0).toUpperCase() + extraText.slice(1) : ''}
+[Skriv här vilken erfarenhet du har som passar tjänsten, och ett exempel som visar den.]${extraText ? ' ' + extraText.charAt(0).toUpperCase() + extraText.slice(1) : ''}
 
 Jag ser med intresse fram emot möjligheten att få diskutera min ansökan vid en intervju.
 
@@ -161,7 +164,7 @@ Jag skriver för att söka tjänsten som ${jobTitle}${companyName ? ` hos ${comp
 
 ${motivationText}
 
-Med min bakgrund och erfarenhet tror jag att jag skulle passa bra för denna roll. Jag är en pålitlig person som alltid gör mitt bästa och trivs med att arbeta både självständigt och i team.${extraText ? ' ' + extraText.charAt(0).toUpperCase() + extraText.slice(1) : ''}
+[Skriv här vad du har gjort förut som passar jobbet, gärna med ett exempel.]${extraText ? ' ' + extraText.charAt(0).toUpperCase() + extraText.slice(1) : ''}
 
 Jag ser fram emot att höra från er och berättar gärna mer vid en intervju!
 
@@ -570,6 +573,12 @@ ${name} ${lastName}`.trim()
                     className="w-full px-4 py-2 bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 rounded-xl text-stone-800 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[var(--c-solid)]/50"
                   />
                 </div>
+
+                {generatedLetter.includes('[') && (
+                  <p className="text-sm text-stone-700 dark:text-stone-300">
+                    {t('focusGuide.letter.fillInHint')}
+                  </p>
+                )}
 
                 {/* Letter content */}
                 <div className="relative">

@@ -323,9 +323,14 @@ function SettingsInner() {
                     <User size={32} className="text-[var(--c-text)] dark:text-[var(--c-text)]" />
                   </div>
                   <div className="text-center sm:text-left">
-                    <Button variant="secondary" size="sm">
+                    {/* BP6 2026-12-03: knappen saknade onClick. Uppladdningen bor på
+                        profilsidan (ProfileImageUpload), så knappen leder dit. */}
+                    <Link
+                      to="/profile"
+                      className="inline-block text-sm font-medium text-[var(--c-text)] underline underline-offset-2"
+                    >
                       {t('settings.profile.changePhoto')}
-                    </Button>
+                    </Link>
                     <p className="text-sm text-stone-500 mt-1">{t('settings.profile.photoHint')}</p>
                   </div>
                 </div>

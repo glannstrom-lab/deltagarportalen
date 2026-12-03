@@ -257,16 +257,15 @@ export function MyCVs() {
         isDefault: cv.id === id
       })))
 
-      // Spara till cloud storage och localStorage som fallback
-      await userPreferencesApi.update({ default_cv_id: id })
+      // BP8 2026-12-03: user_preferences.default_cv_id finns inte i prod, så
+      // molnanropet misslyckades alltid och felgrenen visade ändå "sparat".
+      // Valet sparas bara på enheten tills en kolumn finns (kräver migration),
+      // och texten säger det.
       localStorage.setItem('default_cv_id', id)
-
       showToast.success(t('cv.myCvs.setAsDefault'))
     } catch (error) {
       console.error('Fel vid sparning av standard-CV:', error)
-      // Fallback till localStorage om cloud storage misslyckas
-      localStorage.setItem('default_cv_id', id)
-      showToast.success(t('cv.myCvs.setAsDefault'))
+      showToast.error(t('cv.myCvs.setAsDefaultFailed'))
     } finally {
       setActionMenuOpen(null)
     }
