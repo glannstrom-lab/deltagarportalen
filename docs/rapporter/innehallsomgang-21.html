@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Innehållsomgång 21</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lugn revisionsrapport — fynd först, sedan beslut
+   IDEA: ett granskningsprotokoll med stämplar (belagt / rättat / väntar)
+   PICTURE: stapeldiagram exponering mot klick per vecka, överst
+   COLOUR and TYPE: vitt, bläck #101418, en gul platta bakom nyckeltalet; Manrope
+   LAYOUT: figur överst, beslutsruta, sedan tabeller */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#e9edf1);--mut:light-dark(#55606b,#9aa6b2);--ln:light-dark(#e3e7eb,#26303a);--y:#ffd84a;--bar:light-dark(#101418,#cfd6dd);--bar2:light-dark(#c9cfd6,#3a4652)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,4.5vw,46px);line-height:1.05;margin:0 0 12px;text-wrap:balance}
+h2{font-size:24px;margin:36px 0 10px}
+p{max-width:70ch}.mut{color:var(--mut);font-size:14px}
+.kpi{display:flex;flex-wrap:wrap;gap:24px;margin:20px 0}
+.kpi div{flex:1 1 170px}.kpi b{display:block;font-size:34px;line-height:1.1}
+.kpi .y b{background:var(--y);color:#101418;display:inline-block;padding:2px 8px}
+.chart{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;align-items:end;height:220px;margin:18px 0 6px}
+.col{display:flex;flex-direction:column;justify-content:end;height:100%;gap:4px;text-align:center;font-size:13px}
+.col i{display:block;background:var(--bar);border-radius:3px 3px 0 0}
+.ask{border:2px solid var(--ink);padding:18px 20px;margin:26px 0}
+.ask li{margin:6px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--ln);padding:8px 6px;text-align:left;vertical-align:top}
+th{font-weight:700}
+.tag{font-size:13px;font-weight:700;white-space:nowrap}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<main class="band">
+<h1>Synligheten växer, klicken står still — omgång 21 slipar de sidor som syns mest</h1>
+<p>jobin.se fick 61 133 exponeringar och 304 klick i Search Console 3–30 november. Exponeringarna per vecka steg från 10 500 till 16 300 på sex veckor; klicken låg kvar mellan 54 och 79. Korpusen har 384 artiklar och täcker nästan alla sökämnen, så omgången lägger tyngden på att slipa de sidor som syns men inte klickas.</p>
+<div class="chart" role="img" aria-label="Exponeringar per vecka från 19 oktober till 23 november: 10531, 10958, 11423, 13979, 15670, 16283. Klick: 68, 54, 71, 78, 79, 68."><div class="col"><i style="height:65%"></i>19 okt<br>10,5k · 68 klick</div><div class="col"><i style="height:67%"></i>26 okt<br>11,0k · 54 klick</div><div class="col"><i style="height:70%"></i>2 nov<br>11,4k · 71 klick</div><div class="col"><i style="height:86%"></i>9 nov<br>14,0k · 78 klick</div><div class="col"><i style="height:96%"></i>16 nov<br>15,7k · 79 klick</div><div class="col"><i style="height:100%"></i>23 nov<br>16,3k · 68 klick</div></div>
+<p class="mut">Hela veckor (måndag–söndag) ur Search Console, hämtat 2026-12-03. Staplarna är exponeringar; under varje stapel står veckans klick.</p>
+
+<div class="kpi">
+<div class="y"><b>35</b>sidor i omgången</div>
+<div><b>5</b>nya lättlästa guider</div>
+<div><b>30</b>slipade sidor</div>
+<div><b>18</b>engelska texter att göra om</div>
+</div>
+
+<div class="ask">
+<strong>Väntar på ditt ja</strong>
+<ul>
+<li>Engelskan för 18 sidor är översatt efter granskningen; skriptets torrkörning läser alla 18 utan fel.</li>
+<li>Skriva de 5 nya sidorna och de 30 slipade till prod-databasen (<code>content:new</code>, <code>apply-expansions</code>). Torrkörningen är grön: 30 artiklar skulle uppdateras.</li>
+<li>Push = deploy, efter <code>npm run verify</code>.</li>
+<li>BP8-resten: migration för <code>user_preferences.default_cv_id</code> om standard-CV:t ska följa med mellan enheter.</li>
+</ul>
+</div>
+
+<h2>Faktagranskningen fann fel som skribenterna sa var kontrollerade</h2>
+<p>Fem oberoende granskare läste regelsidorna mot lagtext och myndighetssidor. Varje fynd prövades mot källan innan det rättades; tre av fynden var själva fel, och de meningarna står kvar.</p>
+<table class="stack"><thead><tr><th>Sida</th><th>Fynd</th><th>Källa</th><th>Utfall</th></tr></thead><tbody>
+<tr><td>Nystartsjobb</td><td>Arbetsgivarvillkoret sa "skatteskulder hos Kronofogden eller betalningsanmärkningar"</td><td>Arbetsförmedlingen: skulder för skatter/avgifter, obetald skuld till AF</td><td class="tag">Rättat</td></tr>
+<tr><td>Introduktionsjobb</td><td>"Ger inte rätt till a-kassa", "vissa delar av LAS gäller inte", deltid bara vid nedsatt arbetsförmåga</td><td>Inget av det står i LAS eller på AF:s sida</td><td class="tag">Struket</td></tr>
+<tr><td>Offentligt skyddat arbete</td><td>Målgruppen ifrågasattes av granskaren</td><td>Förordning 2017:462, 40 §: sidan stämde; "långvarig och svår" lades till</td><td class="tag">Rättat</td></tr>
+<tr><td>SIUS</td><td>Ersättning under introduktionen och inskrivningskrav påstods utan källa</td><td>Ej på AF:s sida</td><td class="tag">Struket</td></tr>
+<tr><td>Lönebidrag</td><td>Uppföljning "efter start"</td><td>AF: "efter beslutet"</td><td class="tag">Rättat</td></tr>
+<tr><td>Etableringsprogrammet</td><td>"Sfi är i regel obligatoriskt"</td><td>SFS 2026:91 6 kap. 3 §: avstängning om anvisad utbildning inte söks</td><td class="tag">Rättat</td></tr>
+<tr><td>Etableringsersättning</td><td>"Vad som gäller vid vård av sjukt barn står inte på sidan"</td><td>Försäkringskassan och AF beskriver det</td><td class="tag">Rättat</td></tr>
+<tr><td>Etableringsersättning</td><td>Granskaren ville stryka "du behöver inte meddela om föräldrapenning …"</td><td>Försäkringskassan, ordagrant: meningen stämmer</td><td class="tag">Kvar</td></tr>
+<tr><td>Lön och skatt (lättläst)</td><td>Arbetsgivarens informationsplikt ifrågasattes</td><td>Skatteförfarandelagen 34 kap. 3 a §</td><td class="tag">Omformulerat</td></tr>
+<tr><td>A-kassa utan facket</td><td>"Medlemstid kan vara ett villkor för ersättning" — skrivet efter den upphävda lagen 1997:238</td><td>Lag 2024:506 2 kap. 4–6 §§: medlemstiden styr nivån, inte rätten</td><td class="tag">Rättat</td></tr>
+<tr><td>A-kassa utan facket</td><td>"Lagen anger inte" om medlemskap i två kassor</td><td>Lag 1997:239 34 §: går inte</td><td class="tag">Rättat</td></tr>
+<tr><td>Varsel</td><td>Varselplikten beskrevs utan tröskel; turordningen utan undantagen</td><td>Lag 1974:13 1 §, LAS 22 §</td><td class="tag">Rättat</td></tr>
+<tr><td>Rusta och matcha</td><td>"Sidan förklarar inte betyget"; förklaringen om leverantörer utan betyg hade strukits</td><td>Arbetsförmedlingen 2025-02-04</td><td class="tag">Rättat</td></tr>
+<tr><td>Varning från AF</td><td>"AF undersöker alltid"; att meddelandet inte går att överklaga hade strukits</td><td>AF:s villkorssidor; lag 2024:506 7 kap. för uppbyggnaden</td><td class="tag">Rättat</td></tr>
+<tr><td>Varning från AF</td><td>Granskaren ville stryka "sedan 1 juni 2026 … redan första gången"</td><td>SFS 2026:91 och AF:s nyhet 2026-06-01: stämmer</td><td class="tag">Kvar</td></tr>
+<tr><td>Sjuk när du är arbetslös</td><td>Hänvisade till en AF-sida om läkarintyg som inte säger det; sjukdagar ska markeras i månadsansökan</td><td>AF:s sida om sjukdom och vab</td><td class="tag">Rättat</td></tr>
+</tbody></table>
+
+<h2>Roadmap</h2>
+<table class="stack"><thead><tr><th>Post</th><th>Vad</th><th>Läge</th></tr></thead><tbody>
+<tr><td>BP6</td><td>"Byt profilbild" i Inställningar saknade onClick — leder nu till profilsidan; hjälptexten "Max 2MB" var fel (gränsen är 5 MB)</td><td class="tag">Klar</td></tr>
+<tr><td>BP8</td><td>Fokuslägets brevmall påstod "noggrann och pålitlig" — nu platshållare och en förklarande rad, mutationstestat. Standard-CV säger ärligt att valet gäller enheten</td><td class="tag">Delvis — migration väntar</td></tr>
+</tbody></table>
+
+<h2>Nya sidor</h2>
+<p>Lättlästa versioner av befintliga guider: tjänstgöringsintyg, introduktionsjobb, anpassningar på arbetsplatsen, frågor att ställa på intervjun, berätta om dig själv. Sidbilder genererade i ElevenLabs (5 × 48 krediter), granskade i kontaktark.</p>
+<p class="mut">Underlag: docs/gsc/jobin-fragor-sida-2026-12-03.json. Sidtexterna: client/content/new-articles/ och client/content/expansions/. Uppdaterad 2026-12-03.</p>
+</main>
+</body></html>

@@ -813,12 +813,12 @@ sparade, 36 döda service-metoder, 11 validerare, två workflow-widgetar) + 32 i
   → `20260922_samtycke_loggas_dubbelt_vid_registrering.sql`.
 - [x] **BP5** ✅ (= GA1, hemligheten satt 2026-10-04, syns i `supabase secrets list` 2026-10-12) `BLOB_READ_WRITE_TOKEN` saknas i edge-secrets → `delete-account` raderar aldrig
   profilbilder i Vercel Blob (art. 17). `SENTRY_DSN` saknas också i edge.
-- [ ] **BP6** *(delvis: lösenordsbytet är riktigt sedan SV2 — `components/settings/BytLosenord.tsx`; "Byt foto" och 2FA inte kontrollerade)* Beslut: säkerhetsfliken i Inställningar är attrapp (lösenordsbyte, 2FA, "Byt foto" utan
+- [x] **BP6** *(klar 2026-12-03: "Byt profilbild" saknade onClick och leder nu till profilsidan, där `ProfileImageUpload` finns; tipset "Max 2MB" var fel (gränsen är 5 MB) och är ersatt. 2FA finns sedan tidigare i `TvaStegsInloggning.tsx`.)* *(delvis: lösenordsbytet är riktigt sedan SV2 — `components/settings/BytLosenord.tsx`; "Byt foto" och 2FA inte kontrollerade)* Beslut: säkerhetsfliken i Inställningar är attrapp (lösenordsbyte, 2FA, "Byt foto" utan
   verkan; ingen lösenordsbytesväg finns i klienten). Ta bort eller bygg `updateUser`.
 - [ ] **BP7** Beslut: "Dela med konsulent" i AI-teamet skriver hela chatten osanerad till
   `shared_resources`, som ingen kod läser och vars RLS ger läsrätt till inbjudande (inte nuvarande)
   konsulent, även efter uppsägning. Ta bort knappen eller bygg klart.
-- [ ] **BP8** Beslut: "Standard-CV" sparas bara i localStorage — `user_preferences.default_cv_id` finns
+- [ ] **BP8** *(2026-12-03: brevmallen i fokusläget skriver inte längre egenskaper personen inte valt — platshållare + hint, vaktat i `FocusCoverLetter.test.tsx`; krissidans nummer var redan rättade 2026-10-09; standard-CV:t säger nu "på den här enheten" och låtsas inte molnspara. **Kvar, kräver ja:** migration `user_preferences.default_cv_id` om valet ska följa med mellan enheter.)* Beslut: "Standard-CV" sparas bara i localStorage — `user_preferences.default_cv_id` finns
   inte i prod. Fokuslägets brevmall skriver påståenden om personen (B21-klassen). Telefonnumren på
   krissidan bör granskas av en människa (Sjukvårdsupplysningen 08-320 100 ser föråldrat ut).
 - [ ] **BP9** CI: de 32 nya deno-testerna körs inte i CI. Förslag: steg
@@ -1179,7 +1179,7 @@ Lista i `client/content/expansions/_metadata.json`, förtexter i `client/content
 ### Kvar
 - [ ] **OM12-1 Engelska saknas helt på 157 artiklar** (`content_en` är null, 164 av 321 har den). De visas på svenska för engelska läsare. `scripts/apply-oversattningar.cjs` och `client/content/oversattning-2026-11/` är mönstret. Mikaels beslut om det är värt pengarna.
 - [ ] **OM12-2 Engelskan har ingen grind för avskaffade regler.** `guides-avskaffade-regler.test.ts` ser inte `content_en`. Omöversättningen rättade 44 sidor, men de övriga 120 är inte lästa.
-- [ ] **OM12-3 IAF:s regelsamling** för `saga-upp-sig-och-a-kassa` är inte läst i original (övergångsregler, läkarintyg). Bör läsas av någon mot iaf.se/lag-ratt/regelsamlingar/.
+- [x] **OM12-3** ✅ 2026-12-03 (omgång 21): övergångsbestämmelse 3 i lag 2024:506 — den gamla lagen gäller för PÅGÅENDE ersättningsperiod, så länge den pågår; 1997:238 43 b § och förordning 1997:835 19 c § har samma avstängnings- och läkarintygsregel. `saga-upp-sig-och-a-kassa` rättad ("kan gälla" → "gäller", 1997:238 nämnd). Ursprunglig rad: **IAF:s regelsamling** för `saga-upp-sig-och-a-kassa` är inte läst i original (övergångsregler, läkarintyg). Bör läsas av någon mot iaf.se/lag-ratt/regelsamlingar/.
 
 ## Innehållsomgång 11 (2026-11-04) — 18 nya guider, 35 slipade sidor, och första utfallsmätningen
 
@@ -1206,7 +1206,7 @@ Agenterna hade själva rensat bort siffror och flera felaktiga lugnande svar, oc
 - [ ] **OM11-2 Utfallsmätning** tidigast 2026-12-01 mot `docs/gsc/jobin-2026-11-04.json`: CTR på de slipade sidorna, om huvudguiderna tagit tillbaka huvudfrågorna, och om `valja-leverantor-rusta-och-matcha` lyfter leverantörsfrågorna utan att sänka `rusta-och-matcha`.
 - [ ] **OM11-3 Beslut: sifferförbudet mot sökintentionen.** "Hur lång uppsägningstid" går inte att besvara utan månadstal. LAS-tiderna ändras sällan. Ett smalt undantag för lagtext med källa och datum kan hjälpa, men är Mikaels beslut.
 - [ ] **OM11-5 Supabase-CLI v3 i CI.** v3 (2026-11-02) fällde `deploy.yml` (edge-funktioner, röktestet hoppades över) och `backup.yml` (ingen lyckad backup 3–4 november) via `version: latest`. Båda låsta till 2.122.0 2026-11-04. Gå över till v3 medvetet: `--yes` på hosted-ändringar, `--remote` i stället för `--linked`, och läs migreringsguiden för `db dump`. Lokala skript kör redan v3 och saknar `--read-only` i `schema:refresh` och `grants:refresh`.
-- [ ] **OM11-4 Icke-medlem i a-kassan.** En sökträff hos Sveriges a-kassor använder ordet grundersättning för den som inte är medlem, medan `guides-avskaffade-regler.test.ts` säger att allt är inkomstbaserat sedan 2025-10-01. Texterna säger nu bara "lägsta nivån". Reds ut mot IAF.
+- [x] **OM11-4** ✅ 2026-12-03: "grundersättning" finns inte i lag 2024:506 eller förordning 2024:1350; icke-medlem får lägsta nivån enligt 5 kap. 6 §. Ordet hos Sveriges a-kassor är en kvarleva från 1997:238 (grundbelopp, 24 §) och gäller bara gamla perioder. Grinden har rätt. Ursprunglig rad: **Icke-medlem i a-kassan.** En sökträff hos Sveriges a-kassor använder ordet grundersättning för den som inte är medlem, medan `guides-avskaffade-regler.test.ts` säger att allt är inkomstbaserat sedan 2025-10-01. Texterna säger nu bara "lägsta nivån". Reds ut mot IAF.
 
 ## Innehållsomgång 10 (2026-09-21) — 20 guider, och tre gamla artiklar som beskrev en avskaffad a-kassa
 
@@ -7560,3 +7560,10 @@ Native mobilapp (PWA räcker) · egen LLM-hosting · egen videointervju-plattfor
 ---
 
 *Uppdateras löpande. Vid kvartalsskifte: flytta avklarat till §9, omvärdera spåren.*
+
+### Innehållsomgång 21 (2026-12-03, Haiku)
+
+5 nya lättlästa guider (tjänstgöringsintyg, introduktionsjobb, anpassningar, frågor att ställa, berätta om dig själv), 31 slipade sidor och 18 nya engelska texter, skrivet till prod samma dag (389 artiklar, 387 publicerade). Fem oberoende faktagranskare; fynden prövades mot lagtext — tre av granskarnas fynd var själva fel (FK:s "behöver inte meddela", skatteförfarandelagen 34:3 a, programsanktionerna från 2026-06-01). Rättat bl.a.: a-kassa-utan-facket byggd på upphävda 1997:238 (medlemstid som villkor), introduktionsjobb (a-kassa/LAS/deltid utan källa), nystartsjobb (Kronofogden-villkor), OSA-målgruppen mot förordning 2017:462 40 §, varsel (tröskel, turordningsundantag). Rapport: https://claude.ai/artifact/Ffg4Srky3eoVc2TBN9gTwg
+
+- **BP6** klar, **BP8** delvis (se raderna). Premissen för svepet `dark:text-stone-500` på `text-xs` föll: bara dekorativa ikoner kvar (24 träffar, mätt 2026-12-03).
+- Kvar: 2 titlar > 60 tecken (`dolda-jobbmarknaden`, `funktionsnedsattning-jobbsokning`); `personligt-brev` fick ny svensk titel men `title_en` är oförändrad.

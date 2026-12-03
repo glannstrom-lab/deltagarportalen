@@ -1,0 +1,42 @@
+{
+  "lattsvenska-fragor-att-stalla": {
+    "title": "Frågor du kan ställa på intervjun",
+    "summary": "Exempel på frågor du kan ställa på intervjun, när du ställer dem och vilka du kan vänta med. Lätt svenska.",
+    "category_key": "easy-swedish",
+    "subcategory": "interview",
+    "tags": ["intervju", "frågor", "lätt svenska"],
+    "difficulty": "easy-swedish",
+    "energy_level": "low",
+    "related_article_slugs": ["fragor-att-stalla-till-arbetsgivaren", "lattsvenska-fragor-intervju", "lattsvenska-intervju", "intervju-fragor"],
+    "related_tools": ["/interview-simulator"],
+    "checklist": [
+      "Läs annonsen en gång till",
+      "Skriv ner några frågor som bygger på annonsen",
+      "Ha frågorna med dig på intervjun",
+      "Stryk de frågor som redan har fått svar"
+    ],
+    "actions": [
+      { "href": "/interview-simulator", "label": "Öva inför intervjun", "type": "primary" }
+    ]
+  },
+  "lattsvenska-beratta-om-dig-sjalv": {
+    "title": "Berätta om dig själv – så svarar du på intervjun",
+    "summary": "En enkel mall i tre delar för att berätta om dig själv på intervjun, med exempel och vad du inte behöver säga.",
+    "category_key": "easy-swedish",
+    "subcategory": "interview",
+    "tags": ["intervju", "berätta om dig själv", "lätt svenska"],
+    "difficulty": "easy-swedish",
+    "energy_level": "low",
+    "related_article_slugs": ["beratta-om-dig-sjalv", "lattsvenska-intervju", "lattsvenska-fragor-intervju", "intervju-fragor"],
+    "related_tools": ["/interview-simulator"],
+    "checklist": [
+      "Skriv ner de tre delarna i några korta rader",
+      "Läs svaret högt för dig själv",
+      "Korta svaret om det låter långt",
+      "Öva med intervjusimulatorn"
+    ],
+    "actions": [
+      { "href": "/interview-simulator", "label": "Öva inför intervjun", "type": "primary" }
+    ]
+  }
+}

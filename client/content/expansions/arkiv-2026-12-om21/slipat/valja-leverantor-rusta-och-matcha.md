@@ -1,0 +1,85 @@
+Du väljer själv leverantör i Rusta och matcha, bland dem som finns hos [Arbetsförmedlingen](https://arbetsformedlingen.se). Här får du veta var listan finns, vad som går att jämföra, vilka frågor som är värda att ställa och vad som händer om du inte väljer.
+
+Den här texten pekar inte ut någon leverantör och säger inte vilken som är bäst. Det beror på dig: var du bor, vilket språk du vill samtala på och vad du behöver hjälp med. Byter du senare, se [Byta leverantör i Rusta och matcha](/knowledge-base/article/byta-leverantor-rusta-och-matcha).
+
+## Var hittar du listan över leverantörer?
+
+Arbetsförmedlingen har en söktjänst som heter Sök leverantör. Där kan du söka på namn, yrkesinriktning, språkkunskaper och avstånd från ditt hem. Under varje leverantörs namn står ett KA-nummer. Det numret behöver du när du meddelar ditt val.
+
+Du når samma information via Mina sidor på Arbetsförmedlingens webbplats. Känns det krångligt kan du kontakta Arbetsförmedlingen och be om hjälp.
+
+## Hur går valet till?
+
+När du har anvisats till Rusta och matcha får du välja leverantör. Du meddelar valet på Mina sidor eller genom att kontakta Arbetsförmedlingen, och du anger leverantörens KA-nummer.
+
+Valet har en tidsgräns som räknas från samtalet där du anvisades. Hur lång den är och vilket datum som gäller för dig står i beskedet du får, så läs det noga och fråga din handläggare om något är oklart.
+
+Vad Rusta och matcha är i stort beskrivs i [Rusta och matcha – så fungerar det](/knowledge-base/article/rusta-och-matcha).
+
+## Vad går att jämföra?
+
+Det här kan vara bra att titta på.
+
+| Det du kan titta på | Vad det säger dig |
+|---|---|
+| Avstånd | Hur långt det är till kontoret, och därmed hur ofta du orkar och hinner dit |
+| Språk | Om du kan föra samtalen på ett språk du är trygg med |
+| Yrkesinriktning | Om leverantören arbetar med just din bransch eller ditt yrke |
+| Betyg | Ett stjärnbetyg som visas i sökningen och påverkar i vilken ordning leverantörerna visas |
+
+### Så läser du betyget
+
+Innan du väljer kan du titta på det betyg leverantörerna har fått. Betyget visar hur väl leverantören har stöttat deltagare till arbete eller studier. Sökresultatet visar först leverantörer med högst betyg nära din adress, och leverantörer utan betyg längst ner. En leverantör utan betyg kan vara ny, eller ha haft för få deltagare för att få ett betyg.
+
+Två saker är bra att veta:
+
+- **Ett betyg säger inget om hur det blir för just dig.** Din situation kan skilja sig mycket från de andras.
+- **En leverantör utan betyg hamnar längst ner i sökningen.** Det är en sorteringsregel, inte ett omdöme om vad leverantören gör.
+
+Eftersom betyget och avståndet styr ordningen i sökningen är det värt att söka vidare än till de första träffarna.
+
+## Frågor att ställa innan du bestämmer dig
+
+Du kan kontakta en eller flera leverantörer innan du väljer. Ställ gärna samma frågor till alla, så blir det lättare att jämföra.
+
+- Hur ofta ses vi, och sker mötena på plats, digitalt eller i båda former?
+- Vem blir min kontaktperson, och hur når jag den personen mellan mötena?
+- Vilket språk kan vi samtala på, och finns tolk om jag behöver det?
+- Har ni erfarenhet av mitt yrke eller min bransch?
+- Kan ni anpassa upplägget efter min ork eller mitt funktionshinder?
+- Vilka arbetsgivare i min ort samarbetar ni med?
+- Vad händer om det inte fungerar mellan oss?
+
+Svaren behöver inte vara perfekta. Det säger också något om hur det är att samarbeta om en leverantör svarar tydligt och utan att jaga dig.
+
+## Vad händer om jag inte väljer?
+
+Om du inte kan eller vill välja utser Arbetsförmedlingen en leverantör åt dig. Enligt Arbetsförmedlingen är det en leverantör med verksamhet nära där du bor. Valet blir då inte ditt, så det lönar sig att titta efter innan tidsgränsen går ut.
+
+Beskedet är inte slutgiltigt. Är du inte nöjd med leverantören kan du byta. Kontakta Arbetsförmedlingen då. Hur det går till beskrivs i [Byta leverantör i Rusta och matcha](/knowledge-base/article/byta-leverantor-rusta-och-matcha).
+
+## Vad gör jag nu?
+
+1. Öppna Sök leverantör och filtrera på ort, språk och yrkesinriktning.
+2. Välj två eller tre som verkar rimliga och kontakta dem med samma frågor.
+3. Skriv upp KA-numret på den du landar i.
+4. Meddela valet på Mina sidor eller till Arbetsförmedlingen innan tidsgränsen i ditt besked går ut.
+
+Ersättningen under tiden du deltar förklaras i [Ersättning under program](/knowledge-base/article/ersattning-under-program).
+
+## Vanliga frågor
+
+### Hur väljer jag leverantör för Rusta och matcha?
+Du söker i Arbetsförmedlingens tjänst Sök leverantör, jämför och meddelar sedan ditt val med leverantörens KA-nummer, via Mina sidor eller genom att kontakta Arbetsförmedlingen.
+
+### Vem är den bästa leverantören?
+Det går inte att säga i allmänhet. Betyg, avstånd, språk och yrkesinriktning kan jämföras, men vad som passar beror på dig. Fråga leverantörerna direkt och se vem du känner dig trygg med.
+
+### Vad händer om jag inte väljer själv?
+Väljer du inte utser Arbetsförmedlingen en leverantör åt dig, enligt myndigheten en som har verksamhet nära där du bor. Du kan sedan byta om det inte fungerar.
+
+### Var hittar jag en lista över leverantörerna?
+I Arbetsförmedlingens tjänst Sök leverantör och via Mina sidor.
+
+### Kan jag välja en leverantör i en annan ort?
+Söktjänsten låter dig söka på avstånd från ditt hem. Fråga leverantören hur mötena sker innan du väljer, och kontakta Arbetsförmedlingen om du ska flytta.

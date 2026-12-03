@@ -1,0 +1,47 @@
+{
+  "lattsvenska-tjanstgoringsintyg": {
+    "title": "Vad är ett tjänstgöringsintyg? Enkel förklaring",
+    "summary": "Fyra papper från arbetsgivaren som ofta blandas ihop. Vem som vill ha vilket, och hur du ber om rätt papper.",
+    "category_key": "easy-swedish",
+    "subcategory": "employment-law",
+    "tags": ["tjänstgöringsintyg", "anställningsintyg", "arbetsgivarintyg", "lätt svenska"],
+    "difficulty": "easy-swedish",
+    "energy_level": "low",
+    "related_article_slugs": ["arbetsgivarintyg-och-betyg", "lattsvenska-arbetsgivarintyg", "lattsvenska-anstallningsbevis", "lattsvenska-anstallningsavtal"],
+    "related_tools": [],
+    "checklist": [],
+    "actions": [
+      { "href": "/applications", "label": "Håll ordning på dina ansökningar", "type": "primary" }
+    ]
+  },
+  "lattsvenska-introduktionsjobb": {
+    "title": "Vad är introduktionsjobb? Enkel förklaring",
+    "summary": "Vad introduktionsjobb är, vem som kan få det och hur arbetsgivaren ansöker. Enkel förklaring på lätt svenska.",
+    "category_key": "easy-swedish",
+    "subcategory": "employment-law",
+    "tags": ["introduktionsjobb", "Arbetsförmedlingen", "anställningsstöd", "lätt svenska"],
+    "difficulty": "easy-swedish",
+    "energy_level": "low",
+    "related_article_slugs": ["nystartsjobb-guide", "lattsvenska-nystartsjobb", "lattsvenska-jobbgarantin", "lattsvenska-etableringsjobb"],
+    "related_tools": [],
+    "checklist": [],
+    "actions": [
+      { "href": "/cover-letter", "label": "Skriv ett personligt brev till arbetsgivaren", "type": "primary" }
+    ]
+  },
+  "lattsvenska-anpassningar-arbetsplatsen": {
+    "title": "Anpassningar på jobbet – vad är det?",
+    "summary": "Vad en anpassning på jobbet är, vem som ansvarar och betalar, och hur du ber om den. Enkel förklaring på lätt svenska.",
+    "category_key": "easy-swedish",
+    "subcategory": "accessibility",
+    "tags": ["anpassning", "arbetshjälpmedel", "arbetsgivare", "lätt svenska"],
+    "difficulty": "easy-swedish",
+    "energy_level": "low",
+    "related_article_slugs": ["anpassningar-arbetsplatsen", "arbetshjalpmedel-pa-jobbet", "lattsvenska-arbetshjalpmedel", "lattsvenska-diskriminering"],
+    "related_tools": [],
+    "checklist": [],
+    "actions": [
+      { "href": "/wellness", "label": "Följ hur du mår på jobbet", "type": "primary" }
+    ]
+  }
+}
