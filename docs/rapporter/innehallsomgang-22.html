@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Innehållsomgång 22</title>
+<meta name="claude:search" content="Rapport för innehållsomgång 22 på jobin.se: Search Console-trend per vecka, nya lättlästa guider, slipade sidor, engelska översättningar, faktagranskningens fynd och roadmap-pass. Svartvit revisionsrapport med stapeldiagram och tabeller.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lugn revisionsrapport — fynd först, sedan beslut
+   IDEA: ett granskningsprotokoll med stämplar (belagt / rättat / väntar)
+   PICTURE: stapeldiagram exponering mot klick per vecka, överst
+   COLOUR and TYPE: vitt, bläck #101418, en gul platta bakom nyckeltalet; Manrope
+   LAYOUT: figur överst, beslutsruta, sedan tabeller */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#e9edf1);--mut:light-dark(#55606b,#9aa6b2);--ln:light-dark(#e3e7eb,#26303a);--y:#ffd84a;--bar:light-dark(#101418,#cfd6dd);--bar2:light-dark(#c9cfd6,#3a4652)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,4.5vw,46px);line-height:1.05;margin:0 0 12px;text-wrap:balance}
+h2{font-size:24px;margin:36px 0 10px}
+p{max-width:70ch}.mut{color:var(--mut);font-size:14px}
+.kpi{display:flex;flex-wrap:wrap;gap:24px;margin:20px 0}
+.kpi div{flex:1 1 170px}.kpi b{display:block;font-size:34px;line-height:1.1}
+.kpi .y b{background:var(--y);color:#101418;display:inline-block;padding:2px 8px}
+.chart{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;align-items:end;height:220px;margin:18px 0 6px}
+.col{display:flex;flex-direction:column;justify-content:end;height:100%;gap:4px;text-align:center;font-size:13px}
+.col i{display:block;background:var(--bar);border-radius:3px 3px 0 0}
+.ask{border:2px solid var(--ink);padding:18px 20px;margin:26px 0}
+.ask li{margin:6px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--ln);padding:8px 6px;text-align:left;vertical-align:top}
+th{font-weight:700}
+.tag{font-size:13px;font-weight:700;white-space:nowrap}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<main class="band">
+<h1>Klicken följer äntligen med — omgång 22 ger lättläst till de guider som drar mest</h1>
+<p>jobin.se fick 78 912 exponeringar och 338 klick i Search Console 17 november–14 december. Veckan 7 december hade 22 809 exponeringar och 95 klick, den högsta klicksiffran hittills. Korpusen täcker nästan alla sökämnen, så omgången gav lättlästa versioner till trafikstarka guider som saknade en, och slipade sidor med visningar men inga klick.</p>
+<div class="chart" style="grid-template-columns:repeat(7,minmax(0,1fr))" role="img" aria-label="Exponeringar och klick per vecka 26 oktober till 7 december"><div class="col"><i style="height:48%"></i>26 okt<br>11.0k · 54 klick</div><div class="col"><i style="height:50%"></i>2 nov<br>11.4k · 71 klick</div><div class="col"><i style="height:61%"></i>9 nov<br>14.0k · 78 klick</div><div class="col"><i style="height:69%"></i>16 nov<br>15.7k · 79 klick</div><div class="col"><i style="height:71%"></i>23 nov<br>16.3k · 68 klick</div><div class="col"><i style="height:92%"></i>30 nov<br>20.9k · 88 klick</div><div class="col"><i style="height:100%"></i>7 dec<br>22.8k · 95 klick</div></div>
+<p class="mut">Hela veckor ur Search Console, hämtat 2026-12-17. Staplarna är exponeringar; under varje stapel står veckans klick.</p>
+<div class="kpi">
+<div class="y"><b>399</b>artiklar i prod (397 publicerade)</div>
+<div><b>10</b>nya lättlästa guider</div>
+<div><b>29</b>slipade sidor</div>
+<div><b>30</b>engelska texter</div>
+</div>
+<div class="ask">
+<strong>Läge 2026-12-17</strong>
+<ul>
+<li>Skrivet till prod-databasen och kontrollerat: 10 nya, 29 slipade (29 av 29 identiska i prod), 30 engelska (30 av 30). Portalen visar dem redan.</li>
+<li>Byggt: 397 guidesidor, 447 URL:er i sitemapen, 429 av 429 sidor har bild.</li>
+<li><b>Inte pushat.</b> De publika /guider/-sidorna och KC12 syns först efter push — den väntar på Mikaels ja.</li>
+</ul>
+</div>
+<h2>Faktagranskningen: femton rättelser, två fynd som själva var fel</h2>
+<p>Fyra oberoende granskare läste regelsidorna mot lagtext och myndighetssidor. De viktigaste fynden prövades mot källan med egen läsning innan något ändrades.</p>
+<table class="stack"><thead><tr><th>Sida</th><th>Fynd</th><th>Källa</th><th>Utfall</th></tr></thead><tbody><tr><td>Lättläst aktivitetskrav</td><td>Kravet sades gälla alla med försörjningsstöd; undantaget för unga och rehabiliteringspenning saknades</td><td>SoL 2025:400 12 kap. 4 a §</td><td class="tag">Rättat</td></tr><tr><td>Aktivitetskrav (vanliga guiden)</td><td>Påhittat undantag: "sjuk på ett sätt som motsvarar det"</td><td>SoL 12 kap. 4 a § p. 5</td><td class="tag">Rättat</td></tr><tr><td>Lättläst aktivitetskrav</td><td>Arbetsförmedlingen får veta utan samtycke — men bara om du är inskriven; "rätt att få veta" saknade stöd</td><td>SoL 15 kap. 6 a §</td><td class="tag">Rättat</td></tr><tr><td>Resa bort (lättläst)</td><td>Ansökan om intyg U2 beskrevs som direkt till IAF</td><td>IAF: a-kassan och AF fyller i delar först</td><td class="tag">Rättat</td></tr><tr><td>Byta leverantör (båda)</td><td>Bytet sades kunna göras på Mina sidor</td><td>Arbetsförmedlingen: kontakta oss</td><td class="tag">Rättat</td></tr><tr><td>Förstärkt arbetsträning</td><td>"Kan pågå längre än vanlig arbetsträning" gäller inte alla program</td><td>Arbetsförmedlingen</td><td class="tag">Struket</td></tr><tr><td>Behovsanställning</td><td>Anmälningsplikten mot a-kassan hade strukits av slipagenten, som läste den upphävda lagen</td><td>Lag 2024:506 10 kap. 5 §</td><td class="tag">Återinfört</td></tr><tr><td>Facket</td><td>Fel lagnamn för 1976:580; föreskriftsnummer som inte gick att belägga</td><td>MBL 26 §</td><td class="tag">Rättat</td></tr><tr><td>Skatt första jobbet</td><td>"Flera arbetsgivare står inte på listan" — de gör det</td><td>Skatteverket, jämkning</td><td class="tag">Rättat</td></tr><tr><td>IPSU (båda)</td><td>Slipagenten strök förberedande utbildning och folkhögskola</td><td>Arbetsförmedlingen: står ordagrant</td><td class="tag">Återinfört</td></tr><tr><td>Personligt biträde</td><td>Granskaren: egenföretagare bara vid stora kommunikationssvårigheter</td><td>AF: det villkoret gäller bara det högre beloppet</td><td class="tag">Kvar</td></tr><tr><td>Personligt biträde</td><td>Utbetalning i efterskott per närvarodag, tolkregeln från 1 juni 2025</td><td>Står inte på AF:s sida</td><td class="tag">Struket</td></tr><tr><td>Validering (lättläst)</td><td>"Svag ställning" som villkor</td><td>AF: inskriven + något av flera villkor</td><td class="tag">Rättat</td></tr><tr><td>Mindfulness</td><td>Mind Självmordslinjens öppettider motsägelsefulla i källorna</td><td>—</td><td class="tag">Hänvisar till mind.se</td></tr></tbody></table>
+<h2>Roadmap</h2>
+<table class="stack"><thead><tr><th>Post</th><th>Vad</th><th>Läge</th></tr></thead><tbody>
+<tr><td>KC12</td><td>Aktivitetstidslinjen: konsulenten ser typ och dag, aldrig innehåll; deltagaren ser samma lista under Min konsulent. 17 nya tester, mutation fälld</td><td class="tag">Klar — ej sedd i webbläsare</td></tr>
+<tr><td>KC13</td><td>Raden sa att migrationen väntade; den kördes 2026-10-31</td><td class="tag">Rad rättad</td></tr>
+<tr><td>Åtta äldre rester</td><td>DL1, check_rate_limit, job-alerts employment_type, RelocationTab, getUser, diary_streaks, stone-500, supabase-js</td><td class="tag">Redan lösta, strukna med belägg</td></tr>
+<tr><td>OM22-1–5</td><td>Månadsansökan och datum för aktivitetskravet obelagda, yrkesbevis-PDF oläst, IPSU-stopp enligt TV4, tre källfel i svenskan</td><td class="tag">Ny rest</td></tr>
+</tbody></table>
+<h2>Nya sidor</h2>
+<p>Lättlästa versioner av: personliga egenskaper, anställningsformer, referenssamtal, ATS-system, yrkestest, resa bort som arbetslös, byta leverantör i Rusta och matcha, skatt från arbetsgivaren, förstärkt arbetsträning, aktivitetskrav. Sidbilder genererade i ElevenLabs (10 × 48 krediter), granskade i kontaktark.</p>
+<p class="mut">Underlag: docs/gsc/jobin-fragor-sida-2026-12-17.json. Sidtexterna: client/content/new-articles/ och client/content/expansions/. Uppdaterad 2026-12-17.</p>
+</main>
+</body></html>

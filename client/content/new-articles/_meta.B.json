@@ -1,0 +1,143 @@
+{
+  "lattsvenska-resa-bort-arbetslos": {
+    "title": "Resa bort när du är arbetslös – enkel förklaring",
+    "summary": "Vad du ska säga till Arbetsförmedlingen och din a-kassa innan du reser, och varför resan kan påverka din ersättning.",
+    "category_key": "easy-swedish",
+    "subcategory": "employment-law",
+    "tags": [
+      "resa",
+      "arbetslös",
+      "a-kassa",
+      "intyg U2",
+      "lätt svenska"
+    ],
+    "difficulty": "easy-swedish",
+    "energy_level": "medium",
+    "related_article_slugs": [
+      "aktivitetsrapport-guide",
+      "lattsvenska-a-kassa",
+      "lattsvenska-arbetstraning"
+    ],
+    "related_tools": [],
+    "checklist": [],
+    "actions": [
+      {
+        "href": "/applications",
+        "label": "Håll ordning på dina ansökningar",
+        "type": "primary"
+      }
+    ]
+  },
+  "lattsvenska-byta-leverantor-rusta-och-matcha": {
+    "title": "Byta leverantör i Rusta och matcha – enkel förklaring",
+    "summary": "Så byter du leverantör i Rusta och matcha: hitta en ny i söktjänsten, skriv upp KA-numret och säg till Arbetsförmedlingen.",
+    "category_key": "easy-swedish",
+    "subcategory": "job-search",
+    "tags": [
+      "Rusta och matcha",
+      "leverantör",
+      "Arbetsförmedlingen",
+      "lätt svenska"
+    ],
+    "difficulty": "easy-swedish",
+    "energy_level": "low",
+    "related_article_slugs": [
+      "byta-leverantor-rusta-och-matcha",
+      "valja-leverantor-rusta-och-matcha",
+      "lattsvenska-rusta-och-matcha"
+    ],
+    "related_tools": [],
+    "checklist": [],
+    "actions": [
+      {
+        "href": "/job-search",
+        "label": "Sök jobb och spara de som passar dig",
+        "type": "primary"
+      }
+    ]
+  },
+  "lattsvenska-skatt-fran-arbetsgivaren": {
+    "title": "Har arbetsgivaren betalat in skatten? Enkel förklaring",
+    "summary": "Så ser du på Skatteverkets Mina sidor om din arbetsgivare har rapporterat din lön och skatt, och vem du frågar när något saknas.",
+    "category_key": "easy-swedish",
+    "subcategory": "employment-law",
+    "tags": [
+      "skatt",
+      "arbetsgivardeklaration",
+      "Mina sidor",
+      "lätt svenska"
+    ],
+    "difficulty": "easy-swedish",
+    "energy_level": "low",
+    "related_article_slugs": [
+      "har-arbetsgivaren-betalat-in-skatten",
+      "lattsvenska-lon-och-skatt",
+      "skatt-pa-lon-forsta-jobbet"
+    ],
+    "related_tools": [],
+    "checklist": [],
+    "actions": [
+      {
+        "href": "/salary",
+        "label": "Räkna på din lön",
+        "type": "primary"
+      }
+    ]
+  },
+  "lattsvenska-forstarkt-arbetstraning": {
+    "title": "Förstärkt arbetsträning – enkel förklaring",
+    "summary": "Vad förstärkt arbetsträning är, vem som avgör om du får den, vad överenskommelsen täcker och hur den skiljer sig från vanlig arbetsträning.",
+    "category_key": "easy-swedish",
+    "subcategory": "accessibility",
+    "tags": [
+      "arbetsträning",
+      "förstärkt arbetsträning",
+      "Arbetsförmedlingen",
+      "lätt svenska"
+    ],
+    "difficulty": "easy-swedish",
+    "energy_level": "medium",
+    "related_article_slugs": [
+      "forstarkt-arbetstraning",
+      "arbetstraning-vad-innebar-det",
+      "lattsvenska-arbetstraning"
+    ],
+    "related_tools": [],
+    "checklist": [],
+    "actions": [
+      {
+        "href": "/career",
+        "label": "Planera vidare i din karriär",
+        "type": "primary"
+      }
+    ]
+  },
+  "lattsvenska-aktivitetskrav": {
+    "title": "Aktivitetskravet för försörjningsstöd – enkel förklaring",
+    "summary": "Vad aktivitetskravet innebär om du har försörjningsstöd, vem det inte gäller för och vad du gör om du inte kan komma.",
+    "category_key": "easy-swedish",
+    "subcategory": "employment-law",
+    "tags": [
+      "aktivitetskrav",
+      "försörjningsstöd",
+      "socialtjänst",
+      "lätt svenska"
+    ],
+    "difficulty": "easy-swedish",
+    "energy_level": "medium",
+    "related_article_slugs": [
+      "aktivitetskrav-forsorjningsstod",
+      "lattsvenska-forsorjningsstod",
+      "lattsvenska-overklaga"
+    ],
+    "related_tools": [],
+    "checklist": [],
+    "actions": [
+      {
+        "href": "/wellness",
+        "label": "Följ hur du mår under veckan",
+        "type": "primary"
+      }
+    ]
+  }
+}

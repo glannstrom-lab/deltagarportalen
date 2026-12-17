@@ -1,0 +1,16 @@
+{
+  "_kommentar": "Slugs som apply-new-articles.cjs lagt in i prod. Radera dem igen med `node scripts/apply-new-articles.cjs --rollback --skriv`.",
+  "skrivet": "2026-12-17",
+  "slugs": [
+    "lattsvenska-aktivitetskrav",
+    "lattsvenska-anstallningsformer",
+    "lattsvenska-ats-system",
+    "lattsvenska-byta-leverantor-rusta-och-matcha",
+    "lattsvenska-forstarkt-arbetstraning",
+    "lattsvenska-personliga-egenskaper",
+    "lattsvenska-referenssamtal",
+    "lattsvenska-resa-bort-arbetslos",
+    "lattsvenska-skatt-fran-arbetsgivaren",
+    "lattsvenska-yrkestest"
+  ]
+}

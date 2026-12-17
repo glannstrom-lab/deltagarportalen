@@ -1,0 +1,83 @@
+{
+ "SLIP": {
+  "E": [
+   "facket-ska-jag-ga-med",
+   "behovsanstallning",
+   "trygghetsanstallning",
+   "utvecklingsanstallning",
+   "provjobba-utan-lon"
+  ],
+  "F": [
+   "kompetensbaserad-intervju-star-metoden",
+   "arbetspsykologiska-tester",
+   "varfor-vill-du-jobba-hos-oss",
+   "vad-motiverar-dig-intervjufraga",
+   "andra-intervjun"
+  ],
+  "G": [
+   "lattsvenska-validering",
+   "lattsvenska-vikariat",
+   "lattsvenska-timanstallning",
+   "lattsvenska-ipsu",
+   "lattsvenska-yrkesbevis",
+   "lattsvenska-provjobba"
+  ],
+  "H": [
+   "yrkessvenska",
+   "upptack-dina-styrkor",
+   "karriarplanering-guide",
+   "branscher-brist",
+   "forsta-90-dagarna"
+  ],
+  "I": [
+   "skatt-pa-lon-forsta-jobbet",
+   "individuellt-pedagogiskt-stod",
+   "personligt-bitrade",
+   "intervju-pa-engelska",
+   "mindfulness-stresshantering-jobbsokare",
+   "work-life-balance-guide"
+  ]
+ },
+ "NYA": {
+  "A": {
+   "lattsvenska-personliga-egenskaper": "personliga-egenskaper-exempel",
+   "lattsvenska-anstallningsformer": "anstallningsformer-guide",
+   "lattsvenska-referenssamtal": "referenssamtal-guide",
+   "lattsvenska-ats-system": "ats-system-guide",
+   "lattsvenska-yrkestest": "yrkestest-sa-anvander-du-det"
+  },
+  "B": {
+   "lattsvenska-resa-bort-arbetslos": "resa-bort-som-arbetslos",
+   "lattsvenska-byta-leverantor-rusta-och-matcha": "byta-leverantor-rusta-och-matcha",
+   "lattsvenska-skatt-fran-arbetsgivaren": "har-arbetsgivaren-betalat-in-skatten",
+   "lattsvenska-forstarkt-arbetstraning": "forstarkt-arbetstraning",
+   "lattsvenska-aktivitetskrav": "aktivitetskrav-forsorjningsstod"
+  }
+ },
+ "EN": {
+  "K": [
+   "varning-fran-arbetsformedlingen",
+   "offentligt-skyddat-arbete",
+   "sjuk-nar-du-ar-arbetslos",
+   "vad-ar-kompetens",
+   "personliga-egenskaper-exempel",
+   "resa-bort-som-arbetslos",
+   "varsel-vad-betyder-det",
+   "timanstalld-vad-galler",
+   "omstallningsstudiestod",
+   "yrkestest-sa-anvander-du-det"
+  ],
+  "L": [
+   "ob-tillagg-och-overtid",
+   "lonegaranti-vid-konkurs",
+   "tillsvidareanstallning",
+   "sjukpenning-sa-fungerar-det",
+   "tjanstgoringsintyg-och-anstallningsintyg",
+   "uppsagningstid-och-uppsagningsbesked",
+   "validering-av-yrkeskunskaper",
+   "vad-ska-jag-jobba-med",
+   "luckor-i-cv",
+   "spontanansokan-sa-gor-du"
+  ]
+ }
+}

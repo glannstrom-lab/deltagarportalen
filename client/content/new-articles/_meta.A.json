@@ -1,0 +1,77 @@
+{
+  "lattsvenska-personliga-egenskaper": {
+    "title": "Vad är en personlig egenskap? Enkel förklaring",
+    "summary": "Vad en personlig egenskap är, hur du väljer tre som stämmer och hur du visar dem med ett exempel i CV och brev.",
+    "category_key": "easy-swedish",
+    "subcategory": "self-awareness",
+    "tags": ["personliga egenskaper", "CV", "intervju", "lätt svenska"],
+    "difficulty": "easy-swedish",
+    "energy_level": "low",
+    "related_article_slugs": ["personliga-egenskaper-exempel", "lattsvenska-styrkor-och-svagheter", "upptack-dina-styrkor", "cv-grunder"],
+    "related_tools": [],
+    "checklist": [],
+    "actions": [
+      { "href": "/cv", "label": "Bygg ditt CV", "type": "primary" }
+    ]
+  },
+  "lattsvenska-anstallningsformer": {
+    "title": "Vad är anställningsformer? Enkel förklaring",
+    "summary": "Tillsvidare, visstid, vikariat och provanställning på lätt svenska. Vad avtalet säger och vad du ska fråga innan du skriver under.",
+    "category_key": "easy-swedish",
+    "subcategory": "employment-law",
+    "tags": ["anställningsform", "tillsvidare", "provanställning", "lätt svenska"],
+    "difficulty": "easy-swedish",
+    "energy_level": "low",
+    "related_article_slugs": ["anstallningsformer-guide", "behovsanstallning", "lattsvenska-provanstallning", "lattsvenska-vikariat"],
+    "related_tools": [],
+    "checklist": [],
+    "actions": [
+      { "href": "/applications", "label": "Håll ordning på dina ansökningar", "type": "primary" }
+    ]
+  },
+  "lattsvenska-referenssamtal": {
+    "title": "Vad är ett referenssamtal? Enkel förklaring",
+    "summary": "Vem som ringer, vilka frågor som kan ställas och vad du gör innan samtalet. Enkel förklaring om referenser på lätt svenska.",
+    "category_key": "easy-swedish",
+    "subcategory": "interview",
+    "tags": ["referenssamtal", "referenser", "rekrytering", "lätt svenska"],
+    "difficulty": "easy-swedish",
+    "energy_level": "low",
+    "related_article_slugs": ["referenssamtal-guide", "referenser-guide", "lattsvenska-referenser", "tackbrev-intervju"],
+    "related_tools": [],
+    "checklist": [],
+    "actions": [
+      { "href": "/cover-letter", "label": "Skriv ett personligt brev", "type": "primary" }
+    ]
+  },
+  "lattsvenska-ats-system": {
+    "title": "Vad är ett ATS-system? Enkel förklaring",
+    "summary": "Vad ett ATS-system gör med ditt CV när du söker jobb och hur du gör ditt CV lätt att läsa, för programmet och för en människa.",
+    "category_key": "easy-swedish",
+    "subcategory": "job-search",
+    "tags": ["ATS", "CV", "ansökan", "lätt svenska"],
+    "difficulty": "easy-swedish",
+    "energy_level": "low",
+    "related_article_slugs": ["ats-system-guide", "ats-optimering", "ats-system-tips", "cv-grunder"],
+    "related_tools": [],
+    "checklist": [],
+    "actions": [
+      { "href": "/cv", "label": "Bygg ditt CV", "type": "primary" }
+    ]
+  },
+  "lattsvenska-yrkestest": {
+    "title": "Vad är ett yrkestest? Enkel förklaring",
+    "summary": "Vad ett yrkestest kan säga om dig och vad det inte kan säga. Hur du läser resultatet och vad du gör efter testet.",
+    "category_key": "easy-swedish",
+    "subcategory": "self-awareness",
+    "tags": ["yrkestest", "intressetest", "yrkesval", "lätt svenska"],
+    "difficulty": "easy-swedish",
+    "energy_level": "low",
+    "related_article_slugs": ["yrkestest-sa-anvander-du-det", "personlighetstyper-arbete", "upptack-dina-styrkor", "vad-ska-jag-jobba-med"],
+    "related_tools": [],
+    "checklist": [],
+    "actions": [
+      { "href": "/interest-guide", "label": "Hitta yrken som passar dig", "type": "primary" }
+    ]
+  }
+}
