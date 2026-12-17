@@ -1267,6 +1267,22 @@
       "fel": "Det gick inte. Försök igen senare.",
       "vantar": "Dina förslag som väntar",
       "dragTillbaka": "Ta bort"
+    },
+    "aktivitet": {
+      "rubrik": "Din aktivitet som konsulenten ser",
+      "ingress": "Din konsulent ser vilken sorts sak du gjort och vilken dag. Hen ser aldrig vad du skrev eller vilka jobb du sökt.",
+      "laddar": "Vi hämtar din aktivitet…",
+      "fel": "Vi kunde inte hämta din aktivitet nu. Försök igen en stund senare.",
+      "tom": "Inget ännu. Här syns det du gör i portalen, till exempel när du uppdaterar ditt CV.",
+      "flerGanger": "{{count}} gånger",
+      "typ": {
+        "cv_updated": "Uppdaterade CV",
+        "job_saved": "Sparade jobb",
+        "job_applied": "Markerade ansökan som skickad",
+        "article_read": "Läste en guide",
+        "interview_completed": "Övade intervju",
+        "plan_confirmed": "Bekräftade planen"
+      }
     }
   },
   "common": {

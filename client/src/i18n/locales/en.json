@@ -3256,6 +3256,22 @@
       "fel": "It could not be sent right now. Try again in a while.",
       "vantar": "Your suggestions waiting for an answer",
       "dragTillbaka": "Withdraw"
+    },
+    "aktivitet": {
+      "rubrik": "Your activity that your consultant sees",
+      "ingress": "Your consultant sees what kind of thing you did and on which day — never what you wrote or which jobs you looked at.",
+      "laddar": "Loading your activity…",
+      "fel": "We could not load your activity right now. Try again in a while.",
+      "tom": "Nothing yet. Here you can see what you do in the portal, for example when you update your CV.",
+      "flerGanger": "{{count}} times",
+      "typ": {
+        "cv_updated": "Updated your CV",
+        "job_saved": "Saved a job",
+        "job_applied": "Marked an application as sent",
+        "article_read": "Read a guide",
+        "interview_completed": "Practised an interview",
+        "plan_confirmed": "Confirmed the plan"
+      }
     }
   },
   "interestGuide": {

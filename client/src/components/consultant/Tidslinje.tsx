@@ -7,6 +7,8 @@
  */
 
 import { useEffect, useState, type ElementType, type ReactNode } from 'react'
+import { hamtaAktivitetTidslinje, aktivitetDatum, type AktivitetDag, type AktivitetTyp } from '@/services/aktivitetTidslinjeApi'
+import { kortDatum } from '@/lib/datumsprak'
 import { useTranslation } from 'react-i18next'
 import { MessageSquare, Target, CheckCircle, Calendar, Briefcase, ClipboardCheck, Clock, AlertTriangle } from 'lucide-react'
 import { tidslinjeApi, type RegelverkForOrg, type TidslinjeHandelse, type TidslinjeSektion, type TidslinjeTyp } from '@/services/tidslinjeApi'
@@ -38,7 +40,100 @@ type Lage =
   | { status: 'fel'; meddelande: string }
   | { status: 'klart'; handelser: TidslinjeHandelse[]; misslyckadeKallor: string[] }
 
-export function Tidslinje({ participantId, onGaTill, regelverkFor }: Props) {
+/** KC12: svenska etiketter här (konsulentvyn översätts inte, DESIGN.md §2). Samma typer som vyn tillåter. */
+const AKTIVITET_ETIKETT: Record<AktivitetTyp, string> = {
+  cv_updated: 'Uppdaterade CV',
+  job_saved: 'Sparade jobb',
+  job_applied: 'Markerade ansökan som skickad',
+  article_read: 'Läste en guide',
+  interview_completed: 'Övade intervju',
+  plan_confirmed: 'Bekräftade planen',
+}
+
+type AktivitetLage =
+  | { status: 'laddar' }
+  | { status: 'fel' }
+  | { status: 'klart'; dagar: AktivitetDag[] }
+
+/**
+ * KC12: deltagarens aktivitet per dag och typ, under händelserna. Eget läge
+ * (laddar / fel / klart), så ett fel här inte tar ner tidslinjen ovan.
+ * Felet är en KORT rad utan rollattribut: sidan har redan ett status-element
+ * för "källor som saknas", och två skulle förvirra skärmläsaren.
+ */
+function AktivitetsSektion({ participantId }: { participantId: string }) {
+  const [lage, setLage] = useState<AktivitetLage>({ status: 'laddar' })
+
+  // Samma mönster som tidslinjen ovan: byts deltagaren nollas läget under render.
+  const [foregaendeId, setForegaendeId] = useState(participantId)
+  if (participantId !== foregaendeId) {
+    setForegaendeId(participantId)
+    setLage({ status: 'laddar' })
+  }
+
+  useEffect(() => {
+    let aktiv = true
+    hamtaAktivitetTidslinje(participantId)
+      .then((dagar) => { if (aktiv) setLage({ status: 'klart', dagar }) })
+      .catch(() => { if (aktiv) setLage({ status: 'fel' }) })
+    return () => { aktiv = false }
+  }, [participantId])
+
+  return (
+    <section
+      aria-labelledby="aktivitet-i-portalen-rubrik"
+      className="p-5 sm:p-6 bg-[var(--j-kort)] border border-[var(--j-linje)] rounded-[var(--j-r-l)] text-[var(--j-blak)]"
+    >
+      <h3 id="aktivitet-i-portalen-rubrik" className="m-0 text-base font-semibold">
+        Deltagarens aktivitet i portalen (90 dagar)
+      </h3>
+      <p className="m-0 mt-1 text-sm text-[var(--j-blak-2)]">
+        Visar bara typ och dag, aldrig innehåll. Deltagaren ser samma lista.
+      </p>
+
+      {lage.status === 'laddar' && (
+        <p aria-live="polite" className="m-0 mt-4 text-sm text-[var(--j-blak-3)]">Hämtar aktiviteten…</p>
+      )}
+
+      {lage.status === 'fel' && (
+        <p className="m-0 mt-4 text-sm text-[var(--j-blak)]">
+          Aktiviteten kunde inte hämtas just nu. Ladda om sidan om en stund.
+        </p>
+      )}
+
+      {lage.status === 'klart' && lage.dagar.length === 0 && (
+        <p className="m-0 mt-4 text-sm text-[var(--j-blak-2)]">Inga aktiviteter de senaste 90 dagarna.</p>
+      )}
+
+      {lage.status === 'klart' && lage.dagar.length > 0 && (
+        <ul className="m-0 mt-4 p-0 list-none space-y-2">
+          {lage.dagar.map((r) => (
+            <li key={`${r.dag}-${r.typ}`} className="flex flex-wrap gap-x-3 text-sm">
+              <time dateTime={r.dag} className="text-[var(--j-blak-3)] tabular-nums">
+                {kortDatum(aktivitetDatum(r.dag), 'sv')}
+              </time>
+              <span className="text-[var(--j-blak)]">
+                {AKTIVITET_ETIKETT[r.typ]}{r.antal > 1 ? ` (${r.antal} gånger)` : ''}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+/** Händelserna (journal, mål, möten, platser, pass) och under dem aktiviteten. */
+export function Tidslinje(props: Props) {
+  return (
+    <div className="space-y-6">
+      <HandelseTidslinje {...props} />
+      <AktivitetsSektion participantId={props.participantId} />
+    </div>
+  )
+}
+
+function HandelseTidslinje({ participantId, onGaTill, regelverkFor }: Props) {
   const { t } = useTranslation()
   const [lage, setLage] = useState<Lage>({ status: 'laddar' })
 

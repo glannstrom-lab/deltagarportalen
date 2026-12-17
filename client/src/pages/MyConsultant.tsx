@@ -40,6 +40,7 @@ import type { KvarterNamn } from '@/components/ui/icons/kvarter/ritningar'
 import { MerLista, MerRad } from '@/components/minvecka/MerRad'
 import { datumSprak, kortDatum } from '@/lib/datumsprak'
 import { ForeslaTidDialog, MinaMotesforslag } from '@/components/minkonsulent/ForeslaTid'
+import { DetSerDinKonsulent } from '@/components/minkonsulent/DetSerDinKonsulent'
 
 // Types
 interface ConsultantInfo {
@@ -1037,6 +1038,9 @@ function MyConsultantInner() {
             textRef={skrivRef}
             onLasta={(ids) => void handleLasta(ids)}
           />
+
+          {/* KC12: samma aktivitetslista som konsulenten ser. Monteras bara här, dvs. när en konsulent är kopplad. */}
+          {userId && <DetSerDinKonsulent participantId={userId} />}
 
           <MerLista
             rubrik={fornamn

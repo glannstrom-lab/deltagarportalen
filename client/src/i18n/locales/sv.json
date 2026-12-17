@@ -3256,6 +3256,22 @@
       "fel": "Det gick inte att skicka just nu. Försök igen om en stund.",
       "vantar": "Dina förslag som väntar på svar",
       "dragTillbaka": "Dra tillbaka"
+    },
+    "aktivitet": {
+      "rubrik": "Din aktivitet som konsulenten ser",
+      "ingress": "Din konsulent ser vilken typ av sak du gjort och vilken dag — aldrig vad du skrev eller vilka jobb.",
+      "laddar": "Hämtar din aktivitet…",
+      "fel": "Vi kunde inte hämta din aktivitet just nu. Försök igen om en stund.",
+      "tom": "Inget ännu. Här syns det du gör i portalen, till exempel när du uppdaterar ditt CV.",
+      "flerGanger": "{{count}} gånger",
+      "typ": {
+        "cv_updated": "Uppdaterade CV",
+        "job_saved": "Sparade jobb",
+        "job_applied": "Markerade ansökan som skickad",
+        "article_read": "Läste en guide",
+        "interview_completed": "Övade intervju",
+        "plan_confirmed": "Bekräftade planen"
+      }
     }
   },
   "interestGuide": {
