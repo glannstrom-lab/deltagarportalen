@@ -2388,7 +2388,7 @@
         },
         {
           "id": "3",
-          "text": "Logga in på Mina sidor och välj att byta leverantör under Rusta och matcha"
+          "text": "Kontakta Arbetsförmedlingen och ange KA-numret för den nya leverantören"
         },
         {
           "id": "4",
@@ -2425,7 +2425,7 @@
         "leverantör"
       ],
       "title": "Byta leverantör i Rusta och matcha – så väljer du ny",
-      "updated_at": "2026-12-17 14:36:54.444451+00"
+      "updated_at": "2026-12-17 15:09:09.817053+00"
     },
     {
       "actions": [],
