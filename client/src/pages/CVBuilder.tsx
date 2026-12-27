@@ -19,6 +19,8 @@ import { AIWritingAssistant } from '@/components/cv/AIWritingAssistant'
 import { showToast } from '@/components/Toast'
 import { PDFExportButton } from '@/components/pdf/PDFExportButton'
 import { generateCVWord } from '@/services/cvWordExport'
+import { CvKlarKort } from '@/components/cv/CvKlarKort'
+import { loggaSteg } from '@/services/stegLogg'
 // CVShare borttagen 2026-05-11 — route saknas i App.tsx + cv_shares-tabellen
 // saknar cv_id-kolumn. Återställs när hela delningsflödet är komplett.
 // import { CVShare } from '@/components/cv/CVShare'
@@ -641,11 +643,21 @@ export default function CVBuilder() {
     } catch (e) { console.error(e) }
   }
 
+  // RT1: efter en lyckad export säger portalen vad man kan göra sedan.
+  // Kortet ritas vid den knapp som användes.
+  const [klartVid, setKlartVid] = useState<'topp' | 'granska' | null>(null)
+  const visaKlart = (var_: 'topp' | 'granska', loggad: Promise<void>) => {
+    setKlartVid(var_)
+    void loggad.finally(() => queryClient.invalidateQueries({ queryKey: ['hub', 'jobsok'] }))
+  }
+
   const saveVersion = async () => {
     if (!versionName.trim()) return
     try {
       await cvApi.saveVersion(versionName.trim(), data)
       await loadVersions()
+      // RT3: en sparad version gör att Översikten går vidare till jobb.
+      void queryClient.invalidateQueries({ queryKey: ['hub', 'jobsok'] })
       setVersionName('')
       setShowSaveVersion(false)
       showToast.success(t('cvBuilder.messages.versionSaved'))
@@ -671,6 +683,7 @@ export default function CVBuilder() {
       await loadVersions()
       // Samma delade nyckel som dokumentväljaren i ansökningsmodalen läser.
       await queryClient.invalidateQueries({ queryKey: ['cv-versions'] })
+      void queryClient.invalidateQueries({ queryKey: ['hub', 'jobsok'] })
       showToast.success(t('cvBuilder.messages.cvSavedToMyCvs', 'Sparat i Dina CV som "{{namn}}"', { namn }))
     } catch (e) {
       console.error('Kunde inte spara CV som version:', e)
@@ -1361,12 +1374,14 @@ export default function CVBuilder() {
               data={data}
               variant="primary"
               size="md"
+              onDownloaded={(loggad) => visaKlart('granska', loggad)}
             />
             <button
               onClick={async () => {
                 try {
                   await generateCVWord(data)
                   showToast.success(t('cvBuilder.review.wordSuccess', 'Word-fil nedladdad'))
+                  visaKlart('granska', loggaSteg('cv_downloaded', { format: 'word' }))
                 } catch (e) {
                   console.error(e)
                   showToast.error(t('cvBuilder.review.wordError', 'Kunde inte skapa Word-fil'))
@@ -1386,6 +1401,8 @@ export default function CVBuilder() {
             </button>
           </div>
         </Card>
+
+        <CvKlarKort visa={klartVid === 'granska'} titel={data.title} onStang={() => setKlartVid(null)} />
       </div>
     )
   }
@@ -1635,6 +1652,7 @@ export default function CVBuilder() {
               variant="outline"
               size="sm"
               showPreview={false}
+              onDownloaded={(loggad) => visaKlart('topp', loggad)}
             />
             {/* EG6 (rollspel 2026-09-28): knappen stod först i raden med texten
                 "Exempeldata" och lästes som en statusetikett ("ditt CV innehåller
@@ -1651,6 +1669,13 @@ export default function CVBuilder() {
               <span>{t('cvBuilder.actions.fillExampleData', 'Fyll i med exempeldata')}</span>
             </button>
           </div>
+
+          <CvKlarKort
+            visa={klartVid === 'topp'}
+            titel={data.title}
+            onStang={() => setKlartVid(null)}
+            className="mb-4"
+          />
 
           {/* EG8: mild påminnelse — inte blockerande — när profiltext eller
               kompetenser fortfarande är Snabb-CV-mallens egen text. */}

@@ -242,8 +242,8 @@ npx supabase db query --linked "ALTER TABLE tablename ADD COLUMN IF NOT EXISTS n
 # Eller kör från fil:
 npx supabase db query --linked -f supabase/migrations/20260417_new_migration.sql
 
-# Verifiera kolumner:
-npx supabase db query --linked "SELECT column_name, data_type FROM information_schema.columns WHERE table_name = 'tablename';" --output table
+# Verifiera kolumner (läsande frågor kräver --read-only när en agent kör, CLI 3.8):
+npx supabase db query --linked --read-only "SELECT column_name, data_type FROM information_schema.columns WHERE table_name = 'tablename';" --output table
 ```
 
 Migrationsfiler skapas fortfarande i `supabase/migrations/` för dokumentation, men körs manuellt med `db query --linked`.
@@ -359,7 +359,7 @@ npm run lint:schema        # schemadrift kod vs prod-schema
 npm run lint:grants        # anon-öppna SECURITY DEFINER-funktioner + RLS per tabell (A36)
 npm run lint:vercel        # vercel.json-konfigurationen
 npm run lint:links         # döda länkmål i levande kod (C27)
-npm run test:run           # 3 450 tester i 298 filer (mätt 2026-09-22 — talet
+npm run test:run           # ca 6 400 tester i ca 700 filer (mätt 2026-12-27 — talet
                            # driver snabbt, mät om i stället för att tro på det här)
 npm run build
 ```

@@ -8,6 +8,7 @@
  */
 
 import { supabase } from '../lib/supabase'
+import { loggaSteg } from './stegLogg'
 import { APIError, handleError } from './apiError'
 import { applicationsApi } from './applicationsApi'
 import type { Application, ApplicationStatus } from '@/types/application.types'
@@ -254,6 +255,7 @@ export const jobAlertsApi = {
       .single()
 
     if (error) handleError(error)
+    void loggaSteg('job_alert_created')
     return data
   },
 

@@ -31,7 +31,7 @@ interface Props {
 type Lage =
   | { typ: 'vilar' }
   | { typ: 'laddar' }
-  | { typ: 'fel' }
+  | { typ: 'fel'; forklaring?: string }
   | { typ: 'inga' }
   | { typ: 'klart'; tillampade: number; overhoppade: number }
   | { typ: 'forslag'; lista: Rattning[] }
@@ -50,7 +50,10 @@ export function Rattstavning({ text, onApply, disabled }: Props) {
       setLage(lista.length === 0 ? { typ: 'inga' } : { typ: 'forslag', lista })
     } catch (err) {
       console.error('Kunde inte kontrollera stavningen:', err)
-      setLage({ typ: 'fel' })
+      // AI avstängt (egen brytare eller organisationens): ett nytt försök
+      // hjälper inte, så felets egen förklaring visas (SX3).
+      const fel = err as { code?: string; message?: string }
+      setLage({ typ: 'fel', forklaring: fel?.code === 'AI_CONSENT_REQUIRED' ? fel.message : undefined })
     }
   }
 
@@ -110,7 +113,7 @@ export function Rattstavning({ text, onApply, disabled }: Props) {
         )}
         {lage.typ === 'fel' && (
           <p className="mt-2 text-sm text-stone-700 dark:text-stone-300">
-            {t('rattstavning.fel', 'Det gick inte att kolla stavningen just nu. Din text är orörd. Försök igen om en stund.')}
+            {lage.forklaring ?? t('rattstavning.fel', 'Det gick inte att kolla stavningen just nu. Din text är orörd. Försök igen om en stund.')}
           </p>
         )}
         {lage.typ === 'klart' && (

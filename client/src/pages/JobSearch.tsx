@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { MikrofonUpplysning } from '@/components/tal/MikrofonUpplysning'
 import { useFocusTrap } from '@/hooks/useFocusTrap';
 import { useTranslation } from 'react-i18next';
 import {
@@ -10,6 +11,7 @@ import {
   Star, Mic, Train, Bell
 } from '@/components/ui/icons';
 import { Link, Routes, Route, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { loggaSteg } from '@/services/stegLogg';
 import { searchJobs, getJobDetails, getAutocomplete, SWEDISH_MUNICIPALITIES, type PlatsbankenJob } from '@/services/arbetsformedlingenApi';
 import { useSavedJobs, type SavedJob } from '@/hooks/useSavedJobs';
 // AT2 (2026-09-24): samma väg som Bevakningar-fliken — ingen egen insert
@@ -237,6 +239,8 @@ function SearchTab() {
       });
 
       setJobs(dedupeJobsById(result.hits));
+      // RT6: att en sökning gjordes, aldrig vad som söktes.
+      if (filters.query || filters.region || filters.municipality || filters.occupations.length) void loggaSteg('job_search');
       setTotalJobs(result.total.value);
       setOkantTotal(!!result.filtreratLokalt);
       hamtadeRef.current = result.rawCount ?? result.hits.length;
@@ -621,6 +625,7 @@ function SearchTab() {
                       : "hover:bg-stone-100 dark:hover:bg-stone-600 text-stone-500 dark:text-stone-400"
                   )}
                   aria-label={isListening ? t('jobSearch.listening') : t('jobSearch.voiceSearch')}
+                  aria-describedby="jobbsok-mikrofon-info"
                 >
                   <Mic size={18} />
                 </button>
@@ -652,6 +657,10 @@ function SearchTab() {
                 </div>
               )}
             </div>
+
+            {(window.SpeechRecognition || window.webkitSpeechRecognition) && (
+              <MikrofonUpplysning id="jobbsok-mikrofon-info" className="!mt-2" />
+            )}
 
             {/* Location Filters */}
             <fieldset>

@@ -25,6 +25,7 @@ import { rollForVag, useNastaStegMal } from '@/hooks/useNastaStegMal'
 import { useNastaStegStore } from '@/stores/nastaStegStore'
 import { useOversiktHubSummary } from '@/hooks/useOversiktHubSummary'
 import { valjNastaSteg } from '@/pages/hubs/nastaStegRegler'
+import { loggaBesok } from '@/services/stegLogg'
 
 export function NastaStegPrick({ aktiv, className }: { aktiv: boolean; className?: string }) {
   const { t } = useTranslation()
@@ -49,6 +50,10 @@ function DeltagarBeraknare() {
   const mal = data ? deltagarMal(valjNastaSteg(data)?.primar) : null
   const vag = mal?.vag ?? null
   const fokus = mal?.fokus ?? null
+  // RT6: ett besök per svensk dag. Loggen spärrar själv mot dubbletter.
+  useEffect(() => {
+    void loggaBesok()
+  }, [])
   useEffect(() => {
     // Medan svaret inte är inne: rör ingenting (undefined = ingen prick).
     if (isLoading) return

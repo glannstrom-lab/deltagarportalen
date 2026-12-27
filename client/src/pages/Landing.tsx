@@ -326,19 +326,19 @@ export default function Landing() {
         </div>
 
         {/* Content */}
-        <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 py-20 pt-32 sm:py-32">
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 pb-16 pt-20 sm:py-32">
           <div className="max-w-xl text-center sm:text-left mx-auto sm:mx-0">
-            <p className="text-[var(--c-text)] dark:text-[var(--c-solid)] font-semibold mb-4 tracking-wide text-sm sm:text-base uppercase">
+            <p className="text-[var(--c-text)] dark:text-[var(--c-solid)] font-semibold mb-2 sm:mb-4 tracking-wide text-sm sm:text-base uppercase">
               {t('landing.hero.badge')}
             </p>
 
-            <h1 className="text-4xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-stone-900 dark:text-white mb-5 sm:mb-6 leading-[1.15] sm:leading-tight">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-stone-900 dark:text-white mb-3 sm:mb-6 leading-[1.15] sm:leading-tight">
               {t('landing.hero.titleStart')}{' '}
               <span className="text-[var(--c-text)] dark:text-[var(--c-solid)]">{t('landing.hero.titleHighlight')}</span>
               {' '}{t('landing.hero.titleEnd')}
             </h1>
 
-            <p className="text-lg sm:text-lg text-stone-600 dark:text-stone-300 mb-8 sm:mb-8 leading-relaxed max-w-lg mx-auto sm:mx-0">
+            <p className="text-base sm:text-lg text-stone-600 dark:text-stone-300 mb-5 sm:mb-8 leading-relaxed max-w-lg mx-auto sm:mx-0">
               {t('landing.hero.description')}
             </p>
 

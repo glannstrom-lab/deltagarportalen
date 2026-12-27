@@ -4,8 +4,8 @@
   "title": "Säkerhet och avtal",
   "description": "Underbiträden och regioner, tvåstegsinloggning, AI i EU, gallring, backup och incidentrutin — och vad som ännu saknas. För kommunens IT och dataskyddsombud.",
   "h1": "Säkerhet och avtal",
-  "lead": "Här finns svaren på de frågor kommunens IT-säkerhetsansvariga och dataskyddsombud brukar ställa. Det som är klart står som klart. Det som saknas står under rubriken Det som ännu inte finns. Sidan beskriver läget den 27 oktober 2026.",
-  "uppdaterad": "2026-10-27",
+  "lead": "Här finns svaren på de frågor kommunens IT-säkerhetsansvariga och dataskyddsombud brukar ställa. Det som är klart står som klart. Det som saknas står under rubriken Det som ännu inte finns. Sidan beskriver läget den 27 oktober 2026. Avsnittet om tvåstegsverifiering är uppdaterat den 27 december 2026.",
+  "uppdaterad": "2026-12-27",
   "facts": ["Databas i Irland (EU)", "Serverfunktioner i Frankfurt (EU)", "Kommunen är personuppgiftsansvarig"],
   "ctaLabel": "Mejla om säkerhet och avtal",
   "ctaAmne": "Säkerhet%20och%20avtal",
@@ -55,7 +55,7 @@
         "För övrig personal och för deltagare är den frivillig.",
         "Förlorar någon sin telefon återställer vi faktorn för hand. Något adminverktyg för det finns inte än."
       ],
-      "obs": "Kravet på chef och admin är i dag en spärr i gränssnittet. Databasens åtkomstregler kräver ännu inte den andra verifieringen vid direkta anrop. Den genomgången är planerad men inte gjord."
+      "obs": "För det som chef och admin får utöver en vanlig konsulent kräver även databasen den andra verifieringen, också vid direkta anrop: att läsa organisationens planer, närvaropass, underlag, markeringar om överföring till MSFA och enhetens utfall, ändra aktivitetskatalogen, slå på eller av AI och lämna över deltagare. Kollegalistan, antalet deltagare per konsulent, att lägga till, bjuda in eller ta bort kollegor och konsulentens tillgång till sina egna deltagare skyddas i gränssnittet, inte av den regeln i databasen. Demoorganisationen är undantagen."
     },
     {
       "id": "ai",
@@ -78,7 +78,7 @@
       "tabell": {
         "rubriker": ["Uppgift", "Sparas"],
         "rader": [
-          ["Inaktivt konto", "24 månader efter senaste inloggning; varning skickas efter 18 månader"],
+          ["Inaktivt konto", "24 månader efter senaste inloggning"],
           ["Konsulentens journal och anteckningar", "5 år efter avslutat uppdrag"],
           ["Meddelanden mellan konsulent och deltagare", "2 år"],
           ["Placeringar och uppföljning", "2 år"],

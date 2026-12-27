@@ -49,6 +49,6 @@ describe('job-alerts', () => {
     const { arReserveradAdress } = require('../../api/_utils/mejlutfall.js')
     expect(arReserveradAdress('demo@example.com')).toBe(true)
     const src = (await import('node:fs')).readFileSync(MODUL, 'utf8')
-    expect(src).toMatch(/async function sendEmail\([^)]*\) \{\s*\/\/[\s\S]*?if \(arReserveradAdress\(to\)\) return true;/)
+    expect(src).toMatch(/async function sendEmail\([^)]*\) \{\s*\/\/[\s\S]*?if \(arReserveradAdress\(to\)\) return 'reserverat';/)
   })
 })

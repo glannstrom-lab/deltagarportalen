@@ -10,13 +10,14 @@ import { Button } from '@/components/ui/Button'
 import { Input, Select, Checkbox } from '@/components/ui/Input'
 import { Dialog } from '@/components/ui/Dialog'
 import { aktivitetsplanApi, type SessionInput } from '@/services/aktivitetApi'
-import { valbaraPasstyper, veckovisaDatum, type PassTyp } from '@/services/aktivitetSchema'
+import { arRodDag, valbaraPasstyper, veckovisaDatum, type PassTyp } from '@/services/aktivitetSchema'
 import { PLAN_PASS_KOLUMNER_FINNS, forvaldaFlaggor } from '@/services/planMarkning'
 import { PassFlaggorFalt, type Flaggor } from '../PassFlaggorFalt'
 import { AKTIVITETSTYP_ETIKETT, AKTIVITETSTYP_ORDNING, kortDatum } from '../aktivitetEtiketter'
 import { A2_BESVARAD } from '../a2Sparr'
 import { AktivitetsforslagYta } from './AktivitetsforslagYta'
 import { KursForslag } from './KursForslag'
+import { HelgdagsRuta } from './HelgdagsRuta'
 
 export interface NyttPassDialogProps {
   isOpen: boolean
@@ -45,7 +46,11 @@ function NyttPassForm({ isOpen, onClose, planId, participantId, defaultDate, pla
   // RR27: märkningen förväljs ur typ och plats tills konsulenten själv ändrar den.
   const [egnaFlaggor, setEgnaFlaggor] = useState<Flaggor | null>(null)
   const flaggor = egnaFlaggor ?? forvaldaFlaggor({ activity_type: form.activity_type, location: form.location ?? null })
-  const upprepadeDatum = upprepa && planSlut && form.date ? veckovisaDatum(form.date, planSlut) : []
+  // BX2: röda dagar i serien hoppas över tills konsulenten väljer annat. Startdatumet är valt för hand och behålls.
+  const [medHelgdagar, setMedHelgdagar] = useState(false)
+  const allaDatum = upprepa && planSlut && form.date ? veckovisaDatum(form.date, planSlut, { medHelgdagar: true }) : []
+  const helgDatum = allaDatum.filter((d) => d !== form.date && arRodDag(d))
+  const upprepadeDatum = medHelgdagar ? allaDatum : allaDatum.filter((d) => !helgDatum.includes(d))
   const [forsokt, setForsokt] = useState(false)
   const [sparar, setSparar] = useState(false)
   const [fel, setFel] = useState<string | null>(null)
@@ -61,7 +66,9 @@ function NyttPassForm({ isOpen, onClose, planId, participantId, defaultDate, pla
       // Märkningen skickas bara när kolumnerna finns — före migrationen är anropen oförändrade.
       const extra = PLAN_PASS_KOLUMNER_FINNS ? [{ ...flaggor }] as const : [] as const
       if (upprepa && planSlut) {
-        const skapade = await aktivitetsplanApi.addWeeklySessions(planId, participantId, form, planSlut, ...extra)
+        const skapade = medHelgdagar
+          ? await aktivitetsplanApi.addWeeklySessions(planId, participantId, form, planSlut, extra[0] ?? {}, { medHelgdagar })
+          : await aktivitetsplanApi.addWeeklySessions(planId, participantId, form, planSlut, ...extra)
         onCreated(skapade.length)
       } else {
         await aktivitetsplanApi.addSession(planId, participantId, form, ...extra)
@@ -115,6 +122,7 @@ function NyttPassForm({ isOpen, onClose, planId, participantId, defaultDate, pla
           disabled={!planSlut}
           onChange={(e) => setUpprepa(e.target.checked)}
         />
+        <HelgdagsRuta id="pass-helgdagar" datum={helgDatum} med={medHelgdagar} onChange={setMedHelgdagar} />
         {forsokt && valideringsfel && <p role="alert" className="text-sm text-[var(--s-ogiltig-text)]">{valideringsfel}</p>}
         {fel && <p role="alert" className="text-sm text-[var(--s-ogiltig-text)]">{fel}</p>}
       </div>

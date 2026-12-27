@@ -55,7 +55,7 @@ const rows = queryJson(`
   SELECT slug, title, summary, content, category_key, subcategory, tags,
          reading_time, difficulty, energy_level, author, author_title,
          related_article_slugs, related_tools, checklist, actions,
-         sort_order, updated_at
+         sort_order, created_at, updated_at
   FROM articles
   WHERE is_active
   ORDER BY slug

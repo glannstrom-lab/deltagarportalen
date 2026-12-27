@@ -24,8 +24,9 @@ import { Button } from '@/components/ui/Button'
 import { Select } from '@/components/ui/Input'
 import { LoadingState, ErrorState } from '@/components/ui/LoadingState'
 import { aktivitetsplanApi, underlagApi, type ActivityPlan, type ActivitySession, type PlanHandover } from '@/services/aktivitetApi'
-import { ivoKvartalsunderlag, kvartalForDatum, kvartalGranser, tillTsv, type Kvartal } from '@/services/ivoKvartal'
+import { ivoKvartalsunderlag, kvartalGranser, tillTsv, type Kvartal } from '@/services/ivoKvartal'
 import { formatLocalDate } from '@/services/aktivitetSchema'
+import { kvartalsval } from '@/services/namndrapportPdf'
 import { fetchCachedConsultantParticipants } from '@/pages/consultant/consultantParticipantsQuery'
 import { langtDatum } from './aktivitetEtiketter'
 import { laddaNerManadsunderlag, stodmanadAlternativ } from '@/services/manadsunderlagPdf'
@@ -50,12 +51,25 @@ function lokaltIdag(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
+/**
+ * BX1: det som ska rapporteras under kvartalets första månad är kvartalet som
+ * just gått (oktober–december 2026 lämnas i januari 2027).
+ */
+function forvaltKvartal(idag: string) {
+  const { innevarande, foregaende } = kvartalsval(idag)
+  const forstaManaden = (Number(idag.slice(5, 7)) - 1) % 3 === 0
+  return forstaManaden ? foregaende : innevarande
+}
+
+/** BX1: till och med den här dagen i månaden förväljs föregående stödmånad. */
+const SENASTE_DAG_FOR_FOREGAENDE_MANAD = 15
+
 export function IvoUnderlagSektion() {
   const queryClient = useQueryClient()
   const { omfang, orgNamn, kollegor } = useRapportOmfang()
   const [lage, setLage] = useState<Lage>({ status: 'laddar' })
   const [omgang, setOmgang] = useState(0)
-  const [val, setVal] = useState(() => kvartalForDatum(formatLocalDate(new Date())))
+  const [val, setVal] = useState(() => forvaltKvartal(formatLocalDate(new Date())))
   const [afSparar, setAfSparar] = useState<string | null>(null)
   const [afFel, setAfFel] = useState<string | null>(null)
 
@@ -112,7 +126,7 @@ export function IvoUnderlagSektion() {
 
   // RK39: månadsunderlag. Planer som var giltiga någon dag i den valda månaden.
   const manader = useMemo(() => stodmanadAlternativ(new Date()), [])
-  const [manad, setManad] = useState(() => manader[0].value)
+  const [manad, setManad] = useState(() => manader[new Date().getDate() <= SENASTE_DAG_FOR_FOREGAENDE_MANAD ? 1 : 0].value)
   const [manadPlan, setManadPlan] = useState('')
   const [manadLaddar, setManadLaddar] = useState(false)
   const [manadFel, setManadFel] = useState<string | null>(null)

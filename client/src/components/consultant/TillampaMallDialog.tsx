@@ -5,6 +5,9 @@
  * Veckomålet föreslås ur lagen (40 h, −10 h vid barn under 8, minus
  * deltidsarbete) och är alltid redigerbart — men avviker det från förslaget
  * krävs en motivering, för planen är ett myndighetsdokument. Ingen AI här.
+ *
+ * BX2: pass på röda dagar läggs inte in. Konsulenten ser hur många det gäller
+ * och kan ta med dem.
  */
 
 import { useEffect, useMemo, useState } from 'react'
@@ -16,6 +19,7 @@ import { LoadingState, ErrorState } from '@/components/ui/LoadingState'
 import { aktivitetsplanApi, schemamallApi, FORSORJNINGSHINDER, FORSORJNINGSHINDER_ETIKETT, type ActivityPlan, type ActivityTemplate, type Forsorjningshinder } from '@/services/aktivitetApi'
 import {
   addDays,
+  arRodDag,
   foreslagetVeckomal,
   forifylltVeckomalUrMall,
   formatLocalDate,
@@ -26,6 +30,7 @@ import {
   veckomalMotSchema,
 } from '@/services/aktivitetSchema'
 import { formatTimmar } from './aktivitetEtiketter'
+import { HelgdagsRuta } from './aktivitetsplan/HelgdagsRuta'
 import { FelSammanfattning } from './FelSammanfattning'
 import type { FormularFel } from './gaTillFalt'
 
@@ -65,6 +70,7 @@ function TillampaMallForm({ isOpen, onClose, participantId, participantName, onC
   const [jobbsok, setJobbsok] = useState('0')
   const [jobbsokRortManuellt, setJobbsokRortManuellt] = useState(false)
   const [planText, setPlanText] = useState('')
+  const [medHelgdagar, setMedHelgdagar] = useState(false)
   const [beslutsdatum, setBeslutsdatum] = useState(() => formatLocalDate(new Date()))
   const [forsorjningshinder, setForsorjningshinder] = useState<'' | Forsorjningshinder>('')
   const [forsokt, setForsokt] = useState(false)
@@ -95,7 +101,9 @@ function TillampaMallForm({ isOpen, onClose, participantId, participantName, onC
   const urMall = useMemo(() => (mall ? forifylltVeckomalUrMall(mall.items, forslag) : null), [mall, forslag])
   const veckomalVisat = malRortManuellt ? veckomal : String(urMall?.veckomal ?? forslag)
   const jobbsokVisat = jobbsokRortManuellt ? jobbsok : String(urMall?.egetJobbsok ?? 0)
-  const antalPass = useMemo(() => (mall && start && slut ? generateSessions(mall.items, start, slut).length : 0), [mall, start, slut])
+  const allaPass = useMemo(() => (mall && start && slut ? generateSessions(mall.items, start, slut, { medHelgdagar: true }) : []), [mall, start, slut])
+  const helgPass = useMemo(() => allaPass.filter((p) => arRodDag(p.date)), [allaPass])
+  const antalPass = medHelgdagar ? allaPass.length : allaPass.length - helgPass.length
   const malTal = Number(veckomalVisat)
   const avviker = Number.isFinite(malTal) && malTal !== forslag
   const fel = {
@@ -145,6 +153,7 @@ function TillampaMallForm({ isOpen, onClose, participantId, participantName, onC
         planText,
         decidedAt: beslutsdatum || null,
         forsorjningshinder: forsorjningshinder || null,
+        medHelgdagar,
       })
       onCreated(plan)
     } catch (err) {
@@ -291,6 +300,8 @@ function TillampaMallForm({ isOpen, onClose, participantId, participantName, onC
                 ? `${antalPass} pass genereras ur "${mall.name}" mellan ${start} och ${slut}. Passen går att ändra ett och ett efteråt.`
                 : 'Välj en mall så visas hur många pass som genereras.'}
             </p>
+
+            <HelgdagsRuta id="tillampa-helgdagar" datum={helgPass.map((p) => p.date)} med={medHelgdagar} onChange={setMedHelgdagar} />
 
             {(glapp?.anvisat || glapp?.egetJobbsok) && (
               <div role="status" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-900/30 dark:text-amber-100 space-y-1">

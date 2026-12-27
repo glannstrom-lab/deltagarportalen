@@ -41,6 +41,7 @@ import { useEgenHalsning } from '@/components/varld/halsningPlats'
 import RadgivarHalsning from '@/components/radgivare/RadgivarHalsning'
 import type { OversiktSummary } from '@/hooks/useOversiktHubSummary'
 import { valjNastaSteg } from './nastaStegRegler'
+import { loggaSteg } from '@/services/stegLogg'
 import { nastaStegTexter } from './nastaStegTexter'
 import { NastaSteg } from '@/components/ui/NastaSteg'
 import { DELTAGAR_FOKUS } from '@/lib/nastaStegMal'
@@ -78,6 +79,15 @@ export default function Stad({
   const navigate = useNavigate()
   const val = useMemo(() => (klart ? valjNastaSteg(summary) : null), [klart, summary])
   const forsta = val?.primar.till ?? null
+  // RT6: klick på nästa steg. Bara stegets id loggas, aldrig adressen.
+  const loggaNastaSteg = (steg: { id: string }) => void loggaSteg('next_step_clicked', { steg: steg.id })
+  // Rådgivarens dialogruta har sina egna länkar; känn igen stegen på målet.
+  const vidDialogKlick = (e: React.MouseEvent) => {
+    const href = (e.target as Element).closest('a[href]')?.getAttribute('href')
+    if (!href || !val) return
+    const steg = [val.primar, ...val.alternativ].find((s) => href.endsWith(s.till) || (s.sekundar && href.endsWith(s.sekundar.till)))
+    if (steg) loggaNastaSteg(steg)
+  }
   // Nästa steg ska synas även när rådgivarna är dolda (2026-10-19: "Dölj" på
   // dialogrutan tog med sig hela nästa steget — kvar fanns bara "!" i bilden).
   const stegTexter = val ? nastaStegTexter(val.primar, t, sprak) : null
@@ -85,7 +95,7 @@ export default function Stad({
   const aktivtTill = uppdragTill ?? forsta
   const uppdrag: HubbPlatsId | null = useMemo(() => {
     if (!aktivtTill) return null
-    const p = platsForDomain(getDomainForPath(aktivtTill)).id
+    const p = platsForDomain(getDomainForPath(aktivtTill.split('?')[0])).id
     return p === 'stad' ? null : (p as HubbPlatsId)
   }, [aktivtTill])
 
@@ -220,7 +230,7 @@ export default function Stad({
 
         {/* Dialogrutan i scenen på dator. */}
         {radgivarePa && dator && (
-          <div className="absolute left-5 bottom-5 w-[min(600px,calc(100%-280px))] empty:hidden" data-focus-chrome="radgivare">
+          <div onClickCapture={vidDialogKlick} className="absolute left-5 bottom-5 w-[min(600px,calc(100%-280px))] empty:hidden" data-focus-chrome="radgivare">
             <RadgivarHalsning pathname="/oversikt" variant="flytande" vidByte={setUppdragTill} />
           </div>
         )}
@@ -251,9 +261,10 @@ export default function Stad({
               </button>
             </div>
             {/* Platsen med "!" börjar med själva steget — det var därför rutan öppnades. */}
-            {val && stegTexter && platsForDomain(getDomainForPath(val.primar.till)).id === vald && (
+            {val && stegTexter && platsForDomain(getDomainForPath(val.primar.till.split('?')[0])).id === vald && (
               <Link
                 to={val.primar.till}
+                onClick={() => loggaNastaSteg(val.primar)}
                 data-testid="platsruta-nasta-steg"
                 className="block rounded-xl bg-[var(--c-bg)] px-3.5 py-3 no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--c-solid)]"
               >
@@ -293,7 +304,7 @@ export default function Stad({
 
       {/* Mobil och surfplatta: dialogrutan halvvägs över bandets kant. */}
       {radgivarePa && !dator && (
-        <div className="relative z-10 -mt-10 px-2 sm:px-6 empty:hidden" data-focus-chrome="radgivare">
+        <div onClickCapture={vidDialogKlick} className="relative z-10 -mt-10 px-2 sm:px-6 empty:hidden" data-focus-chrome="radgivare">
           <RadgivarHalsning pathname="/oversikt" variant="flytande" vidByte={setUppdragTill} />
         </div>
       )}
@@ -306,12 +317,15 @@ export default function Stad({
             text={stegTexter.body}
             handling={{
               etikett: stegTexter.knapp,
-              onClick: () => navigate(val.primar.till),
+              onClick: () => {
+                loggaNastaSteg(val.primar)
+                navigate(val.primar.till)
+              },
               fokus: DELTAGAR_FOKUS[val.primar.id],
             }}
             sekundar={
               val.primar.sekundar && stegTexter.knappSekundar
-                ? { etikett: stegTexter.knappSekundar, onClick: () => navigate(val.primar.sekundar!.till) }
+                ? { etikett: stegTexter.knappSekundar, onClick: () => { loggaNastaSteg(val.primar); navigate(val.primar.sekundar!.till) } }
                 : undefined
             }
           />

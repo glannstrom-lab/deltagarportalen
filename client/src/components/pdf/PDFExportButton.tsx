@@ -18,6 +18,7 @@ import { generateServerCV } from './serverCvPdf';
 import type { CVData, JobData } from '@/types/pdf.types';
 import { cvFilnamn } from '@/lib/cvFilnamn';
 import { formatLocalDate } from '@/services/aktivitetSchema';
+import { loggaSteg } from '@/services/stegLogg';
 
 interface PDFExportButtonProps {
   type: 'cv' | 'job' | 'applications';
@@ -45,6 +46,11 @@ interface PDFExportButtonProps {
   size?: 'sm' | 'md' | 'lg';
   showPreview?: boolean;
   className?: string;
+  /**
+   * Anropas efter en lyckad nedladdning av ett CV (aldrig vid förhandsgranskning
+   * eller fel). `loggad` löser ut när händelsen är skriven i loggen.
+   */
+  onDownloaded?: (loggad: Promise<void>) => void;
 }
 
 export const PDFExportButton: React.FC<PDFExportButtonProps> = ({
@@ -57,6 +63,7 @@ export const PDFExportButton: React.FC<PDFExportButtonProps> = ({
   size = 'md',
   showPreview = true,
   className = '',
+  onDownloaded,
 }) => {
   const { t } = useTranslation();
   const [isGenerating, setIsGenerating] = useState(false);
@@ -144,6 +151,7 @@ export const PDFExportButton: React.FC<PDFExportButtonProps> = ({
         const blob = await generateServerCV(template, versionId);
         downloadPDF(blob, finalFilename);
         showToast.success(t('pdfExport.cvDownloaded', 'CV nedladdat.'));
+        onDownloaded?.(loggaSteg('cv_downloaded', { format: 'pdf' }));
       } catch (err) {
         const msg = err instanceof Error ? err.message : t('pdfExport.error', 'Kunde inte generera PDF. Försök igen.');
         showToast.error(msg);

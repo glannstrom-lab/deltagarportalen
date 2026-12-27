@@ -71,8 +71,14 @@ export function BerattelseByggare({ onOva, disabled }: Props) {
       setResultat(r)
       setNuSvar('')
       setSparat(false)
-    } catch {
-      setFel(t('interviewSimulator.story.error', 'Det gick inte att bygga berättelsen just nu. Det du skrivit finns kvar — försök igen om en stund.'))
+    } catch (err) {
+      // SX3: vid avstängd AI säger felet självt varför — visa det.
+      const orsak = err as { code?: string; message?: string }
+      setFel(
+        orsak?.code === 'AI_CONSENT_REQUIRED' && orsak.message
+          ? orsak.message
+          : t('interviewSimulator.story.error', 'Det gick inte att bygga berättelsen just nu. Det du skrivit finns kvar — försök igen om en stund.'),
+      )
     } finally {
       setLaddar(false)
     }

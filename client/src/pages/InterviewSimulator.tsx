@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo, useRef, memo } from 'react'
+import { MikrofonUpplysning } from '@/components/tal/MikrofonUpplysning'
 import { useTranslation } from 'react-i18next'
 import { analyseraTal, type TalAnalys } from '@/services/talLeverans'
 import { Send, User, Bot, RefreshCw, Lightbulb, Star, Clock, ChevronDown, ChevronUp, Zap, Download, ListTodo, TrendingUp, Mic, MicOff, Pause, Play, HelpCircle, Circle, Save, CheckCircle2, AlertTriangle, History } from '@/components/ui/icons'
@@ -1778,6 +1779,7 @@ ${t('interviewSimulator.download.tipsForImprovement')}:
                   }`}
                   aria-pressed={isRecording}
                   aria-label={isRecording ? t('interviewSimulator.input.stopRecording') : t('interviewSimulator.input.recordAnswer')}
+                  aria-describedby="intervju-mikrofon-info"
                 >
                   {isRecording ? (
                     <>
@@ -1793,6 +1795,7 @@ ${t('interviewSimulator.download.tipsForImprovement')}:
                 </button>
               )}
             </div>
+            {speechSupported && <MikrofonUpplysning id="intervju-mikrofon-info" />}
             {talFel && (
               <p
                 role="status"

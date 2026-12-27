@@ -404,11 +404,6 @@ const ALLOWLIST: Record<string, string> = {
     'Inte i uppdragets B-lista denna omgång — flaggas, ej ändrad.',
   'client/src/services/diaryApi.ts::weekly_goals':
     'toggleComplete: samma mönster och samma motivering som diary_entries ovan i samma fil.',
-  'client/api/job-alerts.js::profiles':
-    'checkUserAlerts + veckosammanfattningen: `profile?.email` läses med optional chaining — ett ' +
-    'svalt läsfel degraderar till "inget mejl skickas" (rad ~721 har en explicit ' +
-    '`if (!profile?.email) return false`), inte ett krasch eller ett felaktigt utskick. Inte i ' +
-    'uppdragets B-lista denna omgång.',
 }
 
 /**
@@ -447,7 +442,6 @@ const ALLOWLIST_ANTAL: Record<string, number> = {
   'client/src/services/cvApi.ts::cv_versions': 1,
   'client/src/services/diaryApi.ts::diary_entries': 1,
   'client/src/services/diaryApi.ts::weekly_goals': 1,
-  'client/api/job-alerts.js::profiles': 2,
 }
 
 /** Felrader för varje nyckel vars faktiska antal inte är det granskade. */

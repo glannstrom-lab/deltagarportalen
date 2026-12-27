@@ -9,5 +9,8 @@
  *
  * Varje funktion tar konstanten som standardvärde på en prop, så att ett test
  * kan slå på den enskilt; ett test per funktion kräver att standardläget är av.
+ *
+ * Servern har samma konstant i `client/api/ai.js` (SX4) och nekar de tre
+ * funktionerna så länge den är false. Ändra båda samtidigt.
  */
 export const A2_BESVARAD = false

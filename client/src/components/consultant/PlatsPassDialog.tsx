@@ -16,8 +16,9 @@ import { Loader2 } from '@/components/ui/icons'
 import { Dialog } from '@/components/ui/Dialog'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
+import { HelgdagsRuta } from './aktivitetsplan/HelgdagsRuta'
 import { aktivitetsplanApi } from '@/services/aktivitetApi'
-import { formatLocalDate } from '@/services/aktivitetSchema'
+import { arRodDag, formatLocalDate } from '@/services/aktivitetSchema'
 import { platsPassDatum, platsPassPeriod, platsPassTimmarPerVecka } from '@/services/passSerie'
 import type { Placering } from '@/services/placeringarApi'
 import { PLACERING_TYP_LABEL } from './placeringLabels'
@@ -44,10 +45,14 @@ export function PlatsPassDialog({ plats, plan, onClose, onSkapade }: {
   const [slut, setSlut] = useState('12:00')
   const [fran, setFran] = useState(period.fran)
   const [till, setTill] = useState(period.till ?? '')
+  const [medHelgdagar, setMedHelgdagar] = useState(false)
   const [sparar, setSparar] = useState(false)
   const [fel, setFel] = useState<string | null>(null)
 
-  const datum = platsPassDatum({ veckodagar, from: fran, to: till })
+  // BX2: röda dagar hoppas över tills konsulenten väljer annat.
+  const allaDatum = platsPassDatum({ veckodagar, from: fran, to: till }, { medHelgdagar: true })
+  const helgDatum = allaDatum.filter(arRodDag)
+  const datum = medHelgdagar ? allaDatum : allaDatum.filter((d) => !arRodDag(d))
   const perVecka = platsPassTimmarPerVecka(veckodagar, start, slut)
   const valideringsfel = veckodagar.length === 0 ? 'Välj minst en veckodag'
     : slut <= start ? 'Sluttiden måste vara efter starttiden'
@@ -111,6 +116,7 @@ export function PlatsPassDialog({ plats, plan, onClose, onSkapade }: {
             ? `${datum.length} pass, ${formatTimmar(perVecka)}/vecka${plats.hours_per_week ? ` mot ${formatTimmar(Number(plats.hours_per_week))}/vecka under Platser` : ''}.`
             : 'Välj veckodagar och tider så räknas passen fram.'}
         </p>
+        <HelgdagsRuta id="plats-pass-helgdagar" datum={helgDatum} med={medHelgdagar} onChange={setMedHelgdagar} />
         {fel && <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">{fel}</p>}
       </div>
       <div className="flex justify-end gap-3 p-5 border-t border-stone-200 dark:border-stone-700">

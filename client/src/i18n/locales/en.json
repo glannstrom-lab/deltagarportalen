@@ -1391,7 +1391,8 @@
     "preview": {
       "ready": "Your CV is ready!",
       "description": "Review your CV below. You can always come back and edit later."
-    }
+    },
+    "downloadPdf": "Download PDF"
   },
   "coverLetter": {
     "title": "Cover letter",
@@ -5883,8 +5884,6 @@
     "password": "Password",
     "passwordPlaceholder": "Enter your password",
     "newPasswordPlaceholder": "Choose a secure password",
-    "confirmPassword": "Confirm password",
-    "confirmPasswordPlaceholder": "Repeat password",
     "firstName": "First name",
     "lastName": "Last name",
     "welcomeBack": "Welcome back!",
@@ -5905,7 +5904,6 @@
     "hidePassword": "Hide password",
     "passwordNeeds": "Your password needs",
     "passwordSecure": "Perfect! Your password is secure.",
-    "passwordsMatch": "Passwords match",
     "pleaseCorrect": "Please correct the following",
     "passwordRules": {
       "minLength": "At least 12 characters",
@@ -6397,8 +6395,7 @@
           "Admin panel with statistics",
           "Participant tracking",
           "Group administration",
-          "Schedule templates, individual plan and attendance for the activity requirement (aktivitetskravet)",
-          "Priority support"
+          "Schedule templates, individual plan and attendance for the activity requirement (aktivitetskravet)"
         ]
       },
       "consultant": {
@@ -6551,7 +6548,7 @@
       "activity": "Activity data:",
       "activityDesc": "Saved jobs, applications, diary entries, and exercise results",
       "usage": "Usage data:",
-      "usageDesc": "How you use the platform, including logins and page views",
+      "usageDesc": "How you use the portal, for example logins, visits, that you downloaded a CV, searched for jobs or created a job alert. That log does not save what you searched for.",
       "technical": "Technical data:",
       "technicalDesc": "IP address, browser type, and device information for troubleshooting"
     },
@@ -6582,37 +6579,42 @@
       "title": "Retention periods",
       "intro": "We keep your data only as long as necessary:",
       "active": "Active account:",
-      "activeDesc": "As long as your account is active plus 30 days after deletion",
+      "activeDesc": "As long as you have your account",
       "deleted": "Deleted account:",
-      "deletedDesc": "Profile data is deleted immediately, anonymized statistics may be retained",
+      "deletedDesc": "You can delete at once, or after 14 days when you can still change your mind. Anonymous statistics may remain.",
       "logs": "Security logs:",
-      "logsDesc": "90 days for troubleshooting and security",
+      "logsDesc": "Login attempts 30 days, the log of AI requests 90 days and the activity log 12 months. Logs of consent and changes are kept for 5 years.",
       "legal": "Legal requirements:",
-      "legalDesc": "Some data may be retained longer by law (e.g., accounting for 7 years)"
+      "legalDesc": "Some data may be retained longer by law (e.g., accounting for 7 years)",
+      "inactive": "Inactive account:",
+      "inactiveDesc": "If you do not log in for 24 months, your account and your data are deleted. If you log in, the time starts again."
     },
     "sharing": {
       "dpasTitle": "Data processing agreements (Art. 28 GDPR)",
-      "dpasIntro": "We have written agreements with every processor, in line with GDPR Art. 28. You can read their agreements here:",
+      "dpasIntro": "We do not have a confirmed data processing agreement with every provider. Supabase, Vercel and Sentry have standard agreements, see the links. The agreements with OpenRouter and Resend still need to be confirmed. There is no agreement with Perplexity.",
       "title": "Sharing with third parties",
       "intro": "We share your data with the following categories of recipients:",
       "hosting": "Cloud services:",
-      "hostingDesc": "Supabase (database and authentication) - data is stored within EU/EEA",
+      "hostingDesc": "Supabase (database, login and files, Ireland) and Vercel (the website and server functions, Frankfurt). Both run inside the EU.",
       "ai": "AI providers:",
-      "aiDesc": "OpenRouter (only if you have agreed to AI processing) - your texts are processed in the USA. Four functions – the career assistant, company search, company analysis and the commute planner – pass your question on to Perplexity (USA), which runs a web search on what you typed; the commute planner then sends the address you entered",
+      "aiDesc": "OpenRouter (only if you have agreed to AI processing) passes the request on to the language model. OpenRouter is in the USA. The text is processed first at Amazon Bedrock in Ireland. If that does not work, it can be processed in the USA, except for accounts that belong to an organisation. For accounts without an organisation, the career assistant, company search, company analysis and commute planner send your question to Perplexity (USA), which searches the web for what you wrote. The commute planner then sends the address you entered.",
       "analytics": "Error tracking:",
       "analyticsDesc": "Sentry (only if you accept cookies) - to identify and fix technical issues",
       "translateTitle": "Google Translate — you switch it on yourself",
       "translateBody": "The globe icon at the top translates the page into one of thirteen languages. If you switch it on, the text on the page is sent to Google — including what you have written yourself, for example a diary entry you have open. This happens only when you have chosen a language, and you switch it off by choosing Swedish again.",
-      "translateNoDpa": "We do not have a data processing agreement with Google for this feature, unlike the processors listed above. That is why it is described here and not in that list. The portal works fully in Swedish and English without switching it on.",
+      "translateNoDpa": "We do not have a data processing agreement with Google for this feature. That is why it is described here and not in the list. The portal works fully in Swedish and English without switching it on.",
       "none": "We never sell your personal data to third parties.",
-      "dpaOpenRouterNote": "AI provider (USA, SCC + TIA)",
-      "dpaSentryNote": "error monitoring (after consent)"
+      "dpaOpenRouterNote": "AI intermediary (USA), agreement to be confirmed",
+      "dpaSentryNote": "error monitoring (after consent)",
+      "email": "Email:",
+      "emailDesc": "Resend sends our emails, for example invitations, reminders, job alerts and what you send to us with Give feedback. Resend then gets the email address and the text of the email.",
+      "dpaGoogleNote": "login with Google, if you choose it"
     },
     "transfers": {
       "title": "Transfer to third countries",
-      "intro": "If you use AI features, your data may be transferred to the USA:",
+      "intro": "Your account and files are stored in the EU. Some data can still leave the EU: the AI services (OpenRouter and Perplexity in the USA), the error tracking tool Sentry if you said yes to analytics cookies, Google if you turn on Google Translate or log in with Google, and your browser provider when you speak text.",
       "safeguards": "Safeguards:",
-      "safeguardsDesc": "Transfers are made under the EU-US Data Privacy Framework and/or Standard Contractual Clauses (SCC)",
+      "safeguardsDesc": "For the AI services, the legal basis for the transfer is not finally decided. We rely on the EU standard contractual clauses (SCC), not the EU-US Data Privacy Framework.",
       "minimize": "Data minimization:",
       "minimizeDesc": "We only send information necessary for AI processing"
     },
@@ -6693,8 +6695,12 @@
       "dpo": "For data protection questions, contact the DPO at"
     },
     "lastUpdated": "Last updated:",
-    "version": "Version 2.0",
-    "copyright": "2026 Jobin. All rights reserved."
+    "version": "Version 2.1",
+    "copyright": "2026 Jobin. All rights reserved.",
+    "voice": {
+      "title": "Voice input",
+      "body": "The microphone buttons use your browser's own speech recognition. When you press them and speak, the browser sends the sound to its provider (in Chrome that is Google) to turn it into text. We do not save any sound. The text goes into the box. If you then send it to an AI feature, what we say about AI applies. In interview practice you can also record the whole session. That file is saved only on your device."
+    }
   },
   "terms": {
     "ai": {
@@ -6787,8 +6793,8 @@
       "cvData": "Your work history, education, and skills that you chose to include",
       "coverLetter": "Cover Letter Generator:",
       "coverLetterData": "The job listing, parts of your CV, and your instructions",
-      "notSent": "The following is NEVER sent to AI:",
-      "notSentList": "Personnummer, passwords, bank details, or other sensitive information"
+      "notSent": "Sensitive information:",
+      "notSentList": "Your password is never sent. Personnummer (Swedish personal identity numbers) and account numbers are replaced with a placeholder before the text is sent. What you wrote in your diary, how you feel and your needs for adjustments are only sent if you have agreed to it."
     },
     "userControl": {
       "title": "Your Control",
@@ -6796,7 +6802,7 @@
       "consent": "Consent required:",
       "consentDesc": "AI features are only activated if you give explicit consent",
       "review": "Review:",
-      "reviewDesc": "All AI-generated text is shown to you before saving - you edit and approve",
+      "reviewDesc": "You see the text that AI writes for your CV or letter first, so you can change it before you save.",
       "withdraw": "Withdraw:",
       "withdrawDesc": "You can withdraw consent at any time under Settings > Privacy",
       "delete": "Deletion:",
@@ -6812,12 +6818,12 @@
       "encryption": "All communication with AI providers is over encrypted connections (TLS)",
       "minimize": "We only send necessary information - never more than needed",
       "noTraining": "We request that your data is not used to train AI models",
-      "logs": "AI requests are not logged with personally identifiable information"
+      "logs": "The log of AI requests holds your user ID, which feature you used, the model, how much text was used and if it worked. It does not hold what you wrote. It is deleted after 90 days."
     },
     "compliance": {
       "title": "Regulatory Compliance",
       "aiAct": "EU AI Act:",
-      "aiActDesc": "Our AI features are classified as limited risk under the EU AI Regulation. We follow the transparency requirements in Art. 52.",
+      "aiActDesc": "Our own view is that the AI features are limited risk under the EU AI Act. A lawyer has not checked this view. We work to follow the openness rules in Article 50.",
       "gdpr": "GDPR:",
       "gdprDesc": "AI processing is based on your consent under Art. 6.1.a. You can withdraw consent at any time.",
       "dataAct": "Data Act:",
@@ -6828,9 +6834,9 @@
       "q1": "Do I have to use AI?",
       "a1": "No, all AI features are completely optional. You can build your CV and write cover letters entirely without AI.",
       "q2": "Are my AI requests saved?",
-      "a2": "No, we don't save the requests. AI-generated content is only saved if you choose to keep it.",
+      "a2": "Chats with the AI team are saved in your account, the last 30 messages for each coach, so you can continue where you were. The log of AI requests does not save what you wrote. If you delete your account, the chats are deleted.",
       "q3": "Can AI see my personnummer?",
-      "a3": "No, sensitive information such as your personnummer is never sent to AI services."
+      "a3": "If you write a personnummer, it is replaced with a placeholder before the text is sent to the AI service."
     },
     "contact": {
       "title": "Questions about AI?",
@@ -6841,7 +6847,6 @@
   },
   "cookieConsent": {
     "title": "We use cookies",
-    "description": "We use necessary cookies for the service to work and optional cookies to improve your experience.",
     "necessary": "Necessary",
     "necessaryDesc": "Required for login and basic functions",
     "analytics": "Error tracking",
@@ -6850,8 +6855,9 @@
     "acceptNecessary": "Necessary only",
     "customize": "Customize",
     "save": "Save settings",
-    "moreInfo": "Learn more in our",
-    "privacyPolicy": "privacy policy"
+    "privacyPolicy": "Privacy policy",
+    "kort": "We use the cookies we need. You choose if we track errors.",
+    "tillbaka": "Back"
   },
   "interviewSimulator": {
     "draft": {
@@ -7020,7 +7026,7 @@
       "tidSek": "{{sek}} seconds",
       "fyller": "Words often used as fillers: {{lista}}.",
       "ingaFyller": "No common filler words were found.",
-      "integritet": "Counted from the speech recognition text, in your browser. No audio is saved. Speech recognition often removes \"eh\" and \"uh\", so they are not counted reliably. Compare with your own answers — there is no correct speed."
+      "integritet": "The words are counted in your browser, from the speech recognition text. To turn speech into text, your browser sends the sound to its provider (in Chrome that is Google). We do not save any sound. Speech recognition often removes \"eh\" and \"uh\", so they are not counted reliably. Compare with your own answers. There is no correct speed."
     },
     "story": {
       "step": {
@@ -8879,7 +8885,7 @@
       "municipalTaxLabel": "Municipal tax where you live (%)",
       "municipalTaxHint": "The national average is {{avg}} %. If you know your municipality’s rate, change it here.",
       "taxAssumptions": "Estimate based on {{year}} tax rules with {{rate}} % municipal tax.",
-      "taxNotIncluded": "Church fee, deductions and tax adjustment are not included, and for very high salaries the real tax is somewhat higher than shown here.",
+      "taxNotIncluded": "The burial fee, church fee, public service fee, deductions and tax adjustment are not included.",
       "annualSalaryGross": "Yearly salary before tax",
       "rangeTitle": "Where in the range you land",
       "saveCalculation": "Save this calculation",
@@ -9401,7 +9407,8 @@
       "resultIntro": "Here is where pay sits for {{role}} in {{city}}:",
       "perMonthBeforeTax": "a month before tax",
       "netLine": "Roughly {{amount}} kr left after tax.",
-      "missingChoice": "Go back and make your choices, and we will do the maths."
+      "missingChoice": "Go back and make your choices, and we will do the maths.",
+      "taxYear": "Based on the tax rules for {{year}} and an average municipal tax."
     },
     "settings": {
       "categoryTitle": "What would you like to change?",
@@ -10490,7 +10497,34 @@
     "back": "Back",
     "nextStep": "Next",
     "skip": "Skip",
-    "stepProgress": "Step {{current}} of {{total}}"
+    "stepProgress": "Step {{current}} of {{total}}",
+    "welcome": {
+      "title": "Welcome to Jobin!",
+      "description": "Here you find tools to make a CV and look for jobs. We take it at your pace.",
+      "descriptionKonsulent": "Here you find tools to make a CV and look for jobs, and you can get support from your consultant. We take it at your pace.",
+      "action": "Get started"
+    },
+    "cv": {
+      "title": "Make your CV",
+      "description": "The CV builder guides you step by step. You can come back and continue when you have the energy.",
+      "action": "Build CV"
+    },
+    "interest": {
+      "title": "Find jobs that suit you",
+      "description": "The interest guide takes a few minutes. It suggests jobs based on what you like.",
+      "action": "Start the guide"
+    },
+    "jobs": {
+      "title": "Look for jobs",
+      "description": "Thousands of open jobs from Arbetsförmedlingen (the Swedish Public Employment Service). Search by job, place and type of employment.",
+      "action": "Search jobs"
+    },
+    "done": {
+      "title": "You are ready to start!",
+      "description": "Everything is here when you want to take the next step.",
+      "descriptionKonsulent": "Everything is here when you want to take the next step. Your consultant is here if you need help.",
+      "action": "Go to my page"
+    }
   },
   "radgivare": {
     "faq": "Frequently asked questions",
@@ -11009,7 +11043,8 @@
     "kasta": "Throw away",
     "original": "As you said it",
     "rensad": "Tidied",
-    "anvandRensad": "Use the tidied text"
+    "anvandRensad": "Use the tidied text",
+    "mikrofonInfo": "When you speak, your browser sends the sound to its provider (in Chrome that is Google) to turn it into text. We do not save any sound."
   },
   "annonsMatchning": {
     "knapp": "Why does this job fit me?",
@@ -11096,5 +11131,30 @@
       "namn": "Authorities and your rights",
       "beskrivning": "Arbetsförmedlingen (the Swedish Public Employment Service), a-kassa (unemployment insurance) and what to do if you disagree with a decision."
     }
+  },
+  "cvKlar": {
+    "rubrikNedladdat": "Your CV is downloaded",
+    "rubrikSparat": "Your CV is saved",
+    "annons": "Below are ideas for what you can do next.",
+    "fraga": "Do you want to go on? Choose what suits you, or close this.",
+    "stang": "Close the suggestion",
+    "seJobbSom": "See jobs as {{titel}}",
+    "seJobb": "See open jobs",
+    "brev": "Write a cover letter",
+    "mejlaSom": "Email me new jobs as {{titel}}",
+    "mejla": "Email me new jobs",
+    "mejlAv": "You have turned off email in settings. The job alert is saved, but no emails will come until you turn them on.",
+    "installningar": "Open settings",
+    "yrke": "Job title or search word",
+    "ort": "Where do you want to work?",
+    "helaSverige": "All of Sweden",
+    "hurOfta": "You get an email in the morning on days with new job ads. You can turn it off when you want.",
+    "fel": "The job alert could not be saved. Try again in a while.",
+    "sparar": "Saving…",
+    "skapa": "Create job alert",
+    "sparad": "The job alert is saved.",
+    "finns": "You already have a job alert for this search.",
+    "pausad": "You already have this job alert, but it is paused.",
+    "visaBevakningar": "See your job alerts"
   }
 }

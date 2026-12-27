@@ -21,6 +21,8 @@ import {
   ChevronLeft, ChevronRight, Save, Eye, Loader2, Plus, X
 } from '@/components/ui/icons'
 import { CVPreview } from '@/components/cv/CVPreview'
+import { PDFExportButton } from '@/components/pdf/PDFExportButton'
+import { CvKlarKort } from '@/components/cv/CvKlarKort'
 import { useAnvandarnyckel } from '@/hooks/useAnvandarnyckel'
 
 // Step definitions
@@ -109,6 +111,11 @@ export function FocusCVBuilder({ onExitFocusMode }: FocusCVBuilderProps) {
   // (goPrev/stegikonerna), så det aldrig visas kvar på fel steg.
   const [saveError, setSaveError] = useState(false)
 
+  // RT1: fokusläget slutade vid "Spara CV". Efter en lyckad slutsparning finns
+  // PDF-knappen och kortet med nästa steg; `kortTyp` null = inget kort.
+  const [slutSparat, setSlutSparat] = useState(false)
+  const [kortTyp, setKortTyp] = useState<'sparat' | 'nedladdat' | null>(null)
+
   /** `isFinal` skiljer autosparningen vid "Nästa" från användarens avsiktliga
    *  "Spara CV" på sista steget — bara den senare firas (G5).
    *
@@ -120,7 +127,11 @@ export function FocusCVBuilder({ onExitFocusMode }: FocusCVBuilderProps) {
     setSaveError(false)
     try {
       await saveMutation.mutateAsync(cvData)
-      if (isFinal) celebrate('cvComplete')
+      if (isFinal) {
+        celebrate('cvComplete')
+        setSlutSparat(true)
+        setKortTyp('sparat')
+      }
       return true
     } catch {
       setSaveError(true)
@@ -151,6 +162,9 @@ export function FocusCVBuilder({ onExitFocusMode }: FocusCVBuilderProps) {
   const goPrev = () => {
     if (!isFirstStep) {
       setSaveError(false)
+      // Ändras CV:t igen är PDF:en inte längre den sparade versionen.
+      setSlutSparat(false)
+      setKortTyp(null)
       setCurrentStep(prev => prev - 1)
     }
   }
@@ -199,6 +213,10 @@ export function FocusCVBuilder({ onExitFocusMode }: FocusCVBuilderProps) {
                 key={step.id}
                 onClick={() => {
                   setSaveError(false)
+                  if (step.id !== 'preview') {
+                    setSlutSparat(false)
+                    setKortTyp(null)
+                  }
                   setCurrentStep(i)
                 }}
                 className={cn(
@@ -239,7 +257,29 @@ export function FocusCVBuilder({ onExitFocusMode }: FocusCVBuilderProps) {
           <SkillsStep cvData={cvData} setCvData={setCvData} />
         )}
         {currentStepData.id === 'preview' && (
-          <PreviewStep cvData={cvData} onSave={() => handleSave(true)} isSaving={saveMutation.isPending} />
+          <>
+            <PreviewStep cvData={cvData} onSave={() => handleSave(true)} isSaving={saveMutation.isPending} />
+            {slutSparat && (
+              <div className="mt-3 flex justify-center">
+                <PDFExportButton
+                  type="cv"
+                  data={cvData}
+                  variant="outline"
+                  size="lg"
+                  showPreview={false}
+                  label={t('focusCV.downloadPdf', 'Ladda ner PDF')}
+                  onDownloaded={() => setKortTyp('nedladdat')}
+                />
+              </div>
+            )}
+            <CvKlarKort
+              visa={kortTyp !== null}
+              typ={kortTyp ?? 'sparat'}
+              titel={cvData.title}
+              onStang={() => setKortTyp(null)}
+              className="mt-4"
+            />
+          </>
         )}
       </div>
 

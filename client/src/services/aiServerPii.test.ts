@@ -91,15 +91,10 @@ describe('stripPii — e-post och telefon (servern maskerar, till skillnad från
     expect(aiHandler.stripPii('Ring 070-123 45 67')).toContain('[BORTTAGET-TELEFON]')
   })
 
-  // KÄND LUCKA (hittad av det här testet, inte åtgärdad — se rapportens
-  // "hittat men inte åtgärdat"): mönstret är porterat oförändrat från
-  // piiSanitizer.ts, och där har `\b(?:\+46[-\s]?|...)` aldrig en giltig
-  // gräns framför "+" när "+" föregås av mellanslag eller radstart — `\b`
-  // kräver att EN sida är ett ordtecken, och varken mellanslag/radstart
-  // eller "+" är det. "+46 70 …" maskeras alltså INTE, varken hos klienten
-  // eller nu i porten. `070-…` (utan plustecken) fungerar som avsett.
-  it('maskerar INTE +46-formatet — dokumenterad, ärvd brist i det porterade mönstret', () => {
-    expect(aiHandler.stripPii('Ring +46 70 123 45 67')).toBe('Ring +46 70 123 45 67')
+  // Luckan stängd 2026-12-27: `\b` före "+" gjorde att "+46 70 …" efter ett
+  // mellanslag aldrig maskerades, varken här eller i klienten.
+  it.each(['Ring +46 70 123 45 67', 'Ring +46701234567', 'Ring 0046 70 123 45 67'])('maskerar %s', (text) => {
+    expect(aiHandler.stripPii(text)).toBe('Ring [BORTTAGET-TELEFON]')
   })
 })
 

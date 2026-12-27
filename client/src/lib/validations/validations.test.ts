@@ -54,7 +54,6 @@ describe('Validation Schemas', () => {
       const result = registerSchema.safeParse({
         email: 'test@example.com',
         password: validPassword,
-        confirmPassword: validPassword,
         firstName: 'Anna',
         lastName: 'Andersson',
         acceptTerms: true,
@@ -67,7 +66,6 @@ describe('Validation Schemas', () => {
       const result = registerSchema.safeParse({
         email: 'test@example.com',
         password: 'securepass123!',
-        confirmPassword: 'securepass123!',
         firstName: 'Anna',
         lastName: 'Andersson',
         acceptTerms: true,
@@ -76,24 +74,22 @@ describe('Validation Schemas', () => {
       expect(result.success).toBe(false)
     })
 
-    it('rejects mismatched passwords', () => {
+    it('TT4: kräver varken bekräftat lösenord eller efternamn', () => {
       const result = registerSchema.safeParse({
         email: 'test@example.com',
         password: validPassword,
-        confirmPassword: 'DifferentPass1!',
         firstName: 'Anna',
-        lastName: 'Andersson',
+        lastName: '',
         acceptTerms: true,
         acceptPrivacy: true,
       })
-      expect(result.success).toBe(false)
+      expect(result.success).toBe(true)
     })
 
     it('rejects short names', () => {
       const result = registerSchema.safeParse({
         email: 'test@example.com',
         password: validPassword,
-        confirmPassword: validPassword,
         firstName: 'A',
         lastName: 'Andersson',
         acceptTerms: true,

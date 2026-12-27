@@ -176,12 +176,13 @@ describe.each([
     expect(openrouter).toHaveLength(0)
   })
 
-  it('en konsulent släpps igenom', async () => {
+  it('en konsulent passerar personalgrinden och stoppas först av spärr A2 (SX4)', async () => {
     const { openrouter } = stubNetwork({ role: 'USER', roles: ['USER', 'CONSULTANT'] }, svar)
     const { res, captured } = makeRes()
     await laddaHandler()(anrop(), res)
-    expect(captured.status).toBe(200)
-    expect(openrouter).toHaveLength(1)
+    expect(captured.status).toBe(403)
+    expect(captured.body).toMatchObject({ code: 'A2_EJ_BESVARAD' })
+    expect(openrouter).toHaveLength(0)
   })
 })
 
@@ -202,11 +203,12 @@ describe('/api/ai: konsulent-journalpost kräver personalroll', () => {
     expect(openrouter).toHaveLength(0)
   })
 
-  it('en konsulent släpps igenom', async () => {
+  it('en konsulent passerar personalgrinden och stoppas först av spärr A2 (SX4)', async () => {
     const { openrouter } = stubNetwork({ role: 'USER', roles: ['USER', 'CONSULTANT'] })
     const { res, captured } = makeRes()
     await laddaHandler()(journalpost(), res)
-    expect(captured.status).toBe(200)
-    expect(openrouter).toHaveLength(1)
+    expect(captured.status).toBe(403)
+    expect(captured.body).toMatchObject({ code: 'A2_EJ_BESVARAD' })
+    expect(openrouter).toHaveLength(0)
   })
 })

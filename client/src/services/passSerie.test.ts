@@ -76,3 +76,11 @@ describe('SFT7: flytta till annan veckodag', () => {
     expect(serieFlytt([p('a', '2026-10-01'), p('b', '2026-10-08')], 2)).toEqual([{ id: 'a', date: '2026-09-29' }, { id: 'b', date: '2026-10-06' }])
   })
 })
+
+describe('platsPassDatum och röda dagar (BX2)', () => {
+  it('hoppar över nyårsdagen men behåller den på begäran', () => {
+    const indata = { veckodagar: [5], from: '2026-12-28', to: '2027-01-10' }
+    expect(platsPassDatum(indata)).toEqual(['2027-01-08'])
+    expect(platsPassDatum(indata, { medHelgdagar: true })).toEqual(['2027-01-01', '2027-01-08'])
+  })
+})

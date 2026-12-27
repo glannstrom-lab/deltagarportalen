@@ -33,7 +33,10 @@
  *   skapa CV             `cv === null`
  *   fortsätt CV          CV:t är påbörjat och en sektion är tom (FN4). Pekar på den
  *                        första tomma. Det enda utkast som sparas i molnet är CV-raden;
- *                        `user_drafts` har noll rader och noll anropare
+ *                        `user_drafts` har noll rader och noll anropare. Har CV:t
+ *                        laddats ner eller sparats som version (`cv.klar`) räknas
+ *                        det som färdigt: inget "fortsätt", jobbförslaget går först
+ *                        (RT3, 2026-12-27)
  *   fyll på CV           CV:t inte ändrat på 90 dagar
  *   första jobbet        CV finns, inga ansökningar
  *   första brevet        ansökningar finns, inga brev
@@ -117,6 +120,12 @@ export const CV_GAMMALT_EFTER_DAGAR = 90
 export const UPPFOLJNING_INOM_DAGAR = 3
 /** "Hur gick intervjun?" visas dagen efter och dagen därpå — sedan lämnar vi personen i fred. */
 export const INTERVJU_FRAGA_DAGAR = 2
+
+/** Jobbförslaget tar med CV:ts titel i sökningen, när det finns en. */
+function forstaJobbet(titel: string | null | undefined): Steg {
+  const q = titel?.trim()
+  return { id: 'firstJob', till: q ? `/job-search?q=${encodeURIComponent(q)}` : '/job-search', varden: {} }
+}
 
 /**
  * Räknar fram alla kandidater vars villkor är uppfyllda, i angelägenhetsordning.
@@ -222,10 +231,15 @@ export function kandidater(s: OversiktSummary, nu: Date = new Date()): Steg[] {
   if (jobsok && jobsok.cv === null && !forstaSteg) {
     ut.push({ id: 'createCv', till: '/cv', varden: {} })
   } else if (jobsok?.cv) {
+    // 4a (RT3). Ett CV som laddats ner eller sparats som version är klart:
+    // tomma sektioner är inga krav, och jobben går före.
+    if (jobsok.cv.klar === true && (jobsok.applicationStats?.total ?? 0) === 0) {
+      ut.push(forstaJobbet(jobsok.cv.title))
+    }
     // 4b. Påbörjat men inte färdigt (FN4). Går före "fyll på": ett halvfärdigt CV
     // är det som tappar folk. `tommaSektioner` undefined = vi vet inte, inget förslag.
     const tomma = jobsok.cv.tommaSektioner
-    if (jobsok.cv.paborjat === true && tomma && tomma.length > 0) {
+    if (jobsok.cv.klar !== true && jobsok.cv.paborjat === true && tomma && tomma.length > 0) {
       ut.push({ id: 'continueCv', till: '/cv', varden: { sektion: tomma[0] } })
     }
     const cvDagar = dagarSedan(jobsok.cv.updated_at, nu)
@@ -236,8 +250,8 @@ export function kandidater(s: OversiktSummary, nu: Date = new Date()): Steg[] {
 
   // 6. CV finns men inga ansökningar alls.
   const antalAns = jobsok?.applicationStats?.total ?? 0
-  if (jobsok?.cv && antalAns === 0) {
-    ut.push({ id: 'firstJob', till: '/job-search', varden: {} })
+  if (jobsok?.cv && jobsok.cv.klar !== true && antalAns === 0) {
+    ut.push(forstaJobbet(jobsok.cv.title))
   }
 
   // 7. Ansökningar finns men inget brev.

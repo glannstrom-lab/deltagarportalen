@@ -144,6 +144,10 @@ footer a{color:var(--muted)}
 .footer-projects h2{font-size:.95rem;margin:0 0 .6rem;color:var(--fg)}
 .footer-projects ul{list-style:none;padding:0;margin:0;display:grid;gap:.35rem}
 .fp-d{color:var(--muted)}
+.datum,.kontonot{font-size:.9rem;color:var(--muted);margin:.5rem 0 0}
+.datum{margin:0 0 1.25rem}
+.fler ul{display:grid;gap:.5rem}
+.fler li{margin:0}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
   clip:rect(0 0 0 0);white-space:nowrap;border:0}
 /* F18 (2026-08-09): skip-länken fanns men blev ALDRIG synlig — .sr-only saknade
@@ -318,6 +322,18 @@ function titelForLang(titel) {
   return String(titel || '').trim().length > TITEL_MAX
 }
 
+/** TT3: inget verktyg går att använda utan konto. Säg det vid knappen. */
+const KONTO_NOT = '<p class="kontonot">Kräver gratis konto.</p>'
+
+const MANADER = ['januari', 'februari', 'mars', 'april', 'maj', 'juni', 'juli', 'augusti',
+  'september', 'oktober', 'november', 'december']
+
+/** IH3: "17 december 2026" ur en tidsstämpel. Tom sträng utan underlag. */
+function svensktDatum(stampel) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(stampel || ''))
+  return m ? `${Number(m[3])} ${MANADER[Number(m[2]) - 1]} ${m[1]}` : ''
+}
+
 /** Kortar en text vid ordgräns, så att raden inte slutar mitt i ett ord. */
 function korta(text, max) {
   const t = String(text || '').trim()
@@ -427,8 +443,9 @@ function skyddaNamn(html) {
  *   B2B-sida får sin invit utan att någon rör den här filen.
  * @param {Set<string>} [publiceradeSlugs] alla publicerade slugs — styr vilka
  *   artikellänkar i brödtexten som får en publik adress.
+ * @param {object[]} [fler] IH1: fler guider i ämnet, se byggAmneslankar() i related.cjs.
  */
-function renderGuide(a, relaterade, b2b = [], publiceradeSlugs = new Set()) {
+function renderGuide(a, relaterade, b2b = [], publiceradeSlugs = new Set(), fler = []) {
   const url = `${SITE}${guideUrl(a.slug)}`
   const kategori = KATEGORI_NAMN[a.category_key] || 'Guide'
   const verktyg = verktygFor(a)
@@ -477,6 +494,15 @@ function renderGuide(a, relaterade, b2b = [], publiceradeSlugs = new Set()) {
       `<ul>${relaterade.map(relateradPost).join('')}</ul></nav>`
     : ''
 
+  const flerRubrik = fler.every((f) => f.category_key === a.category_key)
+    ? 'Fler guider i samma ämne'
+    : 'Fler guider'
+  const flerHtml = fler.length
+    ? `<nav class="related fler" aria-labelledby="fler"><h2 id="fler">${flerRubrik}</h2>` +
+      `<ul>${fler.map((f) => `<li><a href="${guideUrl(f.slug)}">${escapeHtml(f.title)}</a></li>`).join('')}</ul></nav>`
+    : ''
+  const uppdaterad = svensktDatum(a.updated_at)
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -486,7 +512,9 @@ function renderGuide(a, relaterade, b2b = [], publiceradeSlugs = new Set()) {
         description: beskrivning,
         inLanguage: 'sv-SE',
         mainEntityOfPage: url,
-        datePublished: (a.updated_at || '').slice(0, 10) || undefined,
+        // IH3: publiceringsdagen är created_at. Saknas den påstås ingen dag —
+        // updated_at flyttas vid varje slipning.
+        datePublished: (a.created_at || '').slice(0, 10) || undefined,
         dateModified: (a.updated_at || '').slice(0, 10) || undefined,
         // Författaren är en PERSON, utgivaren är organisationen. Fram till
         // 2026-08-22 stod Jobin som båda — vilket var rätt så länge
@@ -556,7 +584,9 @@ ${vadArDetHar({ lattlast: arLattlastSida })}
       ${a.difficulty && SVARIGHET[a.difficulty] ? `<span class="chip">${SVARIGHET[a.difficulty]}</span>` : ''}
       <span class="chip">Gratis</span>
     </div>
+    ${uppdaterad ? `<p class="datum">Senast uppdaterad <time datetime="${a.updated_at.slice(0, 10)}">${uppdaterad}</time></p>` : ''}
     <a class="btn" href="${appUrl(primart)}">${escapeHtml(TOOLS[primart].namn)} — kom igång</a>
+    ${KONTO_NOT}
     ${guidebildHtml(a.slug)}
   </div>
 </div>
@@ -569,6 +599,7 @@ ${vadArDetHar({ lattlast: arLattlastSida })}
       <p>Jobin är en kostnadsfri portal där du får hjälp hela vägen — från att sätta ord på vad du kan, till att skicka ansökan. Läs guiden här, och gör det skarpt i portalen.</p>
       <a class="btn" href="${appUrl(primart)}">${escapeHtml(TOOLS[primart].namn)}</a>
       <a class="btn btn-ghost" href="${appUrl('/oversikt')}">Se allt som ingår</a>
+      ${KONTO_NOT}
     </aside>
 
     ${lyssnaKnapp()}
@@ -581,13 +612,15 @@ ${body}
 
     <section class="cta">
       <h2>Gör det här i Jobin</h2>
-      <p>Verktygen nedan hör ihop med den här guiden. De är gratis och du kommer igång direkt.</p>
+      <p>Verktygen nedan hör ihop med den här guiden. De är gratis. Du behöver ett konto för att använda dem.</p>
       <div class="tools">${verktygskort(verktyg.length > 1 ? verktyg : [primart, '/knowledge-base'].filter((v, i, arr) => arr.indexOf(v) === i).slice(0, 2))}</div>
     </section>
 
     ${b2bInvitHtml}
 
     ${relateradeHtml}
+
+    ${flerHtml}
   </div>
 </main>
 
@@ -700,6 +733,7 @@ function renderIndex(artiklar) {
       <h2>Vill du göra det på riktigt?</h2>
       <p>I Jobin bygger du CV, skriver personligt brev och övar inför intervjun — med stöd hela vägen.</p>
       <div class="tools">${verktygskort(['/cv', '/cover-letter'])}</div>
+      ${KONTO_NOT}
     </section>
   </div>
 </main>
@@ -782,6 +816,7 @@ ${vadArDetHar({ lattlast: true })}
     <p class="lead">Här är texter med enkla ord och korta meningar.
     De handlar om CV, jobb och intervju. Allt är gratis.</p>
     <a class="btn" href="${appUrl('/cv')}">Börja med ditt CV</a>
+    <p class="kontonot">Du behöver ett konto. Det är gratis.</p>
   </div>
 </div>
 
@@ -795,6 +830,7 @@ ${vadArDetHar({ lattlast: true })}
       <p>I Jobin gör du ditt CV steg för steg.
       Du får hjälp med orden. Det kostar ingenting.</p>
       <div class="tools">${verktygskort(['/cv', '/interview-simulator'])}</div>
+      <p class="kontonot">Du behöver ett konto. Det är gratis.</p>
     </section>
 
     <p><a href="/guider/">Se alla guider</a></p>
@@ -1051,6 +1087,7 @@ function renderTool(t, guider) {
       <span class="chip">Inget att installera</span>
     </div>
     <a class="btn" href="${appLank}">Kom igång</a>
+    ${KONTO_NOT}
     ${guidebildHtml(`verktyg--${t.slug}`)}
   </div>
 </div>
@@ -1063,6 +1100,7 @@ function renderTool(t, guider) {
       <h2>Det här ingår</h2>
       <ul>${punkter}</ul>
       <a class="btn" href="${appLank}">Öppna verktyget</a>
+      ${KONTO_NOT}
     </section>
 
     <h2>Vem passar det för?</h2>
@@ -1075,9 +1113,10 @@ function renderTool(t, guider) {
 
     <section class="cta">
       <h2>Redo att börja?</h2>
-      <p>Jobin är kostnadsfritt. Du skapar ett konto med din e-post och kommer igång direkt — allt du gör sparas så att du kan fortsätta när du orkar.</p>
+      <p>Jobin är kostnadsfritt. Du skapar ett konto med din e-post. Det du gör sparas så att du kan fortsätta när du orkar.</p>
       <a class="btn" href="${appLank}">Kom igång nu</a>
       <a class="btn btn-ghost" href="${appUrl('/oversikt')}">Se allt som ingår</a>
+      ${KONTO_NOT}
     </section>
   </div>
 </main>
@@ -1138,6 +1177,7 @@ function renderToolIndex(verktyg) {
     <h1>Verktyg för dig som söker jobb</h1>
     <p class="lead">Allt är kostnadsfritt och på svenska. Du behöver inte installera något — och du kan spara och fortsätta när du orkar.</p>
     <a class="btn" href="${appUrl('/oversikt')}">Kom igång</a>
+    ${KONTO_NOT}
   </div>
 </div>
 
@@ -1516,6 +1556,7 @@ ${vadArDetHar()}
       <span class="chip">Inget att installera</span>
     </div>
     <a class="btn" href="${appUrl('/oversikt')}">${escapeHtml(s.ctaLabel)}</a>
+    ${KONTO_NOT}
     ${guidebildHtml(`for-dig-som--${s.slug}`)}
   </div>
 </div>
@@ -1538,6 +1579,7 @@ ${vadArDetHar()}
       <h2>Redo att börja?</h2>
       <p>Jobin är kostnadsfritt för dig som söker jobb. Du skapar ett konto med din e-post, och allt du gör sparas så att du kan fortsätta när du orkar.</p>
       <a class="btn" href="${appUrl('/oversikt')}">${escapeHtml(s.ctaLabel)}</a>
+      ${KONTO_NOT}
       <a class="btn btn-ghost" href="/verktyg/">Se alla verktyg</a>
     </section>
   </div>

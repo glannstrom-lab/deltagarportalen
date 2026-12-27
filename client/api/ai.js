@@ -158,7 +158,7 @@ function stripPii(text) {
   out = out.replace(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, '[BORTTAGET-EPOST]');
 
   // Svenska telefonnummer: 070-XXX XX XX, +46 70 XXX XX XX, 08-XX XX XX, etc.
-  out = out.replace(/\b(?:\+46[-\s]?|0)(?:\d[-\s]?){8,11}\b/g, (match) =>
+  out = out.replace(/(?:(?<![\w+])\+46[-\s]?|\b0046[-\s]?|\b0)(?:\d[-\s]?){8,11}\b/g, (match) =>
     aerPubliktNummer(match) ? match : '[BORTTAGET-TELEFON]'
   );
 
@@ -496,6 +496,19 @@ const AI_ENABLED_EXEMPT_FUNCTIONS = new Set([
   'konsulent-journalpost', // AIX11 — stolpar om deltagaren, personalens anrop
   'konsulent-namndtext', // AIX16 — aggregerade tal, men organisationens data och personalens anrop
   'konsulent-aktivitetsforslag', // AIX21 — målet om en deltagare, personalens anrop
+]);
+
+// SX4 (2026-12-27): spärr A2. Journalpost, nämndtext och aktivitetsförslag är
+// dolda i gränssnittet tills juristfrågan om rättslig grund är besvarad; servern
+// nekar dem också, så det inte räcker att gå förbi knapparna. Sätt true bara
+// tillsammans med `src/components/consultant/a2Sparr.ts` (testet
+// src/test/api-ai-a2-sparr.test.ts faller om de går isär). Rapportutkastet och
+// lägesbilden är synliga i dag och spärras inte.
+const A2_BESVARAD = false;
+const A2_FUNKTIONER = new Set([
+  'konsulent-journalpost',
+  'konsulent-namndtext',
+  'konsulent-aktivitetsforslag',
 ]);
 
 /**
@@ -1388,6 +1401,15 @@ const hanterare = async (req, res) => {
       orgKopplad = personalOrgGate.orgKopplad === true;
     }
 
+    // SX4: efter personal- och organisationsgrindarna (de svarar fortfarande på
+    // sitt sätt), före prompt, tokentak och modell. Inget konto är undantaget.
+    if (!A2_BESVARAD && A2_FUNKTIONER.has(fn)) {
+      return res.status(403).json({
+        error: 'Den här AI-funktionen är inte påslagen än.',
+        code: 'A2_EJ_BESVARAD',
+      });
+    }
+
     if (ART9_FUNCTIONS.has(fn)) {
       const consent = await checkArt9Consent(supabaseAsUser, user.id);
       if (!consent.allowed) {
@@ -1906,6 +1928,8 @@ module.exports.sanitizeInput = sanitizeInput;
 // en oväntad faktura.
 module.exports.extractJsonContent = extractJsonContent;
 module.exports.RESPONSE_VALIDATORS = RESPONSE_VALIDATORS;
+module.exports.A2_BESVARAD = A2_BESVARAD;
+module.exports.A2_FUNKTIONER = A2_FUNKTIONER;
 module.exports.resolveModel = resolveModel;
 module.exports.LOCKED_MODEL = LOCKED_MODEL;
 module.exports.fetchWithRetry = fetchWithRetry;

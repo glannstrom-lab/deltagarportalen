@@ -125,7 +125,7 @@ export function sanitizeForAi(
 
     // Svenska telefonnummer: 070-XXX XX XX, +46 70 XXX XX XX, 08-XX XX XX, etc.
     const phoneMatches = sanitized
-      .match(/\b(?:\+46[-\s]?|0)(?:\d[-\s]?){8,11}\b/g)
+      .match(/(?:(?<![\w+])\+46[-\s]?|\b0046[-\s]?|\b0)(?:\d[-\s]?){8,11}\b/g)
       ?.filter((m) => !aerPubliktNummer(m))
     if (phoneMatches && phoneMatches.length > 0) {
       warnings.push({ type: 'phone', count: phoneMatches.length })

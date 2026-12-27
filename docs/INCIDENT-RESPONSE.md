@@ -78,7 +78,8 @@ detektionsvägarna faktiskt ut, var och en med sin begränsning:
 2. **Ingen kontinuerlig drifts-/uppetidsövervakning hittad.** `supabase/functions/health/`
    finns och svarar med databas-, auth- och storage-status — men den enda platsen den anropas
    är i `.github/workflows/deploy.yml` (rad ~186–217), **vid deploy**, inte på ett schema.
-   Sökt igenom `.github/workflows/*.yml` efter `schedule:` — ingen träff. Det finns ingen
+   Tre arbetsflöden har `schedule:` (`ci.yml`, `backup.yml`, `gallring-sopare.yml`), men inget
+   av dem kontrollerar att portalen är uppe. Det finns ingen
    UptimeRobot, Pingdom eller motsvarande konfigurerad i repot. Om portalen går ner en dag utan
    deploy är det inte säkert att något märker det förrän en användare hör av sig.
 3. **Vercel- och Supabase-dashboardarnas egna loggar och (om aktiverade) larm.** Dessa nås bara
@@ -237,9 +238,9 @@ Om en personuppgiftsbiträde meddelar en incident hos dem:
 |---|---|---|---|
 | **Supabase Inc.** | Databas, Auth, Storage — all persistent persondata | **Irland (EU)**, `docs/HOSTING-REGIONS.md:10` | <https://status.supabase.com/>. DPA-status: "OK" enligt `docs/GDPR-ART30-REGISTER.md` |
 | **Vercel Inc.** | Hosting, serverless-funktioner (`/api/ai`, `/api/cv-pdf`, `/api/upload-image`, `/api/job-alerts`) | **Frankfurt (EU)** sedan 2026-05-15, `docs/HOSTING-REGIONS.md:11` | <https://www.vercel-status.com/>. Vercel Blob (profilbilder) har en **overifierad** region — se `docs/HOSTING-REGIONS.md:12` |
-| **OpenRouter Inc.** | AI-modellen `openai/gpt-oss-120b` — huvudvägen för alla 20 AI-funktioner i `client/api/ai.js` | **USA**, `docs/HOSTING-REGIONS.md:13` | E-postsupport (ingen statussida dokumenterad). Överföringsgrund **inte fastställd** (ROADMAP **A5**, öppen) — vid en incident som rör AI-data, notera detta uttryckligen i IMY-anmälan |
-| **Perplexity** | AI-modellen `perplexity/sonar` — används i fem edge-funktioner (`ai-career-assistant`, `ai-commute-planner`, `ai-company-analysis`, `ai-company-search`, `ai-industry-radar`), inklusive en fritextsökning på webben och (i reseplaneraren) användarens hemadress | **Inte dokumenterad** — CLAUDE.md konstaterar uttryckligen att Perplexity **inte** står i `docs/GDPR-ART30-REGISTER.md`, integritetspolicyn eller DPIA:n. **Det betyder att en incident hos Perplexity i dag saknar en förberedd juridisk hantering** — om något händer där, behandla det som en ny, oplanerad leverantörsincident och dokumentera avsaknaden av befintligt avtal i anmälan | Ingen känd kontaktväg för incidenthantering — hittas vid behov |
-| **Resend** | Utskick av jobbaviseringar (`client/api/job-alerts.js`) | **"Verifieras"** enligt `docs/GDPR-ART30-REGISTER.md` — varken DPA-status eller region är fastställd i dag | Ingen känd kontaktväg dokumenterad |
+| **OpenRouter Inc.** | Förmedlar AI-anropen till modellen `openai/gpt-oss-120b` (Amazon Bedrock i Irland först; organisationskonton bara där) | OpenRouter i **USA**, modellen i första hand i Irland, se `docs/HOSTING-REGIONS.md` | E-postsupport (ingen statussida dokumenterad). Överföringsgrund **inte fastställd** (ROADMAP **A5**, öppen) — vid en incident som rör AI-data, notera detta uttryckligen i IMY-anmälan |
+| **Perplexity** | AI-modellen `perplexity/sonar` via OpenRouter — fem edge-funktioner (`ai-career-assistant`, `ai-commute-planner`, `ai-company-analysis`, `ai-company-search`, `ai-industry-radar`), bara för konton utan organisation; webbsökning på fritext och (i reseplaneraren) hemadress | USA | Står i Art. 30-registret och integritetspolicyn, men **biträdesavtal saknas** — dokumentera det i anmälan. Ingen känd kontaktväg för incidenthantering |
+| **Resend** | Utskick av inbjudningar, påminnelser, aktivitetsmejl, jobbaviseringar och Tyck till-kopior | **"Verifieras"** enligt `docs/GDPR-ART30-REGISTER.md` — varken DPA-status eller region är bekräftad | Ingen känd kontaktväg dokumenterad |
 
 **Databackuper (verifierat 2026-09-24):** Supabase-organisationen ligger på **gratisplanen**
 (`plan: "free"` via Supabases API). På gratisplanen tar Supabase **inga** backuper och PITR
@@ -259,9 +260,9 @@ IR-tabletop halvårsvis, phishing-simulering halvårsvis) hade inga körningar a
 
 | Aktivitet | Sker det? | Källa |
 |---|---|---|
-| Dependency security-scan | **Ja**, vid varje push till `main` | `.github/workflows/ci.yml`, jobbet "Security Scan" (`npm audit`) |
+| Dependency security-scan | **Ja**, schemalagt måndag, onsdag och fredag (inte vid push) | `.github/workflows/ci.yml`, jobbet "Security Scan" (`npm audit`) |
 | Schemadrift-kontroll (kod mot prod-databasen) | **Ja**, vid varje push | `npm run lint:schema`, se `CLAUDE.md` |
-| Rättighetsgranskning (anon-öppna funktioner, RLS-täckning) | **Ja**, vid varje push, sedan 2026-09-01 | `npm run lint:grants`, se `CLAUDE.md` (**A36**) |
+| Rättighetsgranskning (anon-öppna funktioner, RLS-täckning) | **Bara när `npm run verify` körs** (inte i CI), sedan 2026-09-01 | `npm run lint:grants`, se `CLAUDE.md` (**A36**) |
 | Extern penetrationstest | **Nej.** Ingen kontrakterad | — |
 | Databasbackup | **Ja**, varje natt sedan 2026-09-24 (egen, Supabase tar ingen på gratisplanen) | `.github/workflows/backup.yml`, `docs/BACKUP.md` |
 | Backup-restore-test | **Nej.** Dumpen inventeras varje natt (radantal per tabell), men en fullständig återställning mot en tom databas är inte gjord | `docs/BACKUP.md` |

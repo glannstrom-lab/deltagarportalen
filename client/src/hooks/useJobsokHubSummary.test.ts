@@ -75,7 +75,28 @@ describe('useJobsokHubSummary', () => {
     expect(fromMock).toHaveBeenCalledWith('interview_sessions')
     expect(fromMock).toHaveBeenCalledWith('saved_jobs')
     expect(fromMock).toHaveBeenCalledWith('spontaneous_companies')
-    expect(fromMock).toHaveBeenCalledTimes(5)
+    // + RT3: finns CV:t också som version eller nedladdning?
+    expect(fromMock).toHaveBeenCalledWith('cv_versions')
+    expect(fromMock).toHaveBeenCalledWith('user_activity_log')
+    expect(fromMock).toHaveBeenCalledTimes(7)
+  })
+
+  it('CV:t är klart när det finns som nedladdning, annars inte (RT3)', async () => {
+    const { useJobsokHubSummary } = await import('./useJobsokHubSummary')
+    const svar = (nedladdat: unknown[]) => (table: string) => {
+      if (table === 'cvs') return makeBuilder({ id: 'cv1', updated_at: '2026-04-25', title: 'Kock' })
+      if (table === 'user_activity_log') return makeBuilder(nedladdat)
+      return makeBuilder([])
+    }
+    fromMock.mockImplementation(svar([{ id: 'l1' }]))
+    const a = renderHook(() => useJobsokHubSummary(), { wrapper })
+    await waitFor(() => expect(a.result.current.isSuccess).toBe(true))
+    expect(a.result.current.data!.cv).toMatchObject({ klar: true, title: 'Kock' })
+
+    fromMock.mockImplementation(svar([]))
+    const b = renderHook(() => useJobsokHubSummary(), { wrapper })
+    await waitFor(() => expect(b.result.current.isSuccess).toBe(true))
+    expect(b.result.current.data!.cv!.klar).toBe(false)
   })
 
   it('räknar ansökningar ur saved_jobs och hoppar över arkiverade', async () => {

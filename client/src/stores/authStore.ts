@@ -6,6 +6,7 @@ import type { User, Session, AuthChangeEvent } from '@supabase/supabase-js'
 import { rensaAllCache, avbrytAllaFragor } from '@/lib/queryClient'
 import { rensaVidUtloggning } from '@/lib/rensaVidUtloggning'
 import { careerOfflineCache } from '@/services/offlineStorage'
+import { sparaOAuthMal, sparaBekraftelseMal, rensaOAuthMal, rensaSparadeMal } from '@/lib/returnTo'
 
 // E9: lazy-import Sentry istället för statisk — håller @sentry/react SDK
 // (~80KB) ute ur entry-bundlen tills cookie-consent finns.
@@ -128,13 +129,16 @@ interface AuthState {
   // Actions
   initialize: () => Promise<void>
   signIn: (email: string, password: string) => Promise<{ error: string | null }>
-  signInWithGoogle: () => Promise<{ error: string | null }>
+  /** TT1: `returnTo` sparas före resan till Google och hämtas i App efteråt. */
+  signInWithGoogle: (returnTo?: string | null) => Promise<{ error: string | null }>
   signUp: (data: {
     email: string
     password: string
     firstName: string
     lastName: string
     role?: UserRole
+    /** TT1: sparas bara när kontot måste bekräftas via mejl. */
+    returnTo?: string | null
     consent?: {
       terms: boolean
       privacy: boolean
@@ -254,6 +258,7 @@ export const useAuthStore = create<AuthState>()(
       signIn: async (email: string, password: string) => {
         try {
           set({ isLoading: true, error: null, isSigningOut: false })
+          rensaOAuthMal()
           
           const { data, error } = await supabase.auth.signInWithPassword({
             email,
@@ -325,9 +330,11 @@ export const useAuthStore = create<AuthState>()(
       },
 
       // Sign in with Google OAuth
-      signInWithGoogle: async () => {
+      signInWithGoogle: async (returnTo) => {
         try {
           set({ isLoading: true, error: null, isSigningOut: false })
+          // Utan mål rensas ett gammalt, så att det inte följer med.
+          sparaOAuthMal(returnTo)
 
           const { error } = await supabase.auth.signInWithOAuth({
             provider: 'google',
@@ -360,6 +367,7 @@ export const useAuthStore = create<AuthState>()(
       signUp: async (userData) => {
         try {
           set({ isLoading: true, error: null })
+          rensaOAuthMal()
 
           const role = userData.role || 'USER'
           const consent = userData.consent || { terms: false, privacy: false, aiProcessing: false }
@@ -388,6 +396,7 @@ export const useAuthStore = create<AuthState>()(
             // ON4: bekräftelse via e-post är på i Supabase. Det här stod
             // tidigare som `error: 'Konto skapat! …'` och renderades som ett
             // rött fel i Register.tsx — ett lyckat resultat i felets kläder.
+            sparaBekraftelseMal(userData.returnTo, data.user?.id)
             set({ isLoading: false })
             return { error: null, needsConfirmation: true }
           }
@@ -448,6 +457,7 @@ export const useAuthStore = create<AuthState>()(
           // Målgruppen sitter ofta på delade datorer; innehållet ska inte
           // överleva utloggningen bara för att API-anropet failar.
           clearUserScopedStorage()
+          rensaSparadeMal()
 
           /*
             ORDNINGEN NEDAN ÄR POÄNGEN (2026-09-24). Tidigare tömdes

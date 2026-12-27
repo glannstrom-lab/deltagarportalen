@@ -114,7 +114,7 @@ export function useJobsokHubSummary() {
       // salary_data and international_targets tables do NOT exist in live DB (Plan 01 verified).
       // Those widgets stay in empty-state mode — not included in this Promise.all.
       const [cvR, lettersR, sessionsR, appsR, sponR] = await Promise.all([
-        supabase.from('cvs').select('id, updated_at, first_name, summary, work_experience, education, skills').eq('user_id', userId).maybeSingle(),
+        supabase.from('cvs').select('id, updated_at, title, first_name, summary, work_experience, education, skills').eq('user_id', userId).maybeSingle(),
         supabase.from('cover_letters').select('id, title, created_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(3),
         supabase.from('interview_sessions').select('id, score, created_at').eq('user_id', userId).not('completed_at', 'is', null).order('created_at', { ascending: false }).limit(8),
         // Via applicationsApi — enda ägaren av saved_jobs (E12). Returnerar
@@ -136,12 +136,26 @@ export function useJobsokHubSummary() {
         if (r.error) throw Object.assign(new Error(`${namn}: ${r.error.message}`), { cause: r.error })
       }
 
+      // RT3: har CV:t lämnat byggaren? En sparad version eller en loggad
+      // nedladdning räcker. Går uppslaget fel behandlas CV:t som inte klart —
+      // då får personen samma råd som förut, vilket inte påstår något nytt.
+      let klar = false
+      if (cvR.data) {
+        const [versionR, nedladdatR] = await Promise.all([
+          supabase.from('cv_versions').select('id').eq('user_id', userId).limit(1),
+          supabase.from('user_activity_log').select('id').eq('user_id', userId).eq('activity_type', 'cv_downloaded').limit(1),
+        ])
+        klar = [versionR, nedladdatR].some((r) => !r.error && (r.data?.length ?? 0) > 0)
+      }
+
       const sponRows = (sponR.data as SponRow[] | null) ?? []
       const summary: JobsokSummary = {
         cv: cvR.data
           ? {
               id: cvR.data.id,
               updated_at: cvR.data.updated_at,
+              title: cvR.data.title ?? null,
+              klar,
               tommaSektioner: tommaCvSektioner(cvR.data),
               paborjat: arCvPaborjat(cvR.data),
             }

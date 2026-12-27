@@ -24,6 +24,7 @@ import {
   type PassTyp,
   type Attendance,
   type TemplateItem,
+  type HelgdagsVal,
 } from './aktivitetSchema'
 import { notisOgiltigFranvaro, notisPassAndrat, notisPlanSkapad } from './aktivitetNotiser'
 import { arendeKolumn, passKolumner, underrattadKolumner, type PassExtra } from './planMarkning'
@@ -162,6 +163,8 @@ export interface CreatePlanInput {
   planText?: string | null
   decidedAt?: string | null
   forsorjningshinder?: Forsorjningshinder | null
+  /** BX2: lägg in passen på röda dagar också. Annars hoppas de över. */
+  medHelgdagar?: boolean
 }
 
 export interface AttendanceInput {
@@ -430,7 +433,7 @@ export const aktivitetsplanApi = {
       .single()
     if (error) throw error
 
-    const generated = generateSessions(template.items, input.startDate, endDate)
+    const generated = generateSessions(template.items, input.startDate, endDate, { medHelgdagar: input.medHelgdagar })
     let sessions: ActivitySession[] = []
     if (generated.length > 0) {
       const { data: rows, error: sessError } = await supabase
@@ -645,9 +648,10 @@ export const aktivitetsplanApi = {
    * RK28: samma pass varje vecka från `input.date` till och med `slutdatum`
    * (planens slut). Ett insert för alla — antingen kommer alla in eller inget.
    * Deltagaren får EN notis om första passet, inte en per vecka.
+   * BX2: veckor som infaller på en röd dag hoppas över om inte `medHelgdagar`.
    */
-  async addWeeklySessions(planId: string, participantId: string, input: SessionInput, slutdatum: string, extra: PassExtra = {}): Promise<ActivitySession[]> {
-    return aktivitetsplanApi.addSessionsOnDates(planId, participantId, input, veckovisaDatum(input.date, slutdatum), extra)
+  async addWeeklySessions(planId: string, participantId: string, input: SessionInput, slutdatum: string, extra: PassExtra = {}, val: HelgdagsVal = {}): Promise<ActivitySession[]> {
+    return aktivitetsplanApi.addSessionsOnDates(planId, participantId, input, veckovisaDatum(input.date, slutdatum, val), extra)
   },
 
   /**

@@ -35,6 +35,8 @@ export function AnnonsMatchning({ annons, storlek = 'stor', className }: Props) 
   const [oppen, setOppen] = useState(false)
   const [laddar, setLaddar] = useState(false)
   const [fel, setFel] = useState<string | null>(null)
+  /** AI avstängt: då hjälper inget nytt försök, så knappen visas inte. */
+  const [avstangd, setAvstangd] = useState(false)
   const [data, setData] = useState<Matchskal | null>(null)
 
   if (annons.text.trim().length < MIN_TECKEN) return null
@@ -42,9 +44,11 @@ export function AnnonsMatchning({ annons, storlek = 'stor', className }: Props) 
   const hamta = async () => {
     setLaddar(true)
     setFel(null)
+    setAvstangd(false)
     try {
       setData(await hamtaMatchskal(annons))
     } catch (e) {
+      setAvstangd((e as { code?: string })?.code === 'AI_CONSENT_REQUIRED')
       setFel(e instanceof Error && e.message ? e.message : t('annonsMatchning.fel', 'Det gick inte att jämföra just nu. Försök igen om en stund.'))
     } finally {
       setLaddar(false)
@@ -102,9 +106,11 @@ export function AnnonsMatchning({ annons, storlek = 'stor', className }: Props) 
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <div>
                 <p>{fel}</p>
-                <button type="button" onClick={() => void hamta()} className="mt-1 font-medium underline">
-                  {t('annonsMatchning.proviIgen', 'Försök igen')}
-                </button>
+                {!avstangd && (
+                  <button type="button" onClick={() => void hamta()} className="mt-1 font-medium underline">
+                    {t('annonsMatchning.proviIgen', 'Försök igen')}
+                  </button>
+                )}
               </div>
             </div>
           )}

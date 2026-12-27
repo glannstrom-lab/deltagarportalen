@@ -1931,5 +1931,70 @@
       "namn": "Myndigheter och dina rättigheter",
       "beskrivning": "Arbetsförmedlingen, a-kassan och vad du gör om du inte håller med om ett beslut."
     }
+  },
+  "cookieConsent": {
+    "kort": "Vi använder cookies som behövs. Du väljer om vi får spåra fel.",
+    "tillbaka": "Tillbaka"
+  },
+  "onboarding": {
+    "back": "Tillbaka",
+    "nextStep": "Nästa",
+    "skip": "Hoppa över",
+    "stepProgress": "Steg {{current}} av {{total}}",
+    "welcome": {
+      "title": "Välkommen till Jobin!",
+      "description": "Här kan du göra ett CV och söka jobb. Du tar det i din takt.",
+      "descriptionKonsulent": "Här kan du göra ett CV och söka jobb. Din konsulent kan hjälpa dig. Du tar det i din takt.",
+      "action": "Kom igång"
+    },
+    "cv": {
+      "title": "Gör ditt CV",
+      "description": "Du får hjälp steg för steg. Du kan fortsätta en annan dag.",
+      "action": "Gör CV"
+    },
+    "interest": {
+      "title": "Hitta yrken som passar dig",
+      "description": "Svara på frågor om vad du tycker om. Det tar några minuter. Sedan får du förslag på yrken.",
+      "action": "Börja"
+    },
+    "jobs": {
+      "title": "Sök jobb",
+      "description": "Här finns många lediga jobb från Arbetsförmedlingen. Du kan söka på yrke och ort.",
+      "action": "Sök jobb"
+    },
+    "done": {
+      "title": "Nu kan du börja!",
+      "description": "Allt finns kvar när du vill fortsätta.",
+      "descriptionKonsulent": "Allt finns kvar när du vill fortsätta. Din konsulent kan hjälpa dig.",
+      "action": "Till min sida"
+    }
+  },
+  "cvKlar": {
+    "rubrikNedladdat": "Ditt CV är nedladdat",
+    "rubrikSparat": "Ditt CV är sparat",
+    "annons": "Nedanför finns förslag på vad du kan göra sen.",
+    "fraga": "Vill du gå vidare? Välj något, eller stäng.",
+    "stang": "Stäng förslaget",
+    "seJobbSom": "Se jobb som {{titel}}",
+    "seJobb": "Se lediga jobb",
+    "brev": "Skriv ett personligt brev",
+    "mejlaSom": "Skicka nya jobb som {{titel}} till min e-post",
+    "mejla": "Skicka nya jobb till min e-post",
+    "mejlAv": "Du har stängt av mejl. Bevakningen sparas. Du får inga mejl förrän du slår på mejl igen.",
+    "installningar": "Öppna inställningar",
+    "yrke": "Yrke eller sökord",
+    "ort": "Var vill du jobba?",
+    "helaSverige": "Hela Sverige",
+    "hurOfta": "Du får ett mejl på morgonen när det finns nya jobb. Du kan stänga av det när du vill.",
+    "fel": "Det gick inte att spara bevakningen. Försök igen om en stund.",
+    "sparar": "Sparar…",
+    "skapa": "Skapa bevakning",
+    "sparad": "Bevakningen är sparad.",
+    "finns": "Du har redan en bevakning för det här.",
+    "pausad": "Du har redan den här bevakningen, men den är pausad.",
+    "visaBevakningar": "Se dina bevakningar"
+  },
+  "focusCV": {
+    "downloadPdf": "Ladda ner PDF"
   }
 }

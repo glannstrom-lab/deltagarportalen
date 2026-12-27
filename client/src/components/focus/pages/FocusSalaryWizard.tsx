@@ -17,7 +17,7 @@ import { Wallet, MapPin, TrendingUp, Smile } from '@/components/ui/icons'
 import { FocusWizardFrame, type FocusWizardStep } from './FocusWizardFrame'
 import { cn } from '@/lib/utils'
 import { YRKESOMRADEN, LONEREGIONER, ERFARENHETSNIVAER, beraknaLonespann } from '@/data/lonedata'
-import { beraknaNetto } from '@/lib/skatt'
+import { beraknaNetto, SKATTEAR } from '@/lib/skatt'
 import type { Loneval } from '@/pages/Salary'
 
 interface Props {
@@ -139,6 +139,9 @@ export function FocusSalaryWizard({ val, onValChange, onExit }: Props) {
               </p>
               <p className="text-stone-700 dark:text-stone-200">
                 {t('focus.salary.netLine', { amount: netto.nettoManad.toLocaleString('sv-SE') })}
+              </p>
+              <p className="text-sm text-stone-600 dark:text-stone-400">
+                {t('focus.salary.taxYear', 'Räknat med {{year}} års skatteregler och en genomsnittlig kommunalskatt.', { year: SKATTEAR })}
               </p>
               <p className="text-sm text-stone-600 dark:text-stone-400">
                 {t('salary.calculator.estimateNotice')}

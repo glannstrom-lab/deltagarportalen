@@ -18,6 +18,7 @@ import {
   createGateDenialResponse,
   createTokenCapResponse,
   sanitizeForPrompt,
+  maskeraAllt,
   loggaAiAnvandning,
   tokensIUsage,
 } from '../_shared/aiGate.ts'
@@ -312,7 +313,8 @@ För varje företag du hittar, gå till allabolag.se och hämta organisationsnum
         'HTTP-Referer': Deno.env.get('SITE_URL') || 'https://jobin.se',
         'X-Title': 'Jobin Company Search',
       },
-      body: JSON.stringify({
+      // PII maskeras på hela kroppen innan den lämnar oss (KU2).
+      body: JSON.stringify(maskeraAllt({
         model: modell.model,
         ...openRouterRouting(modell),
         messages: [
@@ -321,7 +323,7 @@ För varje företag du hittar, gå till allabolag.se och hämta organisationsnum
         ],
         max_tokens: 2000,
         temperature: 0.3,
-      }),
+      })),
     }, TIDSGRANS_AI_MS)
 
     if (!aiResponse.ok) {
@@ -387,7 +389,8 @@ Om du inte hittar org.nr för ett företag, inkludera det inte i svaret.`
             'HTTP-Referer': Deno.env.get('SITE_URL') || 'https://jobin.se',
             'X-Title': 'Jobin OrgNr Lookup',
           },
-          body: JSON.stringify({
+          // PII maskeras på hela kroppen innan den lämnar oss (KU2).
+          body: JSON.stringify(maskeraAllt({
             model: modell.model,
             ...openRouterRouting(modell),
             messages: [
@@ -395,7 +398,7 @@ Om du inte hittar org.nr för ett företag, inkludera det inte i svaret.`
             ],
             max_tokens: 1000,
             temperature: 0.1,
-          }),
+          })),
         }, TIDSGRANS_AI_MS)
 
         if (orgNrResponse.ok) {

@@ -62,7 +62,7 @@
           "För organisationskonton (kommuner och leverantörer) är webbsökningen via Perplexity avstängd sedan 2026-09-12 — era deltagares frågor går bara till OpenRouters basmodell utan sökning. Fria konton kan fortfarande använda sökmodellen, vilket står i integritetspolicyn.",
           "Konsekvensbedömningen (DPIA) och AI Act-klassificeringen är interna utkast som ännu inte formellt godkänts av en personuppgiftsansvarig.",
           "Registret över personuppgiftsbehandling (Art. 30) finns och uppdateras löpande i takt med granskningar.",
-          "Inloggning med kommunens Microsoft-konto (Entra ID) för konsulenter och chefer är beslutad och byggs härnäst; deltagare loggar in med e-post och lösenord. BankID erbjuds inte i dag."
+          "Inloggning med kommunens Microsoft-konto (Entra ID) för konsulenter och chefer är beslutad, inte byggd; deltagare loggar in med e-post och lösenord. BankID erbjuds inte i dag."
         ],
         "lankHref": "/sakerhet-och-avtal/",
         "lankText": "Underbiträden, gallring, backup och luckor: Säkerhet och avtal"
@@ -80,10 +80,10 @@
         ],
         [
           "Vad kostar det?",
-          "Organisationslicens 1 990 kr per månad, exklusive moms, med alla konsulenter inkluderade — ingen kostnad per konsulent. Deltagaren betalar ingenting. Inför aktivitetskravet erbjuder vi kommuner en kostnadsfri pilot hösten 2026 — hör av dig så går vi igenom vad er verksamhet behöver. Beloppen ligger under gränsen för direktupphandling."
+          "Organisationslicens 1 990 kr per månad, exklusive moms, med alla konsulenter inkluderade — ingen kostnad per konsulent. Deltagaren betalar ingenting. Vi erbjuder kommuner en kostnadsfri pilot, start när ni vill — hör av dig så går vi igenom vad er verksamhet behöver. Beloppen ligger under gränsen för direktupphandling."
         ],
         [
-          "Hur hjälper portalen oss med aktivitetskravet från oktober 2026?",
+          "Hur hjälper portalen oss med aktivitetskravet, som gäller sedan oktober 2026?",
           "Konsulenten bygger schemamallar (eller hämtar ur kommunens aktivitetskatalog), tillämpar dem på deltagaren som en individuell plan med veckomål i timmar, markerar närvaro per pass med giltig eller ogiltig frånvaro, och får ut planen som PDF till akten och ett kvartalsunderlag per försörjningshinder till IVO-rapporten. Deltagaren ser sin vecka i mobilen, checkar in själv och ser sitt eget jobbsökande bredvid. Portalen fattar inga beslut om bistånd och innehåller ingen AI i kedjan schema, närvaro och underlag — det är socialnämndens beslut och kommunens verksamhetssystem som gäller. Det finns inget API mot IVO eller Arbetsförmedlingen; anvisningen registreras för hand i AF:s Mina sidor för kommuner och bockas av i portalen."
         ],
         [
@@ -124,7 +124,7 @@
       },
       "saKommerNiIgang": {
         "rubrik": "Så kommer ni igång",
-        "intro": "Fem steg från beslut till första planen. Tiderna är ungefärliga och bygger på pilotuppsättningen hösten 2026.",
+        "intro": "Fem steg från beslut till första planen. Tiderna är uppskattningar.",
         "steg": [
           {
             "rubrik": "Biträdesavtal",
@@ -139,7 +139,7 @@
           {
             "rubrik": "Kollegor",
             "tid": "10 minuter",
-            "text": "Varje konsulent skapar ett konto på jobin.se. Chefen lägger sedan till dem på e-post under Inställningar → Din organisation, och kan när som helst ta bort någon eller lämna över deltagare mellan kollegor."
+            "text": "Chefen bjuder in varje kollega innan hen har ett konto. Gå till Inställningar → Din organisation, skriv kollegans e-post, välj roll, tryck Lägg till och sedan Skicka inbjudan via mejl. Länken gäller i 14 dagar. Den som skapar kontot via den, med samma e-postadress, blir medlem och får konsulentvyn. Kollegan ska alltså inte skapa ett konto själv först; har hen redan gjort det, hör av er. Chefen kan när som helst ta bort någon eller lämna över deltagare mellan kollegor."
           },
           {
             "rubrik": "Aktivitetskatalog och schemamall",
@@ -194,6 +194,8 @@
         "text": "Konsulentvyn är en enda samlad yta, inte flera system att hoppa mellan.",
         "punkter": [
           "En lista över era deltagare, med en egen sida per person",
+          "Organisation med flera handledare och, för chefen, antal deltagare per handledare — bara tal, aldrig journal eller mående",
+          "Överlämning av en deltagare, eller en handledares hela lista, till en kollega",
           "Mål och journalanteckningar kopplade till varje deltagare",
           "Meddelanden och bokade möten",
           "Placeringar och en översiktlig analysvy",
@@ -253,7 +255,7 @@
         ],
         [
           "Fungerar det för flera handledare samtidigt?",
-          "Konsulentvyn är byggd för att en handledare följer sina egna deltagare. Hör av dig om ni vill diskutera hur det passar er organisation."
+          "Ja. Ni får en organisation med flera handledare, och varje handledare följer sina egna deltagare. Chefen bjuder in kollegorna på e-post innan de har ett konto, ser hur många deltagare var och en har och kan lämna över deltagare mellan dem. Vid en överlämning får deltagaren en ny samtyckesfråga. Journal, mål och möten följer inte med i dag."
         ],
         [
           "Kan vi stänga av AI-funktionerna för våra deltagare?",

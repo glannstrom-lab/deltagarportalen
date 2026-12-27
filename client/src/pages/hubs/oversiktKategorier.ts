@@ -322,6 +322,6 @@ export function byggKategorier(
 export function uppdragsplats(summary: OversiktSummary | undefined): HubbPlatsId | null {
   const till = valjNastaSteg(summary)?.primar.till
   if (!till) return null
-  const p = platsForDomain(getDomainForPath(till)).id
+  const p = platsForDomain(getDomainForPath(till.split('?')[0])).id
   return p === 'stad' ? null : (p as HubbPlatsId)
 }

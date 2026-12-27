@@ -1,6 +1,6 @@
 # AI Act Annex III-klassificering — Deltagarportalen
 
-**Datum:** 2026-09-13 (avsnittet "Företagskonto" tillagt, rad 33 i tabellen; föregående 2026-09-11 Annex III 5 a, 2026-05-15)
+**Datum:** 2026-12-27 (avsnittet "Ändringar sedan klassificeringen" tillagt); 2026-09-13 (avsnittet "Företagskonto" tillagt, rad 33 i tabellen; föregående 2026-09-11 Annex III 5 a, 2026-05-15)
 **Lag:** Förordning (EU) 2024/1689 (AI Act)
 **Relevanta paragrafer:** Annex III punkt 4 (employment), Art 6 (riskklassificering), Art 50 (transparens)
 **Status:** Utkast. Konsultera AI-jurist för slutgiltig bedömning av gränsfall.
@@ -20,6 +20,23 @@ AI Act Annex III punkt 4 listar "anställning, arbetstagares ledning och tillgå
 Detta är ett återkommande tolkningsdiskussion. **Säker tolkning:** funktioner som *kunde* användas av arbetsgivare för screening klassas som högrisk även om vi designat dem för B2C, eftersom AI Act riskerar producent-ansvar oavsett deploymentkontext om systemet "kan användas" för Annex III-ändamål.
 
 **Tolkning vi följer:** Funktioner som (a) genererar text åt användaren, (b) ger råd/information, (c) tränar användaren = **LÅGRISK**. Funktioner som (d) rangordnar / poängsätter individen mot ett *konkret beslut* (jobb, utbildning, väg) = **GRÄNSFALL/HÖGRISK** och kräver särskild dokumentation.
+
+---
+
+## Ändringar sedan klassificeringen (2026-12-27)
+
+Tabellen nedan är från maj–september och stämmer inte längre rad för rad. Klassningarna är
+**vår egen bedömning och inte juridiskt granskade** `[bekräftas av jurist]`.
+
+- **Finns inte längre:** `sta-document-draft`, `sta-week-summary` (STA arkiverad), `learning-analyze-gap`,
+  `learning-recommend` (arkiverade), `cv-analysis` och `ai-assistant` m.fl. avpublicerade edge-funktioner.
+- **Tillkommit utan egen rad:** bland annat CV-import, rättstavning, "Prata, så skriver vi",
+  språkstöd för myndighetsbrev, matchningsskäl, berättelsebyggaren, "Gör det mindre" och
+  konsulentens fem funktioner (rapportutkast, lägesbild, journalpost, nämndtext, aktivitetsförslag).
+  De tre senare är dolda i gränssnittet tills juristfrågan (A2) är besvarad. De behöver klassas,
+  särskilt konsulentfunktionerna mot Annex III 5 a nedan.
+- **Art. 50:** AI-texter märks i appen; att märkningen är komplett är inte kontrollerat i detta pass.
+- **Röstinmatning** går till webbläsarens taligenkänning, inte till våra AI-funktioner.
 
 ---
 

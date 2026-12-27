@@ -7,7 +7,6 @@
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { Cookie, Settings, Check, X } from '@/components/ui/icons'
 import { Button } from '@/components/ui/Button'
 
 export interface CookiePreferences {
@@ -128,132 +127,105 @@ export function CookieConsent() {
     <div
       ref={setBannerEl}
       data-cookie-banner=""
-      className="fixed bottom-0 left-0 right-0 z-50 p-4 md:p-6 pointer-events-none"
-      style={{ paddingBottom: 'calc(1rem + var(--bottom-nav-h, 0px))' }}
+      className="fixed bottom-0 left-0 right-0 z-50 px-2 pt-2 md:px-6 md:pt-6 pointer-events-none"
+      style={{ paddingBottom: 'calc(0.5rem + var(--bottom-nav-h, 0px))' }}
     >
-      <div className="max-w-2xl mx-auto bg-white dark:bg-stone-800 rounded-2xl shadow-2xl border border-stone-200 dark:border-stone-700 overflow-hidden pointer-events-auto">
-        {/* Main Banner */}
-        <div className="p-6">
-          <div className="flex items-start gap-4">
-            <div className="p-3 bg-amber-100 dark:bg-amber-900/30 rounded-xl flex-shrink-0">
-              <Cookie className="w-6 h-6 text-amber-600" />
-            </div>
-            <div className="flex-1">
-              <h2 className="text-lg font-semibold text-stone-900 dark:text-stone-100 mb-2">
-                {t('cookieConsent.title')}
-              </h2>
-              <p className="text-sm text-stone-600 dark:text-stone-400 mb-4">
-                {t('cookieConsent.description')}
-              </p>
+      {/* TT2 (2026-12-27): banderollen tog halva mobilskärmen och låg över
+          startsidans knappar. Nu en mening, två lika tunga val på en rad och
+          en rad med länken till policyn och Anpassa. */}
+      <section
+        aria-labelledby="cookie-banner-titel"
+        className="max-w-2xl max-h-[70dvh] overflow-y-auto mx-auto bg-white dark:bg-stone-800 rounded-2xl shadow-2xl border border-stone-200 dark:border-stone-700 px-3 pt-3 pb-1 sm:px-5 sm:pt-4 pointer-events-auto"
+      >
+        <h2 id="cookie-banner-titel" className="sr-only">
+          {t('cookieConsent.title')}
+        </h2>
+        <p className="text-sm leading-5 text-stone-700 dark:text-stone-300 mb-2">
+          {t('cookieConsent.kort', 'Vi använder cookies som behövs. Felspårning väljer du själv.')}
+        </p>
 
-              {/* Customize Panel */}
-              {showCustomize && (
-                <div className="space-y-3 mb-4 p-4 bg-stone-50 dark:bg-stone-900 rounded-xl">
-                  {/* Necessary - Always enabled */}
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="font-medium text-stone-800 dark:text-stone-200">
-                        {t('cookieConsent.necessary')}
-                      </p>
-                      <p className="text-xs text-stone-500 dark:text-stone-400">
-                        {t('cookieConsent.necessaryDesc')}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs text-stone-600">
-                        {t('settings.privacy.consent.required')}
-                      </span>
-                      <div className="w-10 h-6 bg-green-500 rounded-full flex items-center justify-end px-1">
-                        <div className="w-4 h-4 bg-white rounded-full" />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Analytics - Optional */}
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="font-medium text-stone-800 dark:text-stone-200">
-                        {t('cookieConsent.analytics')}
-                      </p>
-                      <p className="text-xs text-stone-500 dark:text-stone-400">
-                        {t('cookieConsent.analyticsDesc')}
-                      </p>
-                    </div>
-                    <button type="button" role="switch" aria-checked={preferences.analytics} aria-label={t('cookieConsent.analytics')}
-                      onClick={() => setPreferences(p => ({ ...p, analytics: !p.analytics }))}
-                      className={`w-10 h-6 rounded-full flex items-center px-1 transition-colors ${
-                        preferences.analytics
-                          ? 'bg-green-500 justify-end'
-                          : 'bg-stone-300 dark:bg-stone-600 justify-start'
-                      }`}
-                    >
-                      <div className="w-4 h-4 bg-white rounded-full shadow" />
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* Links */}
-              <p className="text-xs text-stone-500 dark:text-stone-400 mb-4">
-                {t('cookieConsent.moreInfo')}{' '}
-                <Link to="/privacy" className="text-indigo-600 hover:underline">
-                  {t('cookieConsent.privacyPolicy')}
-                </Link>
-              </p>
-
-              {/* Buttons */}
-              <div className="flex flex-wrap gap-3">
-                {showCustomize ? (
-                  <>
-                    <Button
-                      variant="primary"
-                      size="sm"
-                      onClick={handleSaveCustom}
-                      className="flex items-center gap-2"
-                    >
-                      <Check className="w-4 h-4" />
-                      {t('cookieConsent.save')}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setShowCustomize(false)}
-                    >
-                      <X className="w-4 h-4" />
-                    </Button>
-                  </>
-                ) : (
-                  <>
-                    <Button
-                      variant="primary"
-                      size="sm"
-                      onClick={handleAcceptAll}
-                    >
-                      {t('cookieConsent.acceptAll')}
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={handleAcceptNecessary}
-                    >
-                      {t('cookieConsent.acceptNecessary')}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setShowCustomize(true)}
-                      className="flex items-center gap-2"
-                    >
-                      <Settings className="w-4 h-4" />
-                      {t('cookieConsent.customize')}
-                    </Button>
-                  </>
-                )}
+        {showCustomize && (
+          <div className="space-y-3 mb-3 p-3 bg-stone-50 dark:bg-stone-900 rounded-xl">
+            {/* Necessary - Always enabled */}
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p className="font-medium text-stone-800 dark:text-stone-200">
+                  {t('cookieConsent.necessary')}
+                </p>
+                <p className="text-xs text-stone-500 dark:text-stone-400">
+                  {t('cookieConsent.necessaryDesc')}
+                </p>
               </div>
+              <span className="text-xs text-stone-600 dark:text-stone-400 flex-shrink-0">
+                {t('settings.privacy.consent.required')}
+              </span>
+            </div>
+
+            {/* Analytics - Optional */}
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p className="font-medium text-stone-800 dark:text-stone-200">
+                  {t('cookieConsent.analytics')}
+                </p>
+                <p className="text-xs text-stone-500 dark:text-stone-400">
+                  {t('cookieConsent.analyticsDesc')}
+                </p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={preferences.analytics}
+                aria-label={t('cookieConsent.analytics')}
+                onClick={() => setPreferences(p => ({ ...p, analytics: !p.analytics }))}
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center flex-shrink-0"
+              >
+                <span
+                  className={`w-10 h-6 rounded-full flex items-center px-1 transition-colors ${
+                    preferences.analytics
+                      ? 'bg-green-500 justify-end'
+                      : 'bg-stone-300 dark:bg-stone-600 justify-start'
+                  }`}
+                >
+                  <span className="w-4 h-4 bg-white rounded-full shadow" />
+                </span>
+              </button>
             </div>
           </div>
+        )}
+
+        {/* Samma variant på båda: att tacka nej är lika lätt som att tacka ja. */}
+        {showCustomize ? (
+          <Button variant="secondary" size="sm" onClick={handleSaveCustom} className="w-full min-h-[44px]">
+            {t('cookieConsent.save')}
+          </Button>
+        ) : (
+          <div className="grid grid-cols-2 gap-2">
+            <Button variant="secondary" size="sm" onClick={handleAcceptAll} className="min-h-[44px] px-2">
+              {t('cookieConsent.acceptAll')}
+            </Button>
+            <Button variant="secondary" size="sm" onClick={handleAcceptNecessary} className="min-h-[44px] px-2">
+              {t('cookieConsent.acceptNecessary')}
+            </Button>
+          </div>
+        )}
+
+        <div className="flex items-center justify-between gap-3 text-sm">
+          <Link
+            to="/privacy"
+            className="inline-flex items-center min-h-[44px] underline underline-offset-2 text-stone-700 dark:text-stone-300"
+          >
+            {t('cookieConsent.privacyPolicy')}
+          </Link>
+          <button
+            type="button"
+            aria-expanded={showCustomize}
+            onClick={() => setShowCustomize(v => !v)}
+            className="inline-flex items-center min-h-[44px] underline underline-offset-2 text-stone-700 dark:text-stone-300"
+          >
+            {showCustomize ? t('cookieConsent.tillbaka', 'Tillbaka') : t('cookieConsent.customize')}
+          </button>
         </div>
-      </div>
+      </section>
     </div>
   )
 }

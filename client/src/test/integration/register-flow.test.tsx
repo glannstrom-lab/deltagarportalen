@@ -57,7 +57,9 @@ describe('Register Flow Integration', () => {
     expect(screen.getByLabelText(/efternamn/i)).toBeInTheDocument()
     expect(screen.getByLabelText(/e-postadress/i)).toBeInTheDocument()
     expect(screen.getByLabelText(/^lösenord$/i)).toBeInTheDocument()
-    expect(screen.getByLabelText(/bekräfta lösenord/i)).toBeInTheDocument()
+    // TT4 (2026-12-27): inget bekräfta-fält, visa-lösenord ersätter det.
+    expect(screen.queryByLabelText(/bekräfta lösenord/i)).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /visa lösenord/i })).toBeInTheDocument()
 
     // Submit button should be initially disabled (password not valid, consent not given)
     const submitButton = screen.getByRole('button', { name: /^registrera$/i })
@@ -76,7 +78,8 @@ describe('Register Flow Integration', () => {
       </QueryClientProvider>
     )
 
-    // Password requirements should be visible (matches strongPasswordSchema)
+    // Reglerna visas när fältet får fokus (TT4), och följer strongPasswordSchema
+    await user.click(screen.getByLabelText(/^lösenord$/i))
     expect(screen.getByText(/minst 12 tecken/i)).toBeInTheDocument()
     expect(screen.getByText(/en stor bokstav/i)).toBeInTheDocument()
     expect(screen.getByText(/en siffra/i)).toBeInTheDocument()
@@ -93,31 +96,6 @@ describe('Register Flow Integration', () => {
     await waitFor(() => {
       const checkIcons = document.querySelectorAll('svg.lucide-check')
       expect(checkIcons.length).toBeGreaterThan(0)
-    })
-  })
-
-  it('should show password match indicator when passwords match', async () => {
-    const user = userEvent.setup()
-    const queryClient = createTestQueryClient()
-
-    render(
-      <QueryClientProvider client={queryClient}>
-        <BrowserRouter>
-          <Register />
-        </BrowserRouter>
-      </QueryClientProvider>
-    )
-
-    // Enter matching passwords
-    const passwordInput = screen.getByLabelText(/^lösenord$/i)
-    const confirmInput = screen.getByLabelText(/bekräfta lösenord/i)
-
-    await user.type(passwordInput, 'SecurePass123!')
-    await user.type(confirmInput, 'SecurePass123!')
-
-    // Should show passwords match indicator
-    await waitFor(() => {
-      expect(screen.getByText(/lösenorden matchar/i)).toBeInTheDocument()
     })
   })
 
@@ -157,7 +135,6 @@ describe('Register Flow Integration', () => {
     await user.type(screen.getByLabelText(/efternamn/i), 'Andersson')
     await user.type(screen.getByLabelText(/e-postadress/i), 'anna@example.com')
     await user.type(screen.getByLabelText(/^lösenord$/i), 'SecurePass123!')
-    await user.type(screen.getByLabelText(/bekräfta lösenord/i), 'SecurePass123!')
 
     // Accept required consent checkboxes
     await user.click(screen.getByLabelText(/användarvillkoren/i))
@@ -229,7 +206,6 @@ describe('Register Flow Integration', () => {
     await user.type(screen.getByLabelText(/efternamn/i), 'Andersson')
     await user.type(screen.getByLabelText(/e-postadress/i), 'anna@example.com')
     await user.type(screen.getByLabelText(/^lösenord$/i), 'SecurePass123!')
-    await user.type(screen.getByLabelText(/bekräfta lösenord/i), 'SecurePass123!')
 
     // Accept required consent checkboxes
     await user.click(screen.getByLabelText(/användarvillkoren/i))
@@ -264,7 +240,6 @@ describe('Register Flow Integration', () => {
     await user.type(screen.getByLabelText(/efternamn/i), 'Andersson')
     await user.type(screen.getByLabelText(/e-postadress/i), 'anna@example.com')
     await user.type(screen.getByLabelText(/^lösenord$/i), 'SecurePass123!')
-    await user.type(screen.getByLabelText(/bekräfta lösenord/i), 'SecurePass123!')
 
     // Accept required consent checkboxes
     await user.click(screen.getByLabelText(/användarvillkoren/i))

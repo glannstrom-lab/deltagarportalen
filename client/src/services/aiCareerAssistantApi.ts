@@ -4,6 +4,17 @@
  */
 
 import { supabase } from '../lib/supabase'
+import { sanitizeForAi } from '../lib/piiSanitizer'
+
+/**
+ * Kroppen till en AI-funktion, med personnummer, kort- och kontonummer
+ * borttagna redan i webbläsaren (KU2). Servern maskerar dessutom e-post och
+ * telefon innan något når modellen (supabase/functions/_shared/aiGate.ts).
+ */
+function aiKropp(data: object): string {
+  return JSON.stringify(data, (_nyckel, varde) =>
+    typeof varde === 'string' ? sanitizeForAi(varde, { detectSoftPii: false }).sanitized : varde)
+}
 
 // ============================================
 // TYPES
@@ -179,7 +190,7 @@ async function callAssistant<T>(
       'Authorization': `Bearer ${token}`,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ type, params }),
+    body: aiKropp({ type, params }),
   })
 
   if (response.status === 429) {
@@ -300,7 +311,7 @@ export async function getCompanyAnalysis(
       'Authorization': `Bearer ${token}`,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify(params),
+    body: aiKropp(params),
   })
 
   if (response.status === 429) {
@@ -367,7 +378,7 @@ export async function getIndustryRadar(
       'Authorization': `Bearer ${token}`,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify(params),
+    body: aiKropp(params),
   })
 
   if (response.status === 429) {
@@ -436,7 +447,7 @@ export async function getCommutePlan(
       'Authorization': `Bearer ${token}`,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify(params),
+    body: aiKropp(params),
   })
 
   if (response.status === 429) {

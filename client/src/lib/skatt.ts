@@ -15,34 +15,60 @@
  *
  * VAD MODELLEN INTE GÖR — säg det i gränssnittet, göm det inte:
  *   · kyrkoavgift och begravningsavgift ingår inte
- *   · förhöjt grundavdrag för den som fyllt 66 år ingår inte
- *   · avtrappningen av jobbskatteavdraget vid mycket höga inkomster ingår inte,
- *     så skatten underskattas något för inkomster över ~55 000 kr/mån
+ *   · public service-avgiften och skattereduktionen för förvärvsinkomst ingår
+ *     inte — de tar nästan ut varandra (som mest drygt 20 kr i månaden)
+ *   · förhöjt grundavdrag för den som fyllt 66 (2027: 67) år ingår inte
  *   · inga avdrag (resor, ränta, ROT/RUT) och ingen jämkning
  *
- * Beloppen är 2025 års. Skriv ut året i gränssnittet — en siffra utan år är en
- * siffra utan hållbarhet. Källa att kontrollera mot:
- * https://www.skatteverket.se/privat/skatter/beloppochprocent
+ * Beloppen väljs efter inkomstår (SKATTEVARDEN). Skriv ut året i
+ * gränssnittet — en siffra utan år är en siffra utan hållbarhet.
+ *
+ * Källor (hämtade 2026-12-27):
+ *   · Skatteverket SKV 433, teknisk beskrivning 2026 (utgåva 36) och 2027
+ *     (utgåva 37): prisbasbelopp, skiktgräns, grundavdrag, jobbskatteavdrag
+ *     https://www.skatteverket.se/foretag/arbetsgivare/arbetsgivaravgifterochskatteavdrag/skattetabeller/tekniskbeskrivningforskattetabeller.4.319dc1451507f2f99e86ee.html
+ *   · SCB, genomsnittlig kommunal skattesats utan begravningsavgift:
+ *     32,38 % (2026), 32,40 % (2027)
+ * Avstämt mot Skatteverkets månadstabell 34, kolumn 1, båda åren
+ * (se __tests__/skatt.test.ts).
  */
 
-/** Året beloppen nedan gäller. Visas för användaren. */
-export const SKATTEAR = 2025
+/**
+ * Värden per inkomstår. Lägg till ett nytt år här varje december —
+ * testet i __tests__/skatt.test.ts faller när innevarande år saknas.
+ * Formlerna för grundavdrag och jobbskatteavdrag är desamma 2026 och 2027;
+ * jobbskatteavdraget ändrades 2026 (koefficienterna nedan i funktionen).
+ */
+export const SKATTEVARDEN = {
+  2026: { prisbasbelopp: 59_200, skiktgrans: 643_000, kommunalskatt: 32.38 },
+  2027: { prisbasbelopp: 59_600, skiktgrans: 660_300, kommunalskatt: 32.4 },
+} as const
 
-/** Prisbasbelopp 2025 (kr/år). Styr både grundavdrag och jobbskatteavdrag. */
-const PRISBASBELOPP = 58_800
+export type Skattear = keyof typeof SKATTEVARDEN
 
-/** Skiktgräns 2025 (kr/år). Över den tas 20 % statlig inkomstskatt ut. */
-const SKIKTGRANS = 625_800
+/**
+ * Inkomståret vars värden ska gälla ett visst datum: det senaste inlagda år
+ * som har börjat. Före det första inlagda året används det första.
+ */
+export function skattearFor(datum: Date = new Date()): Skattear {
+  const ar = Object.keys(SKATTEVARDEN).map(Number) as Skattear[]
+  const borjade = ar.filter((a) => a <= datum.getFullYear())
+  return borjade.length > 0 ? Math.max(...borjade) as Skattear : ar[0]
+}
+
+/** Året beloppen gäller i den här sessionen. Visas för användaren. */
+export const SKATTEAR: Skattear = skattearFor()
 
 /** Statlig inkomstskatt över skiktgränsen. */
 const STATLIG_SKATTESATS = 0.20
 
 /**
- * Riksgenomsnittlig kommunal skattesats 2025 (kommun + region), i procent.
- * Används när användaren inte angett sin egen kommun. Spannet i landet går
- * ungefär från 29 till 36 procent — därför går satsen att ändra i kalkylatorn.
+ * Riksgenomsnittlig kommunal skattesats (kommun + region) för SKATTEAR, i
+ * procent. Används när användaren inte angett sin egen kommun. Spannet i
+ * landet går ungefär från 29 till 36 procent — därför går satsen att ändra i
+ * kalkylatorn.
  */
-export const KOMMUNALSKATT_RIKSGENOMSNITT = 32.41
+export const KOMMUNALSKATT_RIKSGENOMSNITT: number = SKATTEVARDEN[SKATTEAR].kommunalskatt
 
 /** Rimlighetsgräns för en egen kommunalskattesats. */
 export const KOMMUNALSKATT_MIN = 28
@@ -73,10 +99,10 @@ export interface Skatteuppdelning {
 
 /**
  * Grundavdrag per år enligt trappan i 63 kap. inkomstskattelagen, uttryckt i
- * prisbasbelopp. Avrundas till närmaste hundra kronor precis som i lagtexten.
+ * prisbasbelopp. Avrundas uppåt till helt hundratal kronor, som i lagtexten.
  */
-export function grundavdragPerAr(arsinkomst: number): number {
-  const pbb = PRISBASBELOPP
+export function grundavdragPerAr(arsinkomst: number, ar: Skattear = SKATTEAR): number {
+  const pbb = SKATTEVARDEN[ar].prisbasbelopp
   const i = arsinkomst
   let avdrag: number
 
@@ -92,9 +118,9 @@ export function grundavdragPerAr(arsinkomst: number): number {
     avdrag = 0.293 * pbb
   }
 
-  // Grundavdraget kan aldrig överstiga inkomsten.
-  avdrag = Math.min(avdrag, i)
-  return Math.round(avdrag / 100) * 100
+  // Grundavdraget kan aldrig överstiga inkomsten. (Flyttalsmarginalen hindrar
+  // att ett jämnt hundratal avrundas upp ett steg för mycket.)
+  return Math.min(Math.ceil(avdrag / 100 - 1e-9) * 100, i)
 }
 
 /**
@@ -102,20 +128,25 @@ export function grundavdragPerAr(arsinkomst: number): number {
  * med den kommunala skattesatsen — avdraget är alltså större i en kommun med
  * hög skatt, vilket är hela poängen med konstruktionen.
  */
-export function jobbskatteavdragPerAr(arsinkomst: number, kommunalskattProcent: number): number {
-  const pbb = PRISBASBELOPP
-  const ai = arsinkomst
-  const ga = grundavdragPerAr(ai)
+export function jobbskatteavdragPerAr(
+  arsinkomst: number,
+  kommunalskattProcent: number,
+  ar: Skattear = SKATTEAR,
+): number {
+  const pbb = SKATTEVARDEN[ar].prisbasbelopp
+  // Arbetsinkomsten avrundas nedåt till helt hundratal före uträkningen.
+  const ai = Math.floor(arsinkomst / 100) * 100
+  const ga = grundavdragPerAr(arsinkomst, ar)
   let underlag: number
 
   if (ai <= 0.91 * pbb) {
     underlag = ai - ga
   } else if (ai <= 3.24 * pbb) {
-    underlag = 0.91 * pbb + 0.3325 * (ai - 0.91 * pbb) - ga
+    underlag = 0.91 * pbb + 0.3874 * (ai - 0.91 * pbb) - ga
   } else if (ai <= 8.08 * pbb) {
-    underlag = 1.703 * pbb + 0.111 * (ai - 3.24 * pbb) - ga
+    underlag = 1.813 * pbb + 0.251 * (ai - 3.24 * pbb) - ga
   } else {
-    underlag = 2.2405 * pbb - ga
+    underlag = 3.027 * pbb - ga
   }
 
   if (underlag <= 0) return 0
@@ -131,6 +162,7 @@ export function jobbskatteavdragPerAr(arsinkomst: number, kommunalskattProcent: 
 export function beraknaNetto(
   bruttoManad: number,
   kommunalskattProcent: number = KOMMUNALSKATT_RIKSGENOMSNITT,
+  ar: Skattear = SKATTEAR,
 ): Skatteuppdelning | null {
   if (!Number.isFinite(bruttoManad) || bruttoManad <= 0) return null
   if (!Number.isFinite(kommunalskattProcent) || kommunalskattProcent <= 0) return null
@@ -138,13 +170,13 @@ export function beraknaNetto(
   const sats = Math.min(Math.max(kommunalskattProcent, KOMMUNALSKATT_MIN), KOMMUNALSKATT_MAX)
   const arsinkomst = bruttoManad * 12
 
-  const grundavdrag = grundavdragPerAr(arsinkomst)
+  const grundavdrag = grundavdragPerAr(arsinkomst, ar)
   const beskattningsbar = Math.max(0, arsinkomst - grundavdrag)
 
   const kommunalSkatt = beskattningsbar * (sats / 100)
-  const statligSkatt = Math.max(0, beskattningsbar - SKIKTGRANS) * STATLIG_SKATTESATS
+  const statligSkatt = Math.max(0, beskattningsbar - SKATTEVARDEN[ar].skiktgrans) * STATLIG_SKATTESATS
   const jobbskatteavdrag = Math.min(
-    jobbskatteavdragPerAr(arsinkomst, sats),
+    jobbskatteavdragPerAr(arsinkomst, sats, ar),
     kommunalSkatt, // avdraget kan aldrig bli större än den kommunala skatten
   )
 
@@ -165,7 +197,7 @@ export function beraknaNetto(
       jobbskatteavdrag: Math.round(jobbskatteavdrag / 12),
     },
     antaganden: {
-      ar: SKATTEAR,
+      ar,
       kommunalskattProcent: sats,
     },
   }

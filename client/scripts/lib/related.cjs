@@ -116,16 +116,9 @@ function poangsatt(artikel, kandidat, ctx) {
 /** Fallande poäng, sedan slug — så att två bygg av samma innehåll blir identiska. */
 const sorteraKandidater = (a, b) => b.poang - a.poang || (a.slug < b.slug ? -1 : 1)
 
-/**
- * Bygger länkgrafen för alla publicerade guider.
- *
- * @param {object[]} publicerade artiklar ur snapshoten, i publiceringsordning
- * @returns {{ karta: Map<string, object[]>, statistik: object }}
- *   `karta` går från slug till de artikelobjekt som ska visas under
- *   "Läs vidare", i visningsordning.
- */
-function byggRelaterade(publicerade) {
-  const ctx = {
+/** Allt poängsättningen behöver, räknat en gång. */
+function byggKontext(publicerade) {
+  return {
     vikter: taggvikter(publicerade),
     taggar: new Map(
       publicerade.map((a) => [a.slug, new Set((a.tags || []).map(normaliseraTagg).filter(Boolean))])
@@ -135,6 +128,18 @@ function byggRelaterade(publicerade) {
     ),
     lattlast: new Set(publicerade.filter(arLattlast).map((a) => a.slug)),
   }
+}
+
+/**
+ * Bygger länkgrafen för alla publicerade guider.
+ *
+ * @param {object[]} publicerade artiklar ur snapshoten, i publiceringsordning
+ * @returns {{ karta: Map<string, object[]>, statistik: object }}
+ *   `karta` går från slug till de artikelobjekt som ska visas under
+ *   "Läs vidare", i visningsordning.
+ */
+function byggRelaterade(publicerade) {
+  const ctx = byggKontext(publicerade)
 
   const bySlug = new Map(publicerade.map((a) => [a.slug, a]))
 
@@ -227,6 +232,91 @@ function byggRelaterade(publicerade) {
   }
 }
 
+/** IH1: så många inlänkar från andra guider ska varje guide minst ha. */
+const MIN_INLANKAR = 3
+/** Så många guider listas normalt under "Fler guider". */
+const FLER_PER_SIDA = 3
+/** Taket när en guide behöver en plats för att nå MIN_INLANKAR. */
+const TAK_FLER = 8
+
+/**
+ * IH1: andra lagret länkar, under "Läs vidare". Google hämtar inte sidor som
+ * bara nås via den långa listan på /guider/ — så varje guide ska nås från
+ * flera guider i samma ämne. `karta` (Läs vidare) rörs inte.
+ *
+ * Steg 1 ser till att varje guide får MIN_INLANKAR (de sämst länkade först,
+ * värden väljs på släktskap minus hur full den redan är). Steg 2 fyller varje
+ * sida till FLER_PER_SIDA med de minst länkade i ämnet. Deterministiskt: poäng,
+ * sedan antal, sedan slug. Ingen visningsdata används.
+ *
+ * @returns {Map<string, object[]>} slug → extra artiklar (aldrig sådana som
+ *   redan står under "Läs vidare").
+ */
+function byggAmneslankar(publicerade, karta) {
+  const ctx = byggKontext(publicerade)
+  const bySlug = new Map(publicerade.map((a) => [a.slug, a]))
+  const inlankar = new Map(publicerade.map((a) => [a.slug, 0]))
+  const lankar = new Map()
+  const fler = new Map()
+  for (const a of publicerade) {
+    lankar.set(a.slug, new Set((karta.get(a.slug) || []).map((r) => r.slug)))
+    fler.set(a.slug, [])
+    for (const slug of lankar.get(a.slug)) inlankar.set(slug, inlankar.get(slug) + 1)
+  }
+
+  const titlar = new Map(publicerade.map((a) => [a.slug, normaliseraTitel(a.title)]))
+  const farLanka = (vard, mal) =>
+    vard !== mal && !lankar.get(vard).has(mal) && titlar.get(vard) !== titlar.get(mal)
+  const lagg = (vard, mal) => {
+    fler.get(vard).push(bySlug.get(mal))
+    lankar.get(vard).add(mal)
+    inlankar.set(mal, inlankar.get(mal) + 1)
+  }
+  const sammaAmne = (a, b) => a.category_key === b.category_key
+  // En lättläst sida skickar inte läsaren till en vanlig text.
+  const krock = (vard, mal) => ctx.lattlast.has(vard.slug) && !ctx.lattlast.has(mal.slug)
+
+  const behover = publicerade
+    .map((a) => a.slug)
+    .sort((a, b) => inlankar.get(a) - inlankar.get(b) || (a < b ? -1 : 1))
+  for (const mal of behover) {
+    const artikel = bySlug.get(mal)
+    while (inlankar.get(mal) < MIN_INLANKAR) {
+      let basta = null
+      // Först i samma ämne utan lättläst-krock; villkoren släpps bara om det inte går.
+      for (const tillat of [
+        (v) => sammaAmne(v, artikel) && !krock(v, artikel),
+        (v) => !krock(v, artikel),
+        () => true,
+      ]) {
+        for (const v of publicerade) {
+          if (fler.get(v.slug).length >= TAK_FLER || !farLanka(v.slug, mal) || !tillat(v)) continue
+          const varde = poangsatt(v, artikel, ctx) - 6 * fler.get(v.slug).length
+          if (!basta || varde > basta.varde || (varde === basta.varde && v.slug < basta.slug)) {
+            basta = { slug: v.slug, varde }
+          }
+        }
+        if (basta) break
+      }
+      if (!basta) break
+      lagg(basta.slug, mal)
+    }
+  }
+
+  for (const vard of publicerade) {
+    while (fler.get(vard.slug).length < FLER_PER_SIDA) {
+      const nasta = publicerade
+        .filter((m) => sammaAmne(vard, m) && !krock(vard, m) && farLanka(vard.slug, m.slug))
+        .map((m) => ({ slug: m.slug, poang: poangsatt(vard, m, ctx), n: inlankar.get(m.slug) }))
+        .sort((a, b) => a.n - b.n || sorteraKandidater(a, b))[0]
+      if (!nasta) break
+      lagg(vard.slug, nasta.slug)
+    }
+  }
+
+  return fler
+}
+
 /**
  * Grind. En länk till en opublicerad slug blir en 404 för läsaren och en
  * mjuk 404 i Search Console — hellre trasigt bygge än trasig länk.
@@ -266,4 +356,4 @@ function validateRelaterade(karta, publiceradeSlugs) {
   return fel
 }
 
-module.exports = { byggRelaterade, validateRelaterade, MAX_LANKAR, MIN_POANG, POANG }
+module.exports = { byggRelaterade, byggAmneslankar, MIN_INLANKAR, TAK_FLER, validateRelaterade, MAX_LANKAR, MIN_POANG, POANG }

@@ -120,14 +120,17 @@ describe('OrganisationSektion', () => {
     vi.mocked(orgApi.addColleagueByEmail).mockResolvedValue(undefined)
     render(<OrganisationSektion />)
     const form = await screen.findByRole('form', { name: 'Lägg till kollega i Hällefors kommun' })
-    expect(within(form).getByText(/Annars kan du skicka en inbjudan via mejl/)).toBeInTheDocument()
+    expect(within(form).getByText(/Bjud in kollegan innan hen skapar ett konto: då får hen konsulentvyn/)).toBeInTheDocument()
 
     fireEvent.change(within(form).getByLabelText('E-post'), { target: { value: ' ny.kollega@kommun.se ' } })
     fireEvent.change(within(form).getByLabelText('Roll'), { target: { value: 'handlaggare' } })
     fireEvent.click(within(form).getByRole('button', { name: 'Lägg till' }))
 
     await waitFor(() => expect(orgApi.addColleagueByEmail).toHaveBeenCalledWith('o1', 'ny.kollega@kommun.se', 'handlaggare'))
-    expect(await screen.findByRole('status')).toHaveTextContent('ny.kollega@kommun.se är tillagd i Hällefors kommun.')
+    // KU1: medlemskapet ger ingen konsulentvy — beskedet får inte se ut som att allt är klart.
+    const besked = await screen.findByRole('status')
+    expect(besked).toHaveTextContent('ny.kollega@kommun.se är tillagd i Hällefors kommun, men det ger ingen konsulentvy i sig.')
+    expect(besked).toHaveTextContent('support@jobin.se')
     // listan laddas om
     expect(orgApi.myMemberships).toHaveBeenCalledTimes(2)
   })

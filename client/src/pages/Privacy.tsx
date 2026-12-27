@@ -18,6 +18,7 @@ import {
   Cookie,
   AlertTriangle,
   Info,
+  Mic,
   ExternalLink
 } from '@/components/ui/icons'
 
@@ -51,7 +52,7 @@ export default function Privacy() {
 
   const formatDate = () => {
     const locale = i18n.language === 'en' ? 'en-US' : 'sv-SE'
-    return new Date('2026-09-12').toLocaleDateString(locale, {
+    return new Date('2026-12-27').toLocaleDateString(locale, {
       year: 'numeric',
       month: 'long',
       day: 'numeric'
@@ -153,6 +154,7 @@ export default function Privacy() {
             <ul className="space-y-2">
               <ListItem title={t('privacy.retention.active')} desc={t('privacy.retention.activeDesc')} />
               <ListItem title={t('privacy.retention.deleted')} desc={t('privacy.retention.deletedDesc')} />
+              <ListItem title={t('privacy.retention.inactive', 'Inaktivt konto:')} desc={t('privacy.retention.inactiveDesc', 'Loggar du inte in på 24 månader raderas kontot och dina uppgifter. Loggar du in börjar tiden om.')} />
               <ListItem title={t('privacy.retention.logs')} desc={t('privacy.retention.logsDesc')} />
               <ListItem title={t('privacy.retention.legal')} desc={t('privacy.retention.legalDesc')} />
             </ul>
@@ -164,6 +166,7 @@ export default function Privacy() {
             <ul className="space-y-2">
               <ListItem title={t('privacy.sharing.hosting')} desc={t('privacy.sharing.hostingDesc')} />
               <ListItem title={t('privacy.sharing.ai')} desc={t('privacy.sharing.aiDesc')} />
+              <ListItem title={t('privacy.sharing.email', 'Mejl:')} desc={t('privacy.sharing.emailDesc', 'Resend skickar våra mejl, till exempel inbjudningar, påminnelser, jobbevakningar och det du skickar till oss med Tyck till. Resend får då din e-postadress och texten i mejlet.')} />
               <ListItem title={t('privacy.sharing.analytics')} desc={t('privacy.sharing.analyticsDesc')} />
             </ul>
 
@@ -175,8 +178,7 @@ export default function Privacy() {
                 <li><a href="https://vercel.com/legal/dpa" target="_blank" rel="noopener noreferrer" className="text-[var(--c-text)] hover:underline inline-flex items-center gap-1">Vercel DPA <ExternalLink className="w-3 h-3" /></a> <span className="text-stone-500">— hosting, serverless functions (Frankfurt)</span></li>
                 <li><a href="https://openrouter.ai/terms" target="_blank" rel="noopener noreferrer" className="text-[var(--c-text)] hover:underline inline-flex items-center gap-1">OpenRouter Terms <ExternalLink className="w-3 h-3" /></a> <span className="text-stone-500">— {t('privacy.sharing.dpaOpenRouterNote')}</span></li>
                 <li><a href="https://sentry.io/legal/dpa/" target="_blank" rel="noopener noreferrer" className="text-[var(--c-text)] hover:underline inline-flex items-center gap-1">Sentry DPA <ExternalLink className="w-3 h-3" /></a> <span className="text-stone-500">— {t('privacy.sharing.dpaSentryNote')}</span></li>
-                <li><a href="https://www.linkedin.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-[var(--c-text)] hover:underline inline-flex items-center gap-1">LinkedIn <ExternalLink className="w-3 h-3" /></a> <span className="text-stone-500">— opt-in OAuth</span></li>
-                <li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-[var(--c-text)] hover:underline inline-flex items-center gap-1">Google <ExternalLink className="w-3 h-3" /></a> <span className="text-stone-500">— opt-in Calendar-integration</span></li>
+                <li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-[var(--c-text)] hover:underline inline-flex items-center gap-1">Google <ExternalLink className="w-3 h-3" /></a> <span className="text-stone-500">— {t('privacy.sharing.dpaGoogleNote', 'inloggning med Google, om du väljer det')}</span></li>
               </ul>
             </div>
 
@@ -194,6 +196,13 @@ export default function Privacy() {
 
             <p className="mt-4 font-medium text-[var(--c-text)] dark:text-[var(--c-text)] bg-[var(--c-bg)] dark:bg-[var(--c-bg)]/30 p-3 rounded-lg border border-[var(--c-accent)]/40 dark:border-[var(--c-accent)]/50">
               {t('privacy.sharing.none')}
+            </p>
+          </Section>
+
+          {/* GD3: röstinmatningen — samma besked som vid mikrofonknapparna */}
+          <Section icon={Mic} title={t('privacy.voice.title', 'Röstinmatning')}>
+            <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
+              {t('privacy.voice.body', 'Knapparna med mikrofon använder webbläsarens egen taligenkänning. När du trycker på dem och pratar skickar webbläsaren ljudet till sin leverantör (i Chrome är det Google) för att göra om det till text. Vi sparar inget ljud. Texten hamnar i fältet, och skickar du den sedan till en AI-funktion gäller det som står om AI. I intervjuträningen kan du också spela in hela övningen. Den filen sparas bara hos dig.')}
             </p>
           </Section>
 

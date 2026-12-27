@@ -16,6 +16,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, waitFor, fireEvent } from '@testing-library/react'
 import { I18nextProvider } from 'react-i18next'
+import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import i18n from '@/i18n/config'
 import { FocusCVBuilder } from './FocusCVBuilder'
@@ -39,6 +40,13 @@ vi.mock('@/components/Toast', () => ({
   },
 }))
 
+vi.mock('@/components/pdf/PDFExportButton', () => ({
+  PDFExportButton: ({ onDownloaded, label }: { onDownloaded: () => void; label: string }) => (
+    <button onClick={onDownloaded}>{label}</button>
+  ),
+}))
+
+vi.mock('@/components/cv/CVPreview', () => ({ CVPreview: () => null }))
 const mockCelebrate = vi.fn()
 vi.mock('@/hooks/useCelebration', () => ({
   useCelebration: () => ({ celebrate: mockCelebrate }),
@@ -51,7 +59,9 @@ function renderBuilder() {
   return render(
     <QueryClientProvider client={queryClient}>
       <I18nextProvider i18n={i18n}>
-        <FocusCVBuilder />
+        <MemoryRouter>
+          <FocusCVBuilder />
+        </MemoryRouter>
       </I18nextProvider>
     </QueryClientProvider>
   )
@@ -165,5 +175,31 @@ describe('FocusCVBuilder — omhämtningen efter en sparning skriver inte över 
     expect(document.getElementById('focuscv-summary')).toHaveValue(
       'Noggrann lagerarbetare med truckkort.'
     )
+  })
+})
+
+describe('FocusCVBuilder — sista steget säger vad man kan göra sedan (RT1)', () => {
+  it('visar kortet först när CV:t är sparat, och efter nedladdning', async () => {
+    mockUpdateCV.mockResolvedValue({})
+    renderBuilder()
+    await screen.findByRole('button', { name: /nästa/i })
+    fireEvent.click(screen.getByRole('button', { name: /förhandsgranska|preview/i }))
+    expect(screen.queryByTestId('cv-klar-kort')).toBeNull()
+
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Spara CV' }))[0])
+    expect(await screen.findByTestId('cv-klar-kort')).toHaveTextContent('Ditt CV är sparat')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ladda ner PDF' }))
+    expect(screen.getByTestId('cv-klar-kort')).toHaveTextContent('Ditt CV är nedladdat')
+  })
+
+  it('inget kort när sparningen misslyckas', async () => {
+    mockUpdateCV.mockRejectedValue(new Error('x'))
+    renderBuilder()
+    await screen.findByRole('button', { name: /nästa/i })
+    fireEvent.click(screen.getByRole('button', { name: /förhandsgranska|preview/i }))
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Spara CV' }))[0])
+    await screen.findByRole('alert')
+    expect(screen.queryByTestId('cv-klar-kort')).toBeNull()
   })
 })

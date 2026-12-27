@@ -49,7 +49,6 @@ function renderRegister(initialPath = '/register') {
 // när de är touchade och ogiltiga (checkboxarna testas separat pga annat markup).
 const TEXT_FIELDS: Array<{ label: RegExp; name: string }> = [
   { label: /förnamn/i, name: 'firstName' },
-  { label: /efternamn/i, name: 'lastName' },
   { label: /e-postadress/i, name: 'email' },
 ]
 
@@ -106,18 +105,14 @@ describe('Register — F22 tillgängliga felmeddelanden', () => {
     expect(errorEl).toHaveAttribute('role', 'alert')
   })
 
-  it('kopplar password/confirmPassword till sina felmeddelanden', () => {
+  it('kopplar password till sitt felmeddelande', () => {
     renderRegister()
     const password = screen.getByLabelText(/^lösenord$/i)
-    const confirmPassword = screen.getByLabelText(/bekräfta lösenord/i)
 
     fireEvent.blur(password)
-    fireEvent.blur(confirmPassword)
 
     expect(password).toHaveAttribute('aria-invalid', 'true')
-    expect(password).toHaveAttribute('aria-describedby', 'password-error')
-    expect(confirmPassword).toHaveAttribute('aria-invalid', 'true')
-    expect(confirmPassword).toHaveAttribute('aria-describedby', 'confirmPassword-error')
+    expect(password.getAttribute('aria-describedby')).toContain('password-error')
   })
 })
 
@@ -162,8 +157,14 @@ describe('Register — lösenordsreglerna syns medan man skriver (KO3)', () => {
     mockNavigate.mockReset()
   })
 
-  it('visar alla sju regler redan innan något är skrivet', () => {
+  it('TT4: reglerna syns inte förrän fältet får fokus', () => {
     renderRegister()
+    expect(screen.queryByText(/minst 12 tecken/i)).not.toBeInTheDocument()
+  })
+
+  it('visar alla sju regler när fältet får fokus', () => {
+    renderRegister()
+    fireEvent.focus(screen.getByLabelText(/^lösenord$/i))
     expect(screen.getByText(/minst 12 tecken/i)).toBeInTheDocument()
     expect(screen.getByText(/en stor bokstav/i)).toBeInTheDocument()
     expect(screen.getByText(/en liten bokstav/i)).toBeInTheDocument()
@@ -220,7 +221,6 @@ describe('Register — AI-samtycket blockerar inte registreringen (KO3)', () => 
     await user.type(screen.getByLabelText(/efternamn/i), 'Andersson')
     await user.type(screen.getByLabelText(/e-postadress/i), 'anna@example.com')
     await user.type(screen.getByLabelText(/^lösenord$/i), 'SecurePass9!xz')
-    await user.type(screen.getByLabelText(/bekräfta lösenord/i), 'SecurePass9!xz')
     await user.click(screen.getByLabelText(/godkänner användarvillkoren/i))
     await user.click(screen.getByLabelText(/godkänner integritetspolicyn/i))
 
@@ -249,7 +249,6 @@ async function fyllIOchSkickaIn(user: ReturnType<typeof userEvent.setup>, email 
   await user.type(screen.getByLabelText(/efternamn/i), 'Andersson')
   await user.type(screen.getByLabelText(/e-postadress/i), email)
   await user.type(screen.getByLabelText(/^lösenord$/i), 'SecurePass9!xz')
-  await user.type(screen.getByLabelText(/bekräfta lösenord/i), 'SecurePass9!xz')
   await user.click(screen.getByLabelText(/godkänner användarvillkoren/i))
   await user.click(screen.getByLabelText(/godkänner integritetspolicyn/i))
   const submitButton = screen.getByRole('button', { name: /^registrera$/i })
@@ -314,5 +313,44 @@ describe('Register — e-postbekräftelse är ett nästa steg, inte ett fel (ON4
     const alert = await screen.findByRole('alert')
     expect(alert.textContent).toContain('Något gick fel')
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+})
+
+describe('Register — kortare formulär (TT4) och målet bevaras (TT1)', () => {
+  beforeEach(() => {
+    mockSignUp.mockReset()
+    mockSignInWithGoogle.mockReset()
+    mockNavigate.mockReset()
+  })
+
+  it('har inget bekräfta-lösenord, men visa-lösenord finns', () => {
+    renderRegister()
+    expect(screen.queryByLabelText(/bekräfta lösenord/i)).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /visa lösenord/i })).toBeInTheDocument()
+  })
+
+  it('går att skicka utan efternamn och skickar returnTo till signUp', async () => {
+    const user = userEvent.setup()
+    mockSignUp.mockResolvedValue({ error: null })
+    renderRegister('/register?returnTo=%2Fcv')
+
+    await user.type(screen.getByLabelText(/förnamn/i), 'Anna')
+    await user.type(screen.getByLabelText(/e-postadress/i), 'anna@example.com')
+    await user.type(screen.getByLabelText(/^lösenord$/i), 'SecurePass9!xz')
+    await user.click(screen.getByLabelText(/godkänner användarvillkoren/i))
+    await user.click(screen.getByLabelText(/godkänner integritetspolicyn/i))
+    await user.click(screen.getByRole('button', { name: /^registrera$/i }))
+
+    await waitFor(() => expect(mockSignUp).toHaveBeenCalledWith(
+      expect.objectContaining({ lastName: '', returnTo: '/cv' }),
+    ))
+  })
+
+  it('skickar returnTo med Google-knappen', async () => {
+    const user = userEvent.setup()
+    mockSignInWithGoogle.mockResolvedValue({ error: null })
+    renderRegister('/register?returnTo=%2Fcv')
+    await user.click(screen.getByRole('button', { name: /google/i }))
+    expect(mockSignInWithGoogle).toHaveBeenCalledWith('/cv')
   })
 })

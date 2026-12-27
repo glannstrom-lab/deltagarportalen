@@ -14,6 +14,8 @@
  * aktivitet (Kunskapsguiden, FAQ om aktivitetskravet).
  */
 
+import { helgdagar } from '@/lib/svenskaHelgdagar'
+
 export type ActivityType = 'motivation' | 'language' | 'jobsearch' | 'workplace' | 'jobsearch_own' | 'sfi' | 'studier' | 'vagledning' | 'halsa'
 
 export type Attendance = 'present' | 'absent_valid' | 'absent_invalid' | 'sick_certified' | 'external'
@@ -197,13 +199,31 @@ export function forslagetPassdatum(vecka: string, idag: string): string {
 }
 
 /**
+ * BX2: är datumet en röd dag (allmän helgdag)? Aftnar (jul-, nyårs- och
+ * midsommarafton) räknas INTE — samma gräns som `lib/svenskaHelgdagar`.
+ */
+export function arRodDag(datum: string): boolean {
+  return helgdagar(Number(datum.slice(0, 4))).has(datum)
+}
+
+/** BX2: mallar och serier hoppar över röda dagar om inte konsulenten väljer annat. */
+export interface HelgdagsVal {
+  medHelgdagar?: boolean
+}
+
+/**
  * Samma veckodag varje vecka från `start` till och med `slut` (RK28,
  * "upprepa varje vecka till planens slut"). Tomt om `slut` ligger före.
  * Taket (105 veckor) skyddar mot ett felskrivet slutdatum.
+ *
+ * BX2: röda dagar hoppas över. `start` behålls alltid — konsulenten har själv
+ * valt det datumet.
  */
-export function veckovisaDatum(start: string, slut: string): string[] {
+export function veckovisaDatum(start: string, slut: string, { medHelgdagar = false }: HelgdagsVal = {}): string[] {
   const ut: string[] = []
-  for (let d = start; d <= slut && ut.length < 105; d = addDays(d, 7)) ut.push(d)
+  for (let d = start; d <= slut && ut.length < 105; d = addDays(d, 7)) {
+    if (medHelgdagar || d === start || !arRodDag(d)) ut.push(d)
+  }
   return ut
 }
 
@@ -340,11 +360,13 @@ export function validateTemplateItem(it: TemplateItem): string | null {
  * Genererar pass från `startDate` till och med `endDate` (inklusive) för
  * varje mallrad vars veckodag infaller. Startar man en onsdag genereras
  * onsdag–söndag första veckan. Raderna sorteras på datum, sedan starttid.
+ * BX2: röda dagar hoppas över om inte `medHelgdagar` sätts.
  */
 export function generateSessions(
   items: readonly TemplateItem[],
   startDate: string,
   endDate: string,
+  { medHelgdagar = false }: HelgdagsVal = {},
 ): GeneratedSession[] {
   if (parseLocalDate(endDate) < parseLocalDate(startDate)) return []
   const byWeekday = new Map<number, TemplateItem[]>()
@@ -358,7 +380,7 @@ export function generateSessions(
   const end = parseLocalDate(endDate).getTime()
   while (parseLocalDate(cursor).getTime() <= end) {
     const todays = byWeekday.get(isoWeekday(cursor))
-    if (todays) {
+    if (todays && (medHelgdagar || !arRodDag(cursor))) {
       for (const it of [...todays].sort((a, b) => a.start_time.localeCompare(b.start_time))) {
         out.push({
           date: cursor,

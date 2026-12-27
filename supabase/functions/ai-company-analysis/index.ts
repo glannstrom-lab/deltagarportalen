@@ -16,6 +16,7 @@ import {
   createGateDenialResponse,
   createTokenCapResponse,
   sanitizeForPrompt,
+  maskeraAllt,
   loggaAiAnvandning,
   tokensIUsage,
 } from '../_shared/aiGate.ts'
@@ -260,13 +261,14 @@ Deno.serve(medFelrapport('ai-company-analysis', async (req) => {
         'HTTP-Referer': Deno.env.get('SITE_URL') || 'https://jobin.se',
         'X-Title': 'Jobin Company Analysis',
       },
-      body: JSON.stringify({
+      // PII maskeras på hela kroppen innan den lämnar oss (KU2).
+      body: JSON.stringify(maskeraAllt({
         model: modell.model,
         ...openRouterRouting(modell),
         messages: [{ role: 'user', content: modell.webbsokning ? prompt : prompt + UTAN_SOKNING_TILLAGG }],
         max_tokens: 3000,
         temperature: 0.3,
-      }),
+      })),
     }, TIDSGRANS_AI_MS)
 
     if (!aiResponse.ok) {

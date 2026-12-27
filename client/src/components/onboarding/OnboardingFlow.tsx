@@ -26,6 +26,7 @@ import { Button } from '@/components/ui/Button'
 import { cn } from '@/lib/utils'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { userApi } from '@/services/userApi'
+import { getMyConsultant } from '@/services/myConsultantApi'
 import { claimOnboardingSession, releaseOnboardingSession } from '@/lib/onboardingCoordinator'
 
 const ONBOARDING_OWNER_ID = 'global-flow' as const
@@ -49,6 +50,8 @@ interface Step {
   fallbackTitle: string
   descriptionKey: string
   fallbackDescription: string
+  /** RT5: används bara när vi VET att deltagaren har en konsulent. */
+  konsulent?: { key: string; fallback: string }
   icon: ComponentType<{ className?: string }>
   actionKey: string
   fallbackAction: string
@@ -61,8 +64,12 @@ const STEPS: Step[] = [
     titleKey: 'onboarding.welcome.title',
     fallbackTitle: 'Välkommen till Jobin!',
     descriptionKey: 'onboarding.welcome.description',
-    fallbackDescription:
-      'Här hittar du verktyg för att skapa CV, söka jobb och få stöd från din konsulent. Vi tar det i din takt.',
+    fallbackDescription: 'Här hittar du verktyg för att skapa CV och söka jobb. Vi tar det i din takt.',
+    konsulent: {
+      key: 'onboarding.welcome.descriptionKonsulent',
+      fallback:
+        'Här hittar du verktyg för att skapa CV och söka jobb, och du kan få stöd från din konsulent. Vi tar det i din takt.',
+    },
     icon: Sparkles,
     actionKey: 'onboarding.welcome.action',
     fallbackAction: 'Kom igång',
@@ -109,8 +116,11 @@ const STEPS: Step[] = [
     titleKey: 'onboarding.done.title',
     fallbackTitle: 'Du är redo att börja!',
     descriptionKey: 'onboarding.done.description',
-    fallbackDescription:
-      'Allt finns kvar när du vill ta nästa steg. Din konsulent finns här om du behöver hjälp.',
+    fallbackDescription: 'Allt finns kvar när du vill ta nästa steg.',
+    konsulent: {
+      key: 'onboarding.done.descriptionKonsulent',
+      fallback: 'Allt finns kvar när du vill ta nästa steg. Din konsulent finns här om du behöver hjälp.',
+    },
     icon: CheckCircle2,
     actionKey: 'onboarding.done.action',
     fallbackAction: 'Till min vy',
@@ -157,6 +167,8 @@ export function OnboardingFlow() {
   const [currentStep, setCurrentStep] = useState(0)
   const [saving, setSaving] = useState(false)
   const [hasSessionClaim, setHasSessionClaim] = useState(false)
+  // RT5: false tills svaret säger att det finns en konsulent. Laddning och fel lovar inget.
+  const [harKonsulent, setHarKonsulent] = useState(false)
 
   // IA3: den som arbetar i portalen får aldrig deltagarens välkomstmodal —
   // varken renderad eller claim:ad, så en sido-specifik onboarding inte blockeras
@@ -187,6 +199,22 @@ export function OnboardingFlow() {
       return () => releaseOnboardingSession(ONBOARDING_OWNER_ID)
     }
   }, [user, profile, dismissed, arDeltagarroll])
+
+  const kanVisas = !!user && arDeltagarroll && profile?.onboarding_completed === false
+  useEffect(() => {
+    if (!kanVisas) return
+    let avbruten = false
+    getMyConsultant()
+      .then((konsulent) => {
+        if (!avbruten) setHarKonsulent(!!konsulent)
+      })
+      .catch(() => {
+        if (!avbruten) setHarKonsulent(false)
+      })
+    return () => {
+      avbruten = true
+    }
+  }, [kanVisas, user?.id])
 
   // Reset step när modalen visas (t.ex. om användaren stänger och öppnar igen)
   useEffect(() => {
@@ -251,6 +279,11 @@ export function OnboardingFlow() {
   }
 
   const handleAction = () => {
+    // RT4: på första rutan betyder "Kom igång" nästa ruta, inte att turen är klar.
+    if (currentStep === 0) {
+      handleNext()
+      return
+    }
     // Sista steget = "klar" + behåll på dashboard. Övriga steg = navigera till
     // resp. sida och stäng modalen (markeras som klar).
     void markCompleted('klar')
@@ -315,7 +348,9 @@ export function OnboardingFlow() {
             {t(step.titleKey, step.fallbackTitle)}
           </h2>
           <p className="text-stone-600 dark:text-stone-300 text-center mb-8 leading-relaxed">
-            {t(step.descriptionKey, step.fallbackDescription)}
+            {harKonsulent && step.konsulent
+              ? t(step.konsulent.key, step.konsulent.fallback)
+              : t(step.descriptionKey, step.fallbackDescription)}
           </p>
 
           <div className="flex gap-3">
@@ -324,7 +359,7 @@ export function OnboardingFlow() {
                 {t('onboarding.back', 'Tillbaka')}
               </Button>
             )}
-            {!isLast && (
+            {!isLast && currentStep > 0 && (
               <button
                 onClick={handleNext}
                 disabled={saving}

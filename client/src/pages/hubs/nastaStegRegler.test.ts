@@ -383,3 +383,24 @@ describe('mjukt första steg efter överhoppad välkomsttur (FN5)', () => {
     expect(kandidater(s, NU)[0].id).toBe('interview')
   })
 })
+
+describe('RT3: ett CV som laddats ner eller sparats är klart', () => {
+  const klart = (over: Record<string, unknown> = {}) =>
+    lugn({
+      jobsok: {
+        ...JOBSOK_TOMT,
+        cv: { id: 'cv', updated_at: forDagarSedan(3), paborjat: true, tommaSektioner: ['work_experience'], title: 'Lokalvårdare', ...over },
+      },
+    })
+
+  it('jobben går före, med titeln i sökningen, och inget "fortsätt"', () => {
+    const steg = kandidater(klart({ klar: true }), NU)
+    expect(steg[0]).toMatchObject({ id: 'firstJob', till: '/job-search?q=Lokalv%C3%A5rdare' })
+    expect(steg.map((s) => s.id)).not.toContain('continueCv')
+    expect(steg.filter((s) => s.id === 'firstJob')).toHaveLength(1)
+  })
+
+  it('utan export eller version frågar vi fortfarande om den tomma sektionen först', () => {
+    expect(kandidater(klart({ klar: false }), NU)[0].id).toBe('continueCv')
+  })
+})

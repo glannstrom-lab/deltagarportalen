@@ -16,6 +16,11 @@
  * raden lästs tillbaka med email_sent = true, annars sägs att inbjudan är
  * sparad men mejlet inte bekräftat/skickat. Obesvarade inbjudningar listas.
  *
+ * KU1 (2026-12-27): konsulentvyn kräver profilrollen CONSULTANT, och den får man
+ * bara genom att skapa kontot via en kolleginbjudan. Att lägga till ett befintligt
+ * konto skriver bara medlemskapet. Chefen kan inte läsa kontots roll (RLS på
+ * profiles), så beskedet säger vad som gjorts och vad det inte ger — inget mer.
+ *
  * Överlämning (KM2 steg 4): chef/admin flyttar HELA caseloaden från en
  * konsulent till en annan i organisationen — vyn organization_handover,
  * INSTEAD OF-trigger. Chefen behöver inte se deltagarna för det (bara tal).
@@ -705,9 +710,9 @@ function Organisation({
           orgNamn={m.organization.name}
           orgKind={m.organization.kind}
           jagArAdmin={jagArAdmin}
-          onTillagd={(text) => {
+          onTillagd={() => {
             setFel(null)
-            setBesked(text)
+            setBesked(null)
             onAndrad()
           }}
         />
@@ -742,7 +747,7 @@ function LaggTillKollega({
   orgNamn: string
   orgKind: OrgKind
   jagArAdmin: boolean
-  onTillagd: (besked: string) => void
+  onTillagd: () => void
 }) {
   const [epost, setEpost] = useState('')
   const [roll, setRoll] = useState<OrgRole>('konsulent')
@@ -751,6 +756,7 @@ function LaggTillKollega({
   // Adressen saknade konto: erbjud inbjudan via mejl för just den adressen och rollen.
   const [erbjudan, setErbjudan] = useState<{ adress: string; roll: OrgRole } | null>(null)
   const [utfall, setUtfall] = useState<KollegaInbjudanUtfall | null>(null)
+  const [tillagd, setTillagd] = useState<string | null>(null)
   const [inbjudningsomgang, setInbjudningsomgang] = useState(0)
 
   // 'arbetsgivare' finns bara i företagskonton (AG6) — triggern nekar den här, så visa den inte.
@@ -766,11 +772,13 @@ function LaggTillKollega({
     setFel(null)
     setErbjudan(null)
     setUtfall(null)
+    setTillagd(null)
     setSparar(true)
     try {
       await orgApi.addColleagueByEmail(orgId, adress, roll)
       setEpost('')
-      onTillagd(`${adress} är tillagd i ${orgNamn}.`)
+      setTillagd(adress)
+      onTillagd()
     } catch (err) {
       const text = felText(err)
       if (saknarKonto(text)) {
@@ -837,8 +845,17 @@ function LaggTillKollega({
         </Button>
       </div>
       <p className="text-xs text-stone-500 dark:text-stone-400">
-        Har personen redan ett konto på jobin.se läggs hen till direkt. Annars kan du skicka en inbjudan via mejl.
+        Bjud in kollegan innan hen skapar ett konto: då får hen konsulentvyn. Ett konto som redan finns kan läggas till i
+        organisationen, men får inte konsulentvyn av det.
       </p>
+
+      {tillagd && (
+        <p role="status" className="text-sm text-amber-800 dark:text-amber-300">
+          {tillagd} är tillagd i {orgNamn}, men det ger ingen konsulentvy i sig. Vi kan inte se härifrån vilken roll kontot
+          har. Har personen skapat kontot själv på jobin.se är det ett deltagarkonto, och då visas inte konsulentvyn. Mejla{' '}
+          <a href="mailto:support@jobin.se" className="underline">support@jobin.se</a> så hjälper vi till.
+        </p>
+      )}
 
       {erbjudan && (
         <div className="p-3 rounded-xl bg-stone-50 dark:bg-stone-800 space-y-2" aria-live="polite">

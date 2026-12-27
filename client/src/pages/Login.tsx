@@ -342,7 +342,7 @@ export default function Login() {
             type="button"
             onClick={async () => {
               setIsGoogleLoading(true)
-              await signInWithGoogle()
+              await signInWithGoogle(searchParams.get('returnTo'))
               setIsGoogleLoading(false)
             }}
             disabled={isGoogleLoading}

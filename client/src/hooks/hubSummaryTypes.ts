@@ -21,6 +21,10 @@ export interface JobsokSummary {
      */
     tommaSektioner?: CvSektion[]
     paborjat?: boolean
+    /** Yrkestiteln i CV:t, för jobbsökningen (RT3). */
+    title?: string | null
+    /** true = nedladdat eller sparat som version (RT3). */
+    klar?: boolean
   } | null
   coverLetters: Array<{ id: string; title?: string; created_at: string }>
   interviewSessions: Array<{ id: string; score: number | null; created_at: string }>

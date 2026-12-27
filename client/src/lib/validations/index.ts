@@ -63,19 +63,18 @@ export const registerSchema = z.object({
     .email('Ogiltig e-postadress')
     .transform(email => email.toLowerCase().trim()),
   password: strongPasswordSchema,
-  confirmPassword: z.string().min(1, 'Bekräfta lösenord'),
   firstName: z
     .string()
     .min(1, 'Förnamn är obligatoriskt')
     .min(2, 'Förnamnet måste vara minst 2 tecken')
     .max(50, 'Förnamnet får vara max 50 tecken')
     .regex(/^[a-zA-ZåäöÅÄÖéÉüÜ\s\-']+$/, 'Förnamnet innehåller ogiltiga tecken'),
+  // TT4: valfritt vid registreringen, kan fyllas i under Profil.
   lastName: z
     .string()
-    .min(1, 'Efternamn är obligatoriskt')
-    .min(2, 'Efternamnet måste vara minst 2 tecken')
     .max(50, 'Efternamnet får vara max 50 tecken')
-    .regex(/^[a-zA-ZåäöÅÄÖéÉüÜ\s\-']+$/, 'Efternamnet innehåller ogiltiga tecken'),
+    .regex(/^[a-zA-ZåäöÅÄÖéÉüÜ\s\-']*$/, 'Efternamnet innehåller ogiltiga tecken')
+    .refine(val => val.length !== 1, 'Efternamnet måste vara minst 2 tecken'),
   // GDPR Consent fields
   acceptTerms: z
     .boolean()
@@ -87,9 +86,6 @@ export const registerSchema = z.object({
     .boolean()
     .optional()
     .default(false),
-}).refine((data) => data.password === data.confirmPassword, {
-  message: 'Lösenorden matchar inte',
-  path: ['confirmPassword'],
 })
 
 /**

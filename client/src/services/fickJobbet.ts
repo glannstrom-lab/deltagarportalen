@@ -3,6 +3,7 @@
  * (bara efter att deltagaren sagt ja) och berätta för konsulenten.
  */
 import { supabase } from '@/lib/supabase'
+import { anvandareFranSession } from '@/lib/anvandareFranSession'
 import { jobAlertsApi, type JobAlert } from './jobsApi'
 
 /** Slug i kunskapsbanken (finns i prod: "30-60-90-dagarsplan – dina första 90 dagar"). */
@@ -37,13 +38,17 @@ export async function notifieraKonsulent(input: {
   if (error || !id) return 'ingen_konsulent'
 
   const nar = input.startdatum ? ` Startdatum: ${input.startdatum}.` : ''
+  // SX5: notisen ska leda till deltagaren. Går id:t inte att läsa går den ändå
+  // iväg, till översikten — funktionen kastar aldrig.
+  const egetId = await anvandareFranSession().then((s) => s.data.user?.id ?? null).catch(() => null)
   const { error: insErr } = await supabase.from('notifications').insert({
     user_id: id,
     type: 'deltagare_fick_jobb',
     title: `${input.deltagarnamn} har fått jobb`,
     message: `${input.titel} hos ${input.foretag}.${nar} Du kan registrera placeringen.`,
-    action_url: '/consultant',
+    action_url: egetId ? `/consultant/participants/${egetId}` : '/consultant',
     data: {
+      participant_id: egetId,
       placering: {
         employer_name: input.foretag,
         job_title: input.titel,

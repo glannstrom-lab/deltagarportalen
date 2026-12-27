@@ -11,7 +11,7 @@
  * bara att strängarna står i listan — en sträng i en array bevisar
  * ingenting om vad `clearUserScopedStorage()` faktiskt gör vid körning.
  */
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { USER_SCOPED_STORAGE_KEYS, clearUserScopedStorage } from './safeStorage'
 import {
   INSTALLNINGAR_GAMMAL_NYCKEL,
@@ -101,6 +101,10 @@ describe('USER_SCOPED_STORAGE_KEYS — golv', () => {
     'ai-team-storage', 'cv-ui-storage', 'energy-storage', 'profile-storage',
     'jobin_senaste_sidor', 'jobin_daily_job', 'jobin_daily_job_date',
     'jobin_daily_job_filter', 'jobin_daily_job_seen',
+    // SX1 2026-12-27
+    'interview_berattelser', 'jobin-aiteam-med-maende', 'aiTeam_lastVisitedRoute',
+    'jobin_visited_features', 'job-alerts', 'job-notifications', 'spontaneous-visited',
+    'ks3-samtyckesfraga-uppskjuten', 'jobin_visa_som', 'jobin_demo_ursprung', 'jobin_demo_konton',
   ]
 
   it('innehåller varje nyckel som fanns 2026-09-24', () => {
@@ -116,5 +120,48 @@ describe('USER_SCOPED_STORAGE_KEYS — golv', () => {
     for (const k of ['wellness_data', 'calendar_mood_entries', 'energy-level']) {
       expect(localStorage.getItem(k), k).toBeNull()
     }
+  })
+})
+
+describe('SX1: nästa person på en delad dator', () => {
+  /** setup.ts-mocken saknar length/key, så prefixrensningen prövas mot en egen lagring. */
+  function riktigLagring(): Storage {
+    const m = new Map<string, string>()
+    return {
+      get length() { return m.size },
+      key: (i: number) => [...m.keys()][i] ?? null,
+      getItem: (k: string) => m.get(k) ?? null,
+      setItem: (k: string, v: string) => { m.set(k, v) },
+      removeItem: (k: string) => { m.delete(k) },
+      clear: () => m.clear(),
+    }
+  }
+
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('berättelserna och måendevalet raderas', () => {
+    localStorage.setItem('interview_berattelser', '[{"id":"b1"}]')
+    localStorage.setItem('jobin-aiteam-med-maende', 'ja')
+    clearUserScopedStorage()
+    expect(localStorage.getItem('interview_berattelser')).toBeNull()
+    expect(localStorage.getItem('jobin-aiteam-med-maende')).toBeNull()
+  })
+
+  it('sessionStorage rensas också (cv-draft skrivs dit)', () => {
+    sessionStorage.setItem('cv-draft', '{"firstName":"Anna"}')
+    clearUserScopedStorage()
+    expect(sessionStorage.getItem('cv-draft')).toBeNull()
+  })
+
+  it('nycklar med rörligt slut rensas, andra får vara', () => {
+    vi.stubGlobal('localStorage', riktigLagring())
+    vi.stubGlobal('sessionStorage', riktigLagring())
+    sessionStorage.setItem('jobin-rapportutkast:k1:d1', 'text om deltagaren')
+    localStorage.setItem('drafts_brev', '{}')
+    localStorage.setItem('theme', 'dark')
+    clearUserScopedStorage()
+    expect(sessionStorage.getItem('jobin-rapportutkast:k1:d1')).toBeNull()
+    expect(localStorage.getItem('drafts_brev')).toBeNull()
+    expect(localStorage.getItem('theme')).toBe('dark')
   })
 })

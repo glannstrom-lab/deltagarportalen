@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ChevronLeft, ChevronRight } from '@/components/ui/icons'
 import type { CalendarView } from '@/services/calendarData'
+import { addDays, formatLocalDate, isoVeckonummer, veckansMandag } from '@/services/aktivitetSchema'
 
 interface CalendarHeaderProps {
   currentDate: Date
@@ -45,8 +46,9 @@ export function CalendarHeader({
       case 'month':
         return `${monthNames[currentDate.getMonth()]} ${currentDate.getFullYear()}`
       case 'week': {
-        const weekNum = getWeekNumber(currentDate)
-        return t('calendar.weekNumber', { week: weekNum, year: currentDate.getFullYear() })
+        // BX4: veckans år är torsdagens år (ISO 8601), inte datumets.
+        const torsdag = addDays(veckansMandag(formatLocalDate(currentDate)), 3)
+        return t('calendar.weekNumber', { week: isoVeckonummer(torsdag), year: torsdag.slice(0, 4) })
       }
       case 'day':
         return currentDate.toLocaleDateString(i18n.language === 'en' ? 'en-US' : 'sv-SE', {
@@ -58,14 +60,6 @@ export function CalendarHeader({
       case 'agenda':
         return t('calendar.upcomingEvents')
     }
-  }
-
-  function getWeekNumber(date: Date): number {
-    const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()))
-    const dayNum = d.getUTCDay() || 7
-    d.setUTCDate(d.getUTCDate() + 4 - dayNum)
-    const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1))
-    return Math.ceil((((d.getTime() - yearStart.getTime()) / 86400000) + 1) / 7)
   }
 
   return (

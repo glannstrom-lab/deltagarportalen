@@ -51,6 +51,13 @@ function kropp(anrop = 0) {
 }
 
 describe('PDFExportButton type="cv" — samma PDF som CV-byggaren', () => {
+  it('säger till efter en lyckad nedladdning (RT1)', async () => {
+    const onDownloaded = vi.fn()
+    render(<PDFExportButton type="cv" data={cv} showPreview={false} onDownloaded={onDownloaded} />)
+    await userEvent.click(screen.getByRole('button'))
+    await waitFor(() => expect(onDownloaded).toHaveBeenCalledTimes(1))
+  })
+
   it('anropar /api/cv-pdf med Bearer-token och mallen — aldrig jsPDF', async () => {
     render(<PDFExportButton type="cv" data={cv} showPreview={false} />)
     await userEvent.click(screen.getByRole('button'))
@@ -96,10 +103,12 @@ describe('PDFExportButton type="cv" — samma PDF som CV-byggaren', () => {
     fetchMock.mockResolvedValue(new Response('{}', { status: 500 }))
     vi.useFakeTimers({ shouldAdvanceTime: true })
     try {
-      render(<PDFExportButton type="cv" data={cv} showPreview={false} />)
+      const onDownloaded = vi.fn()
+      render(<PDFExportButton type="cv" data={cv} showPreview={false} onDownloaded={onDownloaded} />)
       await userEvent.click(screen.getByRole('button'))
       await vi.advanceTimersByTimeAsync(2000)
       await waitFor(() => expect(toast.error).toHaveBeenCalledWith(CV_PDF_FEL))
+      expect(onDownloaded).not.toHaveBeenCalled()
     } finally {
       vi.useRealTimers()
     }

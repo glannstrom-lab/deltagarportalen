@@ -1391,7 +1391,8 @@
     "preview": {
       "ready": "Ditt CV är redo!",
       "description": "Granska ditt CV nedan. Du kan alltid komma tillbaka och redigera senare."
-    }
+    },
+    "downloadPdf": "Ladda ner PDF"
   },
   "coverLetter": {
     "title": "Personligt brev",
@@ -5883,8 +5884,6 @@
     "password": "Lösenord",
     "passwordPlaceholder": "Ange ditt lösenord",
     "newPasswordPlaceholder": "Välj ett säkert lösenord",
-    "confirmPassword": "Bekräfta lösenord",
-    "confirmPasswordPlaceholder": "Upprepa lösenordet",
     "firstName": "Förnamn",
     "lastName": "Efternamn",
     "welcomeBack": "Välkommen tillbaka!",
@@ -5905,7 +5904,6 @@
     "hidePassword": "Dölj lösenord",
     "passwordNeeds": "Ditt lösenord behöver",
     "passwordSecure": "Perfekt! Ditt lösenord är säkert.",
-    "passwordsMatch": "Lösenorden matchar",
     "pleaseCorrect": "Det här behöver justeras",
     "passwordRules": {
       "minLength": "Minst 12 tecken",
@@ -6397,8 +6395,7 @@
           "Admin-panel med statistik",
           "Deltagaruppföljning",
           "Gruppadministration",
-          "Schemamallar, individuell plan och närvaro för aktivitetskravet",
-          "Prioriterad support"
+          "Schemamallar, individuell plan och närvaro för aktivitetskravet"
         ]
       },
       "consultant": {
@@ -6551,7 +6548,7 @@
       "activity": "Aktivitetsdata:",
       "activityDesc": "Sparade jobb, ansökningar, dagboksanteckningar och övningsresultat",
       "usage": "Användningsdata:",
-      "usageDesc": "Hur du använder plattformen, inklusive inloggningar och sidvisningar",
+      "usageDesc": "Hur du använder portalen, till exempel inloggningar, besök, att du laddat ner ett CV, gjort en jobbsökning eller skapat en jobbevakning. Vi sparar inte vad du sökte på i den loggen.",
       "technical": "Teknisk data:",
       "technicalDesc": "IP-adress, webbläsartyp och enhetsinformation för felsökning"
     },
@@ -6582,37 +6579,42 @@
       "title": "Lagringsperioder",
       "intro": "Vi sparar dina uppgifter endast så länge det är nödvändigt:",
       "active": "Aktivt konto:",
-      "activeDesc": "Så länge ditt konto är aktivt plus 30 dagar efter radering",
+      "activeDesc": "Så länge du har ditt konto",
       "deleted": "Raderat konto:",
-      "deletedDesc": "Profildata raderas omedelbart, anonymiserad statistik kan behållas",
+      "deletedDesc": "Du kan radera direkt eller efter en ångerfrist på 14 dagar. Anonym statistik kan finnas kvar.",
       "logs": "Säkerhetsloggar:",
-      "logsDesc": "90 dagar för felsökning och säkerhet",
+      "logsDesc": "Inloggningsförsök 30 dagar, loggen över AI-anrop 90 dagar och aktivitetsloggen 12 månader. Loggar över samtycken och ändringar sparas i 5 år.",
       "legal": "Juridiska krav:",
-      "legalDesc": "Vissa uppgifter kan behållas längre enligt lag (t.ex. bokföring i 7 år)"
+      "legalDesc": "Vissa uppgifter kan behållas längre enligt lag (t.ex. bokföring i 7 år)",
+      "inactive": "Inaktivt konto:",
+      "inactiveDesc": "Loggar du inte in på 24 månader raderas kontot och dina uppgifter. Loggar du in börjar tiden om."
     },
     "sharing": {
       "dpasTitle": "Personuppgiftsbiträdesavtal (Art 28 GDPR)",
-      "dpasIntro": "Vi har skriftliga avtal med alla biträden som följer GDPR Art 28. Här kan du läsa deras avtal:",
+      "dpasIntro": "Vi har inte bekräftade biträdesavtal med alla leverantörer. Supabase, Vercel och Sentry har standardavtal, se länkarna. Avtalen med OpenRouter och Resend ska bekräftas. Med Perplexity saknas avtal.",
       "title": "Delning med tredje part",
       "intro": "Vi delar dina uppgifter med följande kategorier av mottagare:",
       "hosting": "Molntjänster:",
-      "hostingDesc": "Supabase (databas och autentisering) - data lagras inom EU/EES",
+      "hostingDesc": "Supabase (databas, inloggning och filer, Irland) och Vercel (webbplatsen och serverfunktionerna, Frankfurt). Båda körs inom EU.",
       "ai": "AI-leverantörer:",
-      "aiDesc": "OpenRouter (endast om du samtyckt till AI-behandling) - dina texter behandlas i USA. Fyra funktioner – karriärassistenten, företagssökningen, företagsanalysen och pendlingsplaneraren – skickar din fråga vidare till Perplexity (USA), som gör en webbsökning på det du skrivit in; pendlingsplaneraren skickar då den adress du angett",
+      "aiDesc": "OpenRouter (endast om du samtyckt till AI-behandling) förmedlar anropet till språkmodellen. OpenRouter finns i USA. Texten behandlas i första hand hos Amazon Bedrock i Irland. Går det inte kan den behandlas i USA, utom för konton som tillhör en organisation. Karriärassistenten, företagssökningen, företagsanalysen och pendlingsplaneraren skickar för konton utan organisation din fråga vidare till Perplexity (USA), som gör en webbsökning på det du skrivit. Pendlingsplaneraren skickar då den adress du angett.",
       "analytics": "Felspårning:",
       "analyticsDesc": "Sentry (endast om du accepterat cookies) - för att identifiera och åtgärda tekniska problem",
       "translateTitle": "Google Översätt — du slår på det själv",
       "translateBody": "Globikonen högst upp översätter sidan till ett av tretton språk. Slår du på den skickas sidans text till Google — även det du själv har skrivit, till exempel ett dagboksinlägg du har öppet. Det sker bara när du valt ett språk, och du stänger av det genom att välja Svenska igen.",
-      "translateNoDpa": "Vi har inget personuppgiftsbiträdesavtal med Google för den här funktionen, till skillnad från biträdena ovan. Därför står den här och inte i listan. Portalen fungerar fullt ut på svenska och engelska utan att du slår på den.",
+      "translateNoDpa": "Vi har inget personuppgiftsbiträdesavtal med Google för den här funktionen. Därför står den här och inte i listan. Portalen fungerar fullt ut på svenska och engelska utan att du slår på den.",
       "none": "Vi säljer aldrig dina personuppgifter till tredje part.",
-      "dpaOpenRouterNote": "AI-leverantör (USA, SCC + TIA)",
-      "dpaSentryNote": "felövervakning (efter consent)"
+      "dpaOpenRouterNote": "AI-förmedlare (USA), biträdesavtalet ska bekräftas",
+      "dpaSentryNote": "felövervakning (efter consent)",
+      "email": "Mejl:",
+      "emailDesc": "Resend skickar våra mejl, till exempel inbjudningar, påminnelser, jobbevakningar och det du skickar till oss med Tyck till. Resend får då e-postadressen och texten i mejlet.",
+      "dpaGoogleNote": "inloggning med Google, om du väljer det"
     },
     "transfers": {
       "title": "Överföring till tredjeland",
-      "intro": "Om du använder AI-funktioner kan dina uppgifter överföras till USA:",
+      "intro": "Dina konton och filer lagras i EU. Vissa uppgifter kan ändå lämna EU: AI-tjänsterna (OpenRouter och Perplexity i USA), felspårningen Sentry om du tackat ja till analyskakor, Google om du slår på Google Översätt eller loggar in med Google, och webbläsarens leverantör när du pratar in text.",
       "safeguards": "Skyddsåtgärder:",
-      "safeguardsDesc": "Överföringar sker enligt EU-US Data Privacy Framework och/eller standardavtalsklausuler (SCC)",
+      "safeguardsDesc": "För AI-tjänsterna är överföringsgrunden inte slutligt fastställd. Vi utgår från EU:s standardavtalsklausuler (SCC), inte EU-US Data Privacy Framework.",
       "minimize": "Dataminimering:",
       "minimizeDesc": "Vi skickar endast den information som är nödvändig för AI-behandlingen"
     },
@@ -6693,8 +6695,12 @@
       "dpo": "För dataskyddsfrågor, kontakta dataskyddsombudet på"
     },
     "lastUpdated": "Senast uppdaterad:",
-    "version": "Version 2.0",
-    "copyright": "2026 Jobin. Alla rättigheter förbehållna."
+    "version": "Version 2.1",
+    "copyright": "2026 Jobin. Alla rättigheter förbehållna.",
+    "voice": {
+      "title": "Röstinmatning",
+      "body": "Knapparna med mikrofon använder webbläsarens egen taligenkänning. När du trycker på dem och pratar skickar webbläsaren ljudet till sin leverantör (i Chrome är det Google) för att göra om det till text. Vi sparar inget ljud. Texten hamnar i fältet, och skickar du den sedan till en AI-funktion gäller det som står om AI. I intervjuträningen kan du också spela in hela övningen. Den filen sparas bara hos dig."
+    }
   },
   "terms": {
     "ai": {
@@ -6787,8 +6793,8 @@
       "cvData": "Din jobbhistorik, utbildning och kompetenser som du valt att inkludera",
       "coverLetter": "Personligt brev-generatorn:",
       "coverLetterData": "Jobbannonsen, delar av ditt CV och dina instruktioner",
-      "notSent": "Följande skickas ALDRIG till AI:",
-      "notSentList": "Personnummer, lösenord, bankuppgifter eller andra känsliga uppgifter"
+      "notSent": "Känsliga uppgifter:",
+      "notSentList": "Ditt lösenord skickas aldrig. Personnummer och kontonummer byts mot en platshållare innan texten skickas. Det du skrivit i dagboken, ditt mående och dina behov av anpassning skickas bara om du har godkänt det."
     },
     "userControl": {
       "title": "Din kontroll",
@@ -6796,7 +6802,7 @@
       "consent": "Samtycke krävs:",
       "consentDesc": "AI-funktioner aktiveras endast om du ger uttryckligt samtycke",
       "review": "Granskning:",
-      "reviewDesc": "All AI-genererad text visas för dig innan den sparas - du redigerar och godkänner",
+      "reviewDesc": "Text som AI skriver till ditt CV eller brev ser du först, så att du kan ändra den innan du sparar.",
       "withdraw": "Återkalla:",
       "withdrawDesc": "Du kan när som helst återkalla samtycket under Inställningar > Integritet",
       "delete": "Radering:",
@@ -6812,12 +6818,12 @@
       "encryption": "All kommunikation med AI-leverantörer sker över krypterade anslutningar (TLS)",
       "minimize": "Vi skickar endast nödvändig information - aldrig mer än vad som behövs",
       "noTraining": "Vi begär att dina uppgifter inte används för att träna AI-modeller",
-      "logs": "AI-förfrågningar loggas inte med personidentifierbar information"
+      "logs": "Loggen över AI-anrop innehåller ditt användar-id, vilken funktion du använde, modellen, hur mycket text det gick åt och om det lyckades. Den innehåller inte det du skrev. Den raderas efter 90 dagar."
     },
     "compliance": {
       "title": "Regelefterlevnad",
       "aiAct": "EU AI Act:",
-      "aiActDesc": "Våra AI-funktioner klassificeras som begränsad risk enligt EU:s AI-förordning. Vi följer transparenskraven i Art. 52.",
+      "aiActDesc": "Vår egen bedömning är att AI-funktionerna har begränsad risk enligt EU:s AI-förordning. En jurist har inte granskat den. Vi arbetar efter öppenhetskraven i artikel 50.",
       "gdpr": "GDPR:",
       "gdprDesc": "AI-behandling sker baserat på ditt samtycke enligt Art. 6.1.a. Du kan återkalla samtycket när som helst.",
       "dataAct": "Data Act:",
@@ -6828,9 +6834,9 @@
       "q1": "Måste jag använda AI?",
       "a1": "Nej, alla AI-funktioner är helt valfria. Du kan bygga CV och skriva personliga brev helt utan AI.",
       "q2": "Sparas mina AI-förfrågningar?",
-      "a2": "Nej, vi sparar inte förfrågningarna. Det AI-genererade innehållet sparas endast om du väljer att behålla det.",
+      "a2": "Samtal med AI-teamet sparas i ditt konto, de senaste 30 meddelandena för varje coach, så att du kan fortsätta där du var. Loggen över AI-anrop sparar inte det du skrev. Raderar du kontot försvinner samtalen.",
       "q3": "Kan AI se mitt personnummer?",
-      "a3": "Nej, känslig information som personnummer skickas aldrig till AI-tjänster."
+      "a3": "Skriver du ett personnummer byts det mot en platshållare innan texten skickas till AI-tjänsten."
     },
     "contact": {
       "title": "Frågor om AI?",
@@ -6841,7 +6847,6 @@
   },
   "cookieConsent": {
     "title": "Vi använder cookies",
-    "description": "Vi använder nödvändiga cookies för att tjänsten ska fungera och valfria cookies för att förbättra din upplevelse.",
     "necessary": "Nödvändiga",
     "necessaryDesc": "Krävs för inloggning och grundläggande funktioner",
     "analytics": "Felspårning",
@@ -6850,8 +6855,9 @@
     "acceptNecessary": "Endast nödvändiga",
     "customize": "Anpassa",
     "save": "Spara inställningar",
-    "moreInfo": "Läs mer i vår",
-    "privacyPolicy": "integritetspolicy"
+    "privacyPolicy": "Integritetspolicy",
+    "kort": "Vi använder cookies som behövs. Felspårning väljer du själv.",
+    "tillbaka": "Tillbaka"
   },
   "interviewSimulator": {
     "draft": {
@@ -7020,7 +7026,7 @@
       "tidSek": "{{sek}} sekunder",
       "fyller": "Ord som ofta fyller ut: {{lista}}.",
       "ingaFyller": "Inga vanliga utfyllnadsord hittades.",
-      "integritet": "Räknat ur taligenkänningens text, i din webbläsare. Inget ljud sparas. Taligenkänningen tar ofta bort \"eh\" och \"öh\", så de räknas inte säkert. Jämför med dina egna svar — det finns inget rätt tempo."
+      "integritet": "Ordräkningen görs i din webbläsare, ur texten från taligenkänningen. För att göra tal till text skickar webbläsaren ljudet till sin leverantör (i Chrome är det Google). Vi sparar inget ljud. Taligenkänningen tar ofta bort \"eh\" och \"öh\", så de räknas inte säkert. Jämför med dina egna svar. Det finns inget rätt tempo."
     },
     "story": {
       "step": {
@@ -8879,7 +8885,7 @@
       "municipalTaxLabel": "Kommunalskatt där du bor (%)",
       "municipalTaxHint": "Riksgenomsnittet är {{avg}} %. Vet du din kommuns sats kan du ändra den här.",
       "taxAssumptions": "Uppskattning enligt {{year}} års skatteregler med {{rate}} % kommunalskatt.",
-      "taxNotIncluded": "Kyrkoavgift, avdrag och jämkning ingår inte, och för riktigt höga löner blir skatten något högre än den som visas här.",
+      "taxNotIncluded": "Begravningsavgift, kyrkoavgift, public service-avgift, avdrag och jämkning ingår inte.",
       "annualSalaryGross": "Årslön före skatt",
       "rangeTitle": "Var i spannet du hamnar",
       "saveCalculation": "Spara den här beräkningen",
@@ -9401,7 +9407,8 @@
       "resultIntro": "Så här ligger lönerna för {{role}} i {{city}}:",
       "perMonthBeforeTax": "i månaden före skatt",
       "netLine": "Ungefär {{amount}} kr kvar efter skatt.",
-      "missingChoice": "Gå tillbaka och gör dina val, så räknar vi."
+      "missingChoice": "Gå tillbaka och gör dina val, så räknar vi.",
+      "taxYear": "Räknat med {{year}} års skatteregler och en genomsnittlig kommunalskatt."
     },
     "settings": {
       "categoryTitle": "Vad vill du ändra?",
@@ -10490,7 +10497,34 @@
     "back": "Tillbaka",
     "nextStep": "Nästa",
     "skip": "Hoppa över",
-    "stepProgress": "Steg {{current}} av {{total}}"
+    "stepProgress": "Steg {{current}} av {{total}}",
+    "welcome": {
+      "title": "Välkommen till Jobin!",
+      "description": "Här hittar du verktyg för att skapa CV och söka jobb. Vi tar det i din takt.",
+      "descriptionKonsulent": "Här hittar du verktyg för att skapa CV och söka jobb, och du kan få stöd från din konsulent. Vi tar det i din takt.",
+      "action": "Kom igång"
+    },
+    "cv": {
+      "title": "Skapa ditt CV",
+      "description": "CV-byggaren guidar dig steg för steg. Du kan komma tillbaka och bygga vidare när du har ork.",
+      "action": "Bygg CV"
+    },
+    "interest": {
+      "title": "Hitta passande yrken",
+      "description": "Intresseguiden tar bara några minuter och ger dig personliga yrkesförslag baserat på vad du tycker om.",
+      "action": "Starta guiden"
+    },
+    "jobs": {
+      "title": "Sök jobb",
+      "description": "Tusentals lediga jobb från Arbetsförmedlingen. Sök på yrke, plats och anställningstyp.",
+      "action": "Sök jobb"
+    },
+    "done": {
+      "title": "Du är redo att börja!",
+      "description": "Allt finns kvar när du vill ta nästa steg.",
+      "descriptionKonsulent": "Allt finns kvar när du vill ta nästa steg. Din konsulent finns här om du behöver hjälp.",
+      "action": "Till min vy"
+    }
   },
   "radgivare": {
     "faq": "Vanliga frågor",
@@ -11009,7 +11043,8 @@
     "kasta": "Släng",
     "original": "Som du sa det",
     "rensad": "Städad",
-    "anvandRensad": "Använd den städade"
+    "anvandRensad": "Använd den städade",
+    "mikrofonInfo": "När du pratar skickar din webbläsare ljudet till sin leverantör (i Chrome är det Google) för att göra om det till text. Vi sparar inget ljud."
   },
   "annonsMatchning": {
     "knapp": "Varför passar annonsen mig?",
@@ -11096,5 +11131,30 @@
       "namn": "Myndigheterna och dina rättigheter",
       "beskrivning": "Arbetsförmedlingen, a-kassan och vad du gör om du inte håller med om ett beslut."
     }
+  },
+  "cvKlar": {
+    "rubrikNedladdat": "Ditt CV är nedladdat",
+    "rubrikSparat": "Ditt CV är sparat",
+    "annons": "Förslag på vad du kan göra sedan finns nedanför.",
+    "fraga": "Vill du gå vidare? Välj det som passar, eller stäng.",
+    "stang": "Stäng förslaget",
+    "seJobbSom": "Se jobb som {{titel}}",
+    "seJobb": "Se lediga jobb",
+    "brev": "Skriv ett personligt brev",
+    "mejlaSom": "Mejla mig nya jobb som {{titel}}",
+    "mejla": "Mejla mig nya jobb",
+    "mejlAv": "Du har stängt av mejl i inställningarna. Bevakningen sparas, men inga mejl kommer förrän du slår på dem.",
+    "installningar": "Öppna inställningar",
+    "yrke": "Yrke eller sökord",
+    "ort": "Var vill du jobba?",
+    "helaSverige": "Hela Sverige",
+    "hurOfta": "Du får ett mejl på morgonen de dagar det finns nya annonser. Du kan stänga av det när du vill.",
+    "fel": "Bevakningen kunde inte sparas. Försök igen om en stund.",
+    "sparar": "Sparar…",
+    "skapa": "Skapa bevakning",
+    "sparad": "Bevakningen är sparad.",
+    "finns": "Du bevakar redan den här sökningen.",
+    "pausad": "Du har redan den här bevakningen, men den är pausad.",
+    "visaBevakningar": "Se dina bevakningar"
   }
 }

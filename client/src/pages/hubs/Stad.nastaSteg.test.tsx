@@ -7,13 +7,21 @@
  * platsruta med platsens rader, inte själva steget.
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import Stad from './Stad'
 import { useSettingsStore } from '@/stores/settingsStore'
 import type { OversiktSummary } from '@/hooks/useOversiktHubSummary'
 
-vi.mock('@/components/radgivare/RadgivarHalsning', () => ({ default: () => <div data-testid="radgivare" /> }))
+vi.mock('@/components/radgivare/RadgivarHalsning', () => ({
+  default: () => (
+    <div data-testid="radgivare">
+      <a href="#/cv">Öppna</a>
+    </div>
+  ),
+}))
+const logga = vi.hoisted(() => vi.fn())
+vi.mock('@/services/stegLogg', () => ({ loggaSteg: logga }))
 
 const UTAN_CV: OversiktSummary = {
   profile: { onboarded_hubs: [], full_name: 'Anna Exempel', profile_image_url: null },
@@ -58,5 +66,23 @@ describe('Översikten med rådgivarna dolda', () => {
     useSettingsStore.getState().toggleCoachWidget()
     rendera(UTAN_CV)
     expect(screen.queryByTestId('stad-nasta-steg')).toBeNull()
+  })
+})
+
+describe('klick på nästa steg loggas (RT6)', () => {
+  beforeEach(() => logga.mockClear())
+
+  it('på kortet när rådgivarna är dolda', () => {
+    if (useSettingsStore.getState().showCoachWidget) useSettingsStore.getState().toggleCoachWidget()
+    rendera(UTAN_CV)
+    fireEvent.click(screen.getByTestId('stad-nasta-steg').querySelector('[data-nasta-steg="cv-start"]')!)
+    expect(logga).toHaveBeenCalledWith('next_step_clicked', { steg: 'createCv' })
+  })
+
+  it('på rådgivarens länk', () => {
+    if (!useSettingsStore.getState().showCoachWidget) useSettingsStore.getState().toggleCoachWidget()
+    rendera(UTAN_CV)
+    fireEvent.click(screen.getAllByRole('link', { name: 'Öppna' })[0])
+    expect(logga).toHaveBeenCalledWith('next_step_clicked', { steg: 'createCv' })
   })
 })

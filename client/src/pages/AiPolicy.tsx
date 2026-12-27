@@ -50,7 +50,7 @@ export default function AiPolicy() {
 
   const formatDate = () => {
     const locale = isEnglish ? 'en-US' : 'sv-SE'
-    return new Date('2026-08-31').toLocaleDateString(locale, {
+    return new Date('2026-12-27').toLocaleDateString(locale, {
       year: 'numeric',
       month: 'long',
       day: 'numeric'
@@ -109,14 +109,16 @@ export default function AiPolicy() {
                 </div>
                 <div>
                   <span className="font-medium text-[var(--c-text)] dark:text-[var(--c-text)]">{t('aiPolicy.models.purpose')}</span>
-                  <p className="text-[var(--c-text)] dark:text-[var(--c-text)]">CV & Cover Letter</p>
+                  <p className="text-[var(--c-text)] dark:text-[var(--c-text)]">
+                    {isEnglish ? 'CV, cover letters, the AI team and other AI features' : 'CV, brev, AI-teamet och andra AI-funktioner'}
+                  </p>
                 </div>
                 <div>
                   <span className="font-medium text-[var(--c-text)] dark:text-[var(--c-text)]">{t('aiPolicy.models.location')}</span>
                   <p className="text-[var(--c-text)] dark:text-[var(--c-text)]">
                     {isEnglish
-                      ? 'USA — the legal transfer basis is still being finalized (not yet the EU-US Data Privacy Framework)'
-                      : 'USA — överföringsgrunden är ännu inte fastställd (inte EU-US Data Privacy Framework)'}
+                      ? 'First Amazon Bedrock in Ireland (EU). OpenRouter, which passes the request on, is in the USA — the legal transfer basis is still being finalized (not yet the EU-US Data Privacy Framework)'
+                      : 'I första hand Amazon Bedrock i Irland (EU). OpenRouter, som förmedlar anropet, finns i USA — överföringsgrunden är ännu inte fastställd (inte EU-US Data Privacy Framework)'}
                   </p>
                 </div>
               </div>
@@ -127,8 +129,8 @@ export default function AiPolicy() {
               </h3>
               <p className="text-[var(--c-text)] dark:text-[var(--c-text)] mb-4">
                 {isEnglish
-                  ? 'Used by the career assistant, commute planner, company search, company analysis and industry radar. Perplexity runs a web search on the text you enter — the commute planner sends your home address as part of that search.'
-                  : 'Används av karriärassistenten, pendlingsplaneraren, företagssökningen, företagsanalysen och branschradarn. Perplexity gör en websökning på det du skriver in — pendlingsplaneraren skickar din hemadress som en del av den sökningen.'}
+                  ? 'Used by the career assistant, commute planner, company search, company analysis and industry radar. Perplexity runs a web search on the text you enter — the commute planner sends your home address as part of that search. Accounts that belong to an organisation never use Perplexity.'
+                  : 'Används av karriärassistenten, pendlingsplaneraren, företagssökningen, företagsanalysen och branschradarn. Perplexity gör en websökning på det du skriver in — pendlingsplaneraren skickar din hemadress som en del av den sökningen. Konton som tillhör en organisation använder aldrig Perplexity.'}
               </p>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
                 <div>

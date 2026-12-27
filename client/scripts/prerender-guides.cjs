@@ -39,7 +39,8 @@ const {
   titelForLang,
   TITEL_MAX,
 } = require('./lib/guide-template.cjs')
-const { byggRelaterade, validateRelaterade } = require('./lib/related.cjs')
+const { byggRelaterade, byggAmneslankar, validateRelaterade } = require('./lib/related.cjs')
+const { startpaket, forhamtningsskript } = require('./lib/forhamta.cjs')
 
 // Besöksstatistik (2026-10-19): Vercel Web Analytics, cookiefri. Läggs in här
 // där sidorna skrivs, inte i var och en av mallarnas elva <head> — då får en ny
@@ -49,16 +50,23 @@ const STATISTIK =
   '<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>\n' +
   '<script defer src="/_vercel/insights/script.js"></script>\n'
 
+// TT5: fylls i nedan, när dist/index.html är läst.
+let FORHAMTNING = ''
+
 function skrivSida(fil, html) {
   if (!html.includes('</head>')) {
     console.error(`prerender-guides: ${fil} saknar </head> — besöksstatistiken kan inte läggas in`)
     process.exit(1)
   }
-  fs.writeFileSync(fil, html.replace('</head>', `${STATISTIK}</head>`), 'utf8')
+  // TT5: bara sidor med en knapp in i appen. B2B-, demo- och om-sidorna
+  // läses av inköpare och hämtar inget i förväg.
+  const forhamta = /[\\/](guider|verktyg|for-dig-som)[\\/]/.test(fil) ? FORHAMTNING : ''
+  fs.writeFileSync(fil, html.replace('</head>', () => `${STATISTIK}${forhamta}</head>`), 'utf8')
 }
 
 const CLIENT = path.join(__dirname, '..')
-const DIST = path.join(CLIENT, 'dist')
+// GUIDES_DIST: provkörning till en annan katalog, bygget sätter den inte.
+const DIST = process.env.GUIDES_DIST || path.join(CLIENT, 'dist')
 const APP_TSX = path.join(CLIENT, 'src', 'App.tsx')
 
 if (!fs.existsSync(DIST)) {
@@ -69,6 +77,12 @@ if (!fs.existsSync(DIST)) {
 // En CTA som pekar på en route som inte finns skickar besökaren till
 // startsidan. Hellre trasigt bygge än tyst trasig knapp.
 const antalRoutes = validateRoutes(APP_TSX)
+
+const APP_INDEX = path.join(DIST, 'index.html')
+if (fs.existsSync(APP_INDEX)) {
+  FORHAMTNING = forhamtningsskript(startpaket(fs.readFileSync(APP_INDEX, 'utf8')))
+}
+if (!FORHAMTNING) console.warn('prerender-guides: inget startpaket i dist/index.html — ingen förhämtning.')
 
 const publicerade = getPublishedArticles()
 if (publicerade.length === 0) {
@@ -144,6 +158,9 @@ if (lankfel.length) {
   process.exit(1)
 }
 
+// IH1: andra lagret länkar, så att varje guide nås från minst tre andra.
+const amneslankar = byggAmneslankar(publicerade, relaterade)
+
 // Den omvända B2B-kopplingen (2026-09-15, mätt i Search Console).
 //
 // content/b2b.json säger vilka guider varje B2B-sida pekar PÅ. Kopplingen åt
@@ -183,7 +200,8 @@ for (const artikel of publicerade) {
     artikel,
     relaterade.get(artikel.slug) || [],
     b2bInviter.get(artikel.slug) || [],
-    publiceradeSlugs
+    publiceradeSlugs,
+    amneslankar.get(artikel.slug) || []
   )
   for (const m of html.matchAll(/href="(\/[^"#?]*)"/g)) {
     let rutt = m[1]
@@ -544,5 +562,14 @@ if (lankstat.svagaReparationer.length) {
   console.log(
     `   ⚠ svag koppling (bäst tillgängliga värd): ${lankstat.svagaReparationer.join(', ')}`
   )
+}
+{
+  const n = new Map(publicerade.map((a) => [a.slug, 0]))
+  for (const a of publicerade) {
+    for (const r of [...(relaterade.get(a.slug) || []), ...(amneslankar.get(a.slug) || [])]) {
+      n.set(r.slug, n.get(r.slug) + 1)
+    }
+  }
+  console.log(`   Fler guider: minsta antal inlänkar från andra guider är ${Math.min(...n.values())}.`)
 }
 console.log(`   Exempel: ${guideUrl(publicerade[0].slug)}`)

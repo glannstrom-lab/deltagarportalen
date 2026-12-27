@@ -118,7 +118,13 @@ describe('sakerhet-och-avtal: påståendena mot sin källa', () => {
     const mfa = las(resolve(CLIENT, 'src/services/mfaApi.ts'))
     expect(mfa).toMatch(/export const ROLLER_MED_KRAV = \['chef', 'admin'\] as const/)
     expect(text).toContain('rollen chef eller admin')
-    expect(text).toContain('en spärr i gränssnittet')
+    // KF11 (2026-10-18): chefens organisationsbreda rätt kräver aal2 även i databasen,
+    // kollegalistan och egna deltagare bara i gränssnittet.
+    const sql = las(resolve(REPO, 'supabase/migrations/20261018140000_kf11_aal2_chef.sql'))
+    expect(sql).toContain('alter policy "Organisationens chef läser planer"')
+    expect(sql).not.toContain('organization_colleagues')
+    expect(text).toContain('kräver även databasen den andra verifieringen')
+    expect(text).toContain('skyddas i gränssnittet')
   })
 
   it('regioner: Vercel-funktioner i fra1 (vercel.json), Supabase i Irland (HOSTING-REGIONS)', () => {

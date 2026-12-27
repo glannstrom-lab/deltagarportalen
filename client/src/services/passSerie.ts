@@ -16,7 +16,7 @@
  * Ren logik, inga databasanrop.
  */
 
-import { addDays, isoWeekday, timmar } from './aktivitetSchema'
+import { addDays, arRodDag, isoWeekday, timmar, type HelgdagsVal } from './aktivitetSchema'
 
 export interface SeriePass {
   id: string
@@ -73,13 +73,16 @@ export interface PlatsPassIndata {
   to: string
 }
 
-/** Datumen för platsens pass: valda veckodagar från och med `from` till och med `to`. */
-export function platsPassDatum({ veckodagar, from, to }: PlatsPassIndata): string[] {
+/**
+ * Datumen för platsens pass: valda veckodagar från och med `from` till och med `to`.
+ * BX2: röda dagar hoppas över om inte `medHelgdagar`.
+ */
+export function platsPassDatum({ veckodagar, from, to }: PlatsPassIndata, { medHelgdagar = false }: HelgdagsVal = {}): string[] {
   if (!from || !to || from > to || veckodagar.length === 0) return []
   const dagar = new Set(veckodagar)
   const ut: string[] = []
   for (let d = from; d <= to; d = addDays(d, 1)) {
-    if (dagar.has(isoWeekday(d))) ut.push(d)
+    if (dagar.has(isoWeekday(d)) && (medHelgdagar || !arRodDag(d))) ut.push(d)
   }
   return ut
 }

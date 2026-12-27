@@ -23,6 +23,8 @@ vi.mock('@/hooks/useFocusTrap', () => ({
 vi.mock('@/services/userApi', () => ({
   userApi: { updateOnboardingStep: (...a: unknown[]) => updateOnboardingStep(...a) },
 }))
+const getMyConsultant = vi.fn()
+vi.mock('@/services/myConsultantApi', () => ({ getMyConsultant: () => getMyConsultant() }))
 vi.mock('@/stores/authStore', () => ({
   useAuthStore: () => ({
     user: { id: 'u1' },
@@ -38,6 +40,7 @@ beforeEach(() => {
   localStorage.clear()
   updateProfile.mockResolvedValue({ error: null })
   updateOnboardingStep.mockResolvedValue({})
+  getMyConsultant.mockResolvedValue(null)
 })
 
 describe('OnboardingFlow — hoppade över vs klar (FN5)', () => {
@@ -57,7 +60,8 @@ describe('OnboardingFlow — hoppade över vs klar (FN5)', () => {
 
   it('sista steget (Till min vy) är "klar": ingen hoppad-flagga', async () => {
     render(<OnboardingFlow />)
-    for (let i = 0; i < 4; i++) fireEvent.click(await screen.findByText('Nästa'))
+    fireEvent.click(await screen.findByText('Kom igång'))
+    for (let i = 0; i < 3; i++) fireEvent.click(await screen.findByText('Nästa'))
     fireEvent.click(await screen.findByText('Till min vy'))
     await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ onboarding_completed: true }))
     expect(updateOnboardingStep).not.toHaveBeenCalled()
@@ -76,5 +80,37 @@ describe('OnboardingFlow — hoppade över vs klar (FN5)', () => {
     fireEvent.click(await screen.findByText('Hoppa över'))
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     expect(updateOnboardingStep).not.toHaveBeenCalled()
+  })
+})
+
+describe('OnboardingFlow — RT4 och RT5', () => {
+  it('"Kom igång" går till CV-rutan och markerar inget som klart', async () => {
+    render(<OnboardingFlow />)
+    fireEvent.click(await screen.findByText('Kom igång'))
+    expect(await screen.findByText('Skapa ditt CV')).toBeInTheDocument()
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(updateProfile).not.toHaveBeenCalled()
+  })
+
+  it('utan konsulent nämns ingen konsulent, varken först eller sist', async () => {
+    render(<OnboardingFlow />)
+    await waitFor(() => expect(getMyConsultant).toHaveBeenCalled())
+    expect(screen.getByRole('dialog').textContent).not.toMatch(/konsulent/i)
+    fireEvent.click(screen.getByText('Kom igång'))
+    for (let i = 0; i < 3; i++) fireEvent.click(screen.getByText('Nästa'))
+    expect(screen.getByRole('dialog').textContent).not.toMatch(/konsulent/i)
+  })
+
+  it('med konsulent sägs det', async () => {
+    getMyConsultant.mockResolvedValue({ id: 'k1' })
+    render(<OnboardingFlow />)
+    await waitFor(() => expect(screen.getByRole('dialog').textContent).toMatch(/din konsulent/))
+  })
+
+  it('vid fel lovas inget', async () => {
+    getMyConsultant.mockRejectedValue(new Error('nät'))
+    render(<OnboardingFlow />)
+    await waitFor(() => expect(getMyConsultant).toHaveBeenCalled())
+    expect(screen.getByRole('dialog').textContent).not.toMatch(/konsulent/i)
   })
 })

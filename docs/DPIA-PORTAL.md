@@ -1,7 +1,7 @@
 # Data Protection Impact Assessment (DPIA) — Deltagarportalen
 
 **Lagkrav:** GDPR Art 35 + IMY:s vägledning om konsekvensbedömning.
-**Datum:** 2026-09-13 (företagskonto AG6 — ny §1.6 och riskerna R12–R14; föregående
+**Datum:** 2026-12-27 (GD5: §1.3–1.5 och R7 stämda av mot koden; Tyck till, röstinmatning och mätpunkter tillagda); 2026-09-13 (företagskonto AG6 — ny §1.6 och riskerna R12–R14; föregående
 2026-09-08 AS3, 2026-08-21 funktionsförutsättningar som Art 9-kategori och R11, 2026-05-15)
 **Status:** Utkast — kräver formellt godkännande av personuppgiftsansvarig + ev. konsultation med IMY (Art 36) om hög residualrisk.
 
@@ -35,7 +35,7 @@
 | Aspekt | Bedömning |
 |---|---|
 | Personuppgiftsansvarig | Glänne & Söner, enskild firma (innehavare Mikael Glännström), som driver jobin.se — beslut 2026-09-12 |
-| Personuppgiftsbiträden | Supabase Inc., Vercel Inc., OpenRouter Inc., Functional Software Inc. (Sentry) |
+| Personuppgiftsbiträden | Supabase, Vercel, OpenRouter (med Amazon Bedrock), Perplexity (avtal saknas), Resend, Sentry, GitHub — se §1.4 |
 | Behandlingens namn | Deltagarportalen — AI-driven jobbsökarportal för långtidsarbetslösa |
 | Geografisk omfattning | Sverige (primärt) |
 | Antal registrerade (estimat) | 1000-10000 första året, kan skala till 100k+ |
@@ -61,6 +61,8 @@ Hjälpa arbetssökande (särskilt långtidsarbetslösa med fysiska/psykologiska 
 | Kategori | Exempel | Källa |
 |---|---|---|
 | Identitet | Namn, email, telefon, profilbild | Användaren själv |
+| Fritext till Tyck till | Idéer och felrapporter, kan innehålla namn | Användaren själv |
+| Röst | Ljud som webbläsaren skickar till sin leverantör för taligenkänning; Jobin sparar inget ljud | Användaren, när hen trycker på en mikrofonknapp |
 | Demografi | Ålder, ort, språk, utbildningsnivå | Användaren |
 | Yrkesliv | CV, arbetshistorik, kompetenser, kvalifikationer | Användaren |
 | **Hälsodata (Art 9)** | Energinivå, mående, kognitiva utmaningar, anpassningsbehov | Användaren — separate consent (`HealthConsentGate`) |
@@ -68,7 +70,7 @@ Hjälpa arbetssökande (särskilt långtidsarbetslösa med fysiska/psykologiska 
 | **Wellness (Art 9)** | Mood-loggar, dagboksinlägg, gratitude-listor | Användaren — separate consent (`WellnessConsentGate`) |
 | **Anpassningsbakgrund vid arbetsplacering (Art 9-nära)** | `consultant_work_placements.internal_adaptation_notes` — konsulentens fritext om *varför* en praktik-/arbetsträningsplats behöver anpassas (funktionsnedsättning, diagnosnära bakgrund). Skild från `employer_instructions` (*vad* arbetsplatsen ska göra, utan orsak), som får delas | **Konsulenten, inte deltagaren** — den enda Art 9-nära kategorin i tabellen som skrivs av någon annan än den registrerade. Ingen samtyckesgrind vid skrivning (varken UI eller RLS). Deltagaren kan läsa raden (RLS `Deltagaren ser sina platser`). Når aldrig arbetsgivaren: allowlisten `byggArbetsgivarUnderlag()` + vakttest i `placeringarApi.test.ts`. Kolumnen verifierad i prod 2026-09-08; 0 rader. Se ställningstagandet under §1.3 (AS3) |
 | Intressen | RIASEC-resultat, yrkesintressen, drömjobb | Användaren |
-| Beteende | Inloggningstider, klick, AI-promptar | Automatiskt loggat |
+| Beteende | Inloggningstider, klick, AI-anrop (utan innehåll). I `user_activity_log`: nedladdat CV, att en jobbsökning gjorts, skapad jobbevakning, klick på nästa steg och besök högst en gång per dygn — inga söksträngar, gallras efter 12 månader | Automatiskt loggat |
 | Konsulentkoppling | Vilken konsulent som är tilldelad | Konsulent eller AF |
 | **Företagskontakter (ny kategori registrerade, AG6 2026-09-13)** | Namn, e-post, telefon hos ett företag som tar emot förslag om praktik/arbetsträning; företagets namn och org.nr | Konsulenten (inbjudan via `employer_invitations`) eller en kollega i företaget; personen själv när kontot skapas. Se §1.6 |
 
@@ -77,10 +79,10 @@ Hjälpa arbetssökande (särskilt långtidsarbetslösa med fysiska/psykologiska 
 | Behandling | Rättslig grund | Hänvisning |
 |---|---|---|
 | Konto-skapande och kärnfunktioner | Avtal (Art 6.1.b) | Användaren behöver konto för att använda portalen |
-| AI-funktioner | Samtycke (Art 6.1.a + 9.2.a för Art 9) | Separate gates innan användning |
+| AI-funktioner | Samtycke (Art 6.1.a + 9.2.a för Art 9) `[bekräftas av jurist]` | Servern kräver samtycke för fyra funktioner (dagbok/mående, anpassning, AI-teamet). Övriga stoppas bara vid pausad AI. Öppet beslut, ROADMAP GD1 |
 | Hälsodata (energy, mood) | Uttryckligt samtycke (Art 9.2.a) | `HealthConsentGate`, `WellnessConsentGate` |
 | Funktionsförutsättningar (Intresseguiden) | Uttryckligt samtycke (Art 9.2.a) | `profiles.health_consent_at` kontrolleras före lagring i `TestTab`. **Grinden ligger i applikationskoden, inte i RLS** för `interest_guide_progress`/`interest_guide_history` — se R11 |
-| Konsulent-datadelning | Samtycke (Art 6.1.a) — granulärt per kategori | `participant_data_sharing`-tabell |
+| Konsulent-datadelning | Samtycke (Art 6.1.a) — granulärt per kategori | `participant_data_sharing`-tabell. Aktivitetstidslinjen (`deltagare_tidslinje`, typ och dag, 90 dagar) följer kopplingen, inte en egen delningskategori `[bekräftas av jurist]` |
 | Anpassningsbakgrund vid arbetsplacering (`internal_adaptation_notes`) | **Arbetshypotes: uttryckligt samtycke (Art 9.2.a)** genom konsulentsamtycket (`grant_consultant_consent`), villkorat av `participant_data_sharing.share_health_data`. **Inte uppfylld i dag** — se ställningstagandet nedan | Ingen grind vid skrivning. Samtyckestexten (`consultant.consent.seesList`) nämner "anteckningar och mål som konsulenten skriver om dig" men inte hälsa, och `share_health_data` kontrolleras inte när fältet sparas |
 | Delning av deltagaruppgifter till ett namngivet företag (AG5/AG6, 2026-09-13) | **Uttryckligt samtycke per delning (Art 6.1.a)** — deltagaren svarar ja per förslag och per fält. Beviset är raden i `consent_history` (`consent_type = 'employer_share'`, `reference_id` = förslaget). Ingen generell brytare "dela med arbetsgivare" finns, med flit; återkallbart (`withdrawn`) | `respond_to_share_proposal` + guarden `guard_share_proposal_after_decision`: bara deltagaren själv kan flytta ett förslag från `pending` (fail closed även för service role). Se §1.6 |
 | Företagskontaktens egna uppgifter (namn, e-post, telefon, org.nr) | **Bedömning krävs, se AG9 avtal.** Kandidater: avtal (Art 6.1.b) när företaget tecknat avtal om kontot; annars berättigat intresse (Art 6.1.f) för inbjudan och kontakt inom konsulentens uppdrag. Org.nr är personuppgift för enskild firma, inte för aktiebolag | `organizations` (kind `arbetsgivare`), `organization_members`, `employer_places.contact_*`, `invitations.metadata` (kind `arbetsgivare`). Se §1.6 |
@@ -127,29 +129,36 @@ Hjälpa arbetssökande (särskilt långtidsarbetslösa med fysiska/psykologiska 
 | Supabase Inc. | Personuppgiftsbiträde — DB, Auth | EU (Irland) | Art 28 DPA, EU-region |
 | Vercel Inc. | Personuppgiftsbiträde — hosting, AI-functions | EU (Frankfurt fra1 från 2026-05-15) | Art 28 DPA, EU-region |
 | Vercel Blob | Filhosting | **Verifieras** — EU eller USA | Art 28 DPA + SCC om USA |
-| OpenRouter Inc. | Personuppgiftsbiträde — AI inferens | **USA** | Art 28 DPA + SCC + TIA — behöver verifieras |
+| OpenRouter Inc. | Personuppgiftsbiträde — förmedlar AI-anrop | **USA** | Art 28 DPA + SCC + TIA — behöver verifieras |
+| Amazon Bedrock (AWS), via OpenRouter | Kör språkmodellen | EU (Irland); reserv utanför EU bara för konton utan organisation | Ingår inte i något eget avtal — verifieras |
+| Perplexity, via OpenRouter | Sökmodell med webbsökning, bara konton utan organisation | **USA** | **Biträdesavtal saknas** `[bekräftas av jurist]` |
+| Resend | Mejlutskick, inklusive Tyck till-kopior | EU enligt uppsättningen, bekräftas | DPA och region verifieras |
+| GitHub | Krypterade säkerhetskopior | Väljs inte av oss | Verifieras |
+| Webbläsarens leverantör (t.ex. Google) | Taligenkänning | Okänd | Inget avtal `[bekräftas av jurist]` |
 | Sentry (Functional Software) | Personuppgiftsbiträde — error tracking | Multi-region | Lazy-loadad bakom consent (E9). EU-instans rekommenderad |
 | Arbetsförmedlingen API | Mottagare av sökning | Sverige | Public API — inga persondata utgående |
 | Bolagsverket API | Mottagare av sökning | Sverige | Public API — inga persondata utgående |
-| Google Calendar | Mottagare av kalenderhändelser | USA | OAuth, opt-in, separate consent |
-| LinkedIn | Mottagare av profilimport-data | USA | OAuth, opt-in, separate consent |
+| Google | Inloggning (valfritt) och Google Översätt (användaren slår på) | USA | Översätt: inget biträdesavtal. Kalenderintegration är inte byggd |
+| LinkedIn | Ingen integration byggd | — | — |
 
 ### 1.5 Gallringstider (retention)
 
 | Datatyp | Retention | Motivering |
 |---|---|---|
 | Aktivt konto | Tills användaren raderar | Avtal |
-| Inaktivt konto | Varning efter 18 mån, radering efter 24 mån | Storage limitation (Art 5.1.e) |
+| Inaktivt konto | Radering efter 24 mån (i drift). Varning vid 18 mån köas men **skickas inte** | Storage limitation (Art 5.1.e) |
 | AI-promptar (`ai_usage_logs`) | 90 dagar | Säkerhets-/missbruksanalys |
 | Sentry-events | 90 dagar | Vendor default |
 | Audit-loggar (`consent_history`, `data_sharing_audit`) | 5 år | Accountability (Art 5.2) |
+| Aktivitetslogg (`user_activity_log`) | 12 månader (i drift) | Dataminimering |
+| Tyck till (`tyck_till`) | Förslag 12 månader och radering med kontot — **väntar på körning** (PENDING-migration), ingen gräns i dag | Dataminimering |
 | Uppladdade bilder | Tills användaren tar bort | Avtal |
 | Dagbok/Mood-loggar | Tills användaren raderar | Avtal |
 | Intresseguidens svar och profiler | Tills användaren raderar kontot | Avtal. `interest_guide_progress`, `interest_guide_history`, `interest_results` och `user_adaptations` har alla `ON DELETE CASCADE` (verifierat mot `pg_constraint` 2026-08-21) och ingår i dataexporten, som härleder tabellistan ur `information_schema`. **Gap:** ingen väg alls att radera historikposter. `interestGuideApi.reset()` ("Gör om testet") raderar bara raden i `interest_guide_progress`; en grep över hela klienten visar **noll** raderingsanrop mot `interest_guide_history`. Enda vägen är kontoradering (Art 17, ROADMAP IG-H) |
 | Email-notiser i kö | 30 dagar | Driftsändamål |
 | Företagskontots data (`employer_share_proposals`, `employer_messages`, `employer_checkins`, `employer_profiles`, `employer_places`) | **Ingen regel skriven.** Förslag, meddelanden och avstämningar cascadar i praktiken med placeringens gallring (`retention-placements`, 2 år från `end_date`); pågående placeringar raderas aldrig, och företagsprofil/platser har ingen gallring alls | Ska in i `RETENTION-POLICY.md` — öppen rad tillagd där 2026-09-13. Samtyckesbeviset i `consent_history` följer audit-raden ovan (5 år) och överlever förslaget med flit. Se §1.6 |
 
-**Gap:** Ingen automatisk gallring implementerad. Action: cron-job i Supabase för 90-dagars `ai_usage_logs`-rotation.
+**Gallring i drift** (pg_cron, avläst 2026-12-27): AI-logg, inaktiva konton, aktivitetslogg, journal, meddelanden, placeringar, inbjudningar, notiser, inloggningsförsök. **Gap:** `employer_*`, `tyck_till` (väntar på körning) och varningsmejlet före radering av inaktivt konto.
 
 ### 1.6 Företagskonto (AG6, 2026-09-13)
 
@@ -218,7 +227,7 @@ Ja — portalens kärnändamål kräver behandling. Utan CV-byggande, hälsodata
 - AI-genererad output presenteras som "förslag" — användaren godkänner innan användning
 
 ### 2.4 Lagringsbegränsning
-Se 1.5. **Gap att åtgärda:** automatisk gallring.
+Se 1.5.
 
 ---
 
@@ -273,7 +282,7 @@ Se 1.5. **Gap att åtgärda:** automatisk gallring.
 | R4 | `data_sharing_audit`, granulärt samtycke per kategori | ✅ Implementerat |
 | R5 | Region fra1 + verifiera OpenRouter DPF + SCC + TIA | 🟡 Fra1 klar, OpenRouter att verifiera |
 | R6 | Privacy-sida, AI-policy, AI-disclosure i UI | 🟡 Sidor finns, AI Act Art 50-märkning saknas |
-| R7 | Settings-toggle "AI-funktioner PÅ/AV" | ❌ Att implementera |
+| R7 | Settings-toggle "AI-funktioner PÅ/AV" | ✅ "Pausa AI" i Inställningar, kontrolleras på servern (`profiles.ai_enabled`); organisationen kan stänga av för alla |
 | R8 | WCAG 2.1 AA-audit + tillgänglighetsredogörelse | 🟡 Delvis |
 | R9 | ToS-förbud, ingen bulk-API | ✅ Ingen bulk-API. **ToS omskrivet 2026-09-01 (AG4)** — förbudet namnger handlingarna (söka, filtrera, rangordna, jämföra), slår fast att ett företagskonto bara kan ta emot ett förslag om en namngiven person efter dennes ja, att ingen AI väljer person åt en arbetsgivare, och att AI-resultat om en person aldrig lämnas ut till en arbetsgivare. Lydelsen i `terms.noScreening.*`, vaktad av `juridiska-sidor-i18n.test.ts` |
 | R10 | OpenRouter-villkor förbjuder modellträning | 🟡 Verifieras med OpenRouter |

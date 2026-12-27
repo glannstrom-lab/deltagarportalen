@@ -1,12 +1,22 @@
 # GDPR Art 30 — Register över behandlingar
 
 **Lagkrav:** GDPR Art 30 (registerförteckning över behandlingar).
-**Datum:** 2026-09-13 (B22 företagskonto tillagd, B20 och bilaga A.1 utökade — se revisionsnoten).
+**Datum:** 2026-12-27 (GD5: B6, B14, B15, B17, B21 och biträden stämda av mot koden; B23 Tyck till och B24 röstinmatning tillagda — se revisionsnoten).
+Föregående: 2026-09-13 (B22 företagskonto tillagd, B20 och bilaga A.1 utökade),
 Föregående: 2026-09-02 (B15/Säkerhetsåtgärder rättad, DOK1 — migrationen som raden hänvisade till är
 nu körd och verifierad; se raden), 2026-08-21 (B4 och B16 rättade efter granskningen av
 Intresseguiden; dessförinnan 2026-07-27, 2026-05-15)
 **Personuppgiftsansvarig:** Glänne & Söner, enskild firma (innehavare Mikael Glännström) — beslut 2026-09-12. Organisationsnumret är innehavarens personnummer och skrivs inte i detta register; det anges i avtal vid signering.
 **Kontakt DPO:** dpo@jobin.se
+
+---
+
+## Revisionsnot 2026-12-27 (GD2–GD5)
+
+- **B17:** konsulenten ser sedan 2026-10-31 (vyn `deltagare_tidslinje`, KC12) deltagarens aktivitet; raden sa "endast användaren själv". Nya mätpunkter tillagda.
+- **B6:** AI-vägen beskriven som den är: Bedrock i Irland först, strikt EU för organisationer, Perplexity bara för konton utan organisation. Samtycket krävs tekniskt bara för fyra funktioner.
+- **B14, B15, B21:** gallringstiderna följer nu jobben som körs i databasen (avläst ur `cron.job` 2026-12-27).
+- **Nytt:** B23 (Tyck till) och B24 (röstinmatning). Resend och webbläsarens taligenkänningsleverantör i biträdeslistan.
 
 ---
 
@@ -195,12 +205,12 @@ för `RETENTION-POLICY.md`.
 | Aspekt | Värde |
 |---|---|
 | Ändamål | Generera CV-text, brev, intervjutips, karriärplaner, coachning |
-| Rättslig grund | Samtycke (Art 6.1.a) — `AiConsentGate` |
+| Rättslig grund | Samtycke (Art 6.1.a) `[bekräftas av jurist]`. **Läget i koden:** servern kräver registrerat samtycke för fyra funktioner (`vecko-reflektion`, `adaptation-recommendations`, `adaptation-conversation`, `ai-team-chat`). Övriga stoppas bara om användaren pausat AI eller organisationen stängt av den. Vilken grund som ska gälla är ett öppet beslut (ROADMAP GD1) |
 | Kategorier registrerade | Deltagare som aktiverat AI-funktioner |
 | Kategorier personuppgifter | Promptar (kan innehålla CV-data, frågor, kontext), AI-output |
-| Mottagare | OpenRouter Inc. (USA — biträde) |
-| Tredjelandsöverföring | **JA — USA**. Krav: SCC + TIA. OpenRouters DPF-status MÅSTE verifieras |
-| Gallring | `ai_usage_logs` raderas efter 90 dagar (cron) |
+| Mottagare | OpenRouter Inc. (USA), förmedlar till Amazon Bedrock i Irland (eu-west-1). För organisationskonton finns ingen reserv utanför EU; för övriga konton kan en annan leverantör användas om Bedrock inte svarar. Perplexity (USA) för sökfunktionerna, bara konton utan organisation |
+| Tredjelandsöverföring | **JA — USA** (OpenRouter, Perplexity, eventuell reservleverantör). Överföringsgrunden är inte fastställd: utkast till TIA finns (`juridik/SCC_TIA_OpenRouter.docx`), inte undertecknat `[bekräftas av jurist]` |
+| Gallring | `ai_usage_logs` 90 dagar (`retention-ai-usage-logs`). Loggen har användar-id, funktion, modell, tokens, utfall och feltext, inte prompt eller svar. Samtal med AI-teamet sparas i `ai_team_sessions` (högst 30 meddelanden per coach) tills kontot raderas |
 | Säkerhetsåtgärder | TLS, OpenRouter-villkor förbjuder modellträning på input, rate-limit, daglig token-cap |
 | Tabeller | `ai_usage_logs`, `ai_team_sessions` |
 
@@ -321,7 +331,7 @@ för `RETENTION-POLICY.md`.
 | Kategorier personuppgifter | Sparade och sökta jobb, ansökningsstatus och datum, egna anteckningar, kontaktpersoner hos arbetsgivare (namn, roll, e-post, telefon), intervjudatum, löneuppgifter, bevakningskriterier, e-postadress för aviseringar |
 | Mottagare | Tilldelad konsulent (om delning godkänd). **Resend** för utskick av jobbaviseringar |
 | Tredjelandsöverföring | `[bekräftas]` Resends region behöver verifieras — se biträdeslistan |
-| Gallring | Med konto-radering eller manuell borttagning. Arkiverade ansökningar behålls tills deltagaren raderar dem |
+| Gallring | Med konto-radering eller manuell borttagning. Jobbnotiser och e-postlogg 90 dagar (cron) |
 | Säkerhetsåtgärder | RLS per `user_id`; `job_notifications` har egen-rad-policyer och skapas av cron med service role; `email_notifications` är service-role-only |
 | Tabeller | `saved_jobs`, `application_contacts`, `application_history`, `application_reminders`, `job_alerts`, `job_notifications`, `shared_jobs`, `spontaneous_companies`, `salary_searches`, `email_notifications` |
 
@@ -335,7 +345,7 @@ för `RETENTION-POLICY.md`.
 | Kategorier personuppgifter | Journalanteckningar om deltagaren (fritext, kan innehålla känsliga uppgifter), mål med framsteg, mötesanteckningar och tider, meddelanden mellan konsulent och deltagare, placeringar hos arbetsgivare med uppföljning, konsulentens egna inställningar |
 | Mottagare | Konsulentens organisation. **Journalanteckningar visas för deltagaren själv sedan DOK1/KS4** (se nedan) — tidigare rad ("visas inte för deltagaren") var en beskrivning av UI:t, inte av RLS: `consultant_journal` saknade helt en SELECT-policy för `participant_id` |
 | Tredjelandsöverföring | **Ja indirekt** — `konsulent-rapportutkast` (B6) skickar journalanteckningar till OpenRouter/USA. Klienten skickar aldrig deltagarens namn; personen refereras som "deltagaren" och PII-sanering körs |
-| Gallring | `[bekräftas]` Förslag: 2 år efter avslutat uppdrag. Journalanteckningar kan behöva längre tid av dokumentationsskäl |
+| Gallring | Journal och anteckningar 5 år efter avslutat uppdrag (`retention-consultant-journal`), meddelanden 2 år, placeringar 2 år (cron, i drift) |
 | Säkerhetsåtgärder | **Rättat 2026-09-02 (DOK1, efter KS2).** Migrationen `supabase/migrations/20260831140000_ks_consultant_rls.sql` är **körd och verifierad mot prod** (roadmapens KS2, klar 2026-08-31; kontrollerad på nytt här 2026-09-02 med `SELECT policyname, cmd, qual FROM pg_policies WHERE tablename IN ('consultant_journal','consultant_goals','consultant_messages')` — alla fem policyer står som migrationen skrev dem). `consultant_journal` och `consultant_goals` har nu en `ALL`-policy som kräver `EXISTS` mot en **aktiv** rad i `consultant_participants`, så en konsulent vars koppling brutits av `revoke_consultant_link()` (eller av deltagaren) tappar läs- och skrivrätten omedelbart — inklusive fritextkategorin "Oro". `consultant_journal` har dessutom fått en egen SELECT-policy för deltagaren (art. 15 hade tidigare ingen teknisk väg för just den tabellen), och `consultant_messages` kräver nu samma aktiva-relation-kontroll vid INSERT. **Det raden inte får påstå: att detta "utlöser gallring".** Åtkomsten upphör — datan gör det inte. Ingen kod raderar eller arkiverar journalrader eller mål när relationen bryts (kontrollerat 2026-09-02: `grep -rl consultant_journal supabase/functions` gav noll träffar, `vercel.json` har en enda cron och den gäller jobbevakningar, och ingen databasfunktion heter något i stil med gallring/retention/purge/cleanup för dessa tabeller). Effekten är alternativ **(c)** i migrationens egen kommentar: raderna låses kvar, oläsbara för alla parter, tills vidare. Öppet produktbeslut (ej avgjort): arkivera dem åt en ny konsulent (a), radera dem (b), eller låta (c) stå som permanent policy — se migrationsfilens huvud för avvägningen |
 | Tabeller | `consultant_goals`, `consultant_goal_templates`, `consultant_journal`, `consultant_notes`, `consultant_meetings`, `consultant_messages`, `consultant_placements`, `consultant_requests`, `consultant_settings`, `consultant_consents`, `consultant_job_collections`, `consultant_dashboard_participants` (vy) |
 
@@ -357,13 +367,14 @@ för `RETENTION-POLICY.md`.
 
 | Aspekt | Värde |
 |---|---|
-| Ändamål | Visa läsförslag, spara framsteg i artiklar och övningar, visa deltagaren vad hen gjort |
-| Rättslig grund | Avtal (Art 6.1.b) |
+| Ändamål | Visa läsförslag, spara framsteg i artiklar och övningar, visa deltagaren vad hen gjort, låta den tilldelade konsulenten se att något har hänt, och mäta var i portalen folk slutar |
+| Rättslig grund | Avtal (Art 6.1.b). Mätpunkterna nedan: berättigat intresse (Art 6.1.f) `[bekräftas av jurist]` |
 | Kategorier registrerade | Deltagare |
 | Kategorier personuppgifter | Lästa och sparade artiklar med läsposition, svar på övningsfrågor (fritext, kan vara personligt), checklistor, aktivitetslogg med tidsstämplar, intervjusimulatorsessioner |
-| Mottagare | Endast användaren själv |
+| Mätpunkter i `user_activity_log` | Nedladdat CV, att en jobbsökning gjorts, skapad jobbevakning, klick på nästa steg, och besök (högst en gång per dygn). **Inga söksträngar** |
+| Mottagare | Användaren själv. **Tilldelad konsulent** ser genom vyn `deltagare_tidslinje` (migration `20261021b_kc12_tidslinje.sql`) typ, dag, antal och senaste tid för fem slags händelser (CV ändrat, jobb sparat, jobb sökt, artikel läst, intervjuövning klar) och bekräftad plan, högst 90 dagar bakåt. Aldrig titlar eller beskrivningar, aldrig mående eller dagbok, inte mätpunkterna ovan. Åtkomsten upphör när kopplingen tas bort |
 | Tredjelandsöverföring | **Ja indirekt** för intervjusimulatorn (B6) — frågor och svar skickas till OpenRouter/USA för feedback och sammanfattning. **Ljudinspelningar lagras inte** i molnet; de laddas ner lokalt på deltagarens enhet |
-| Gallring | `[bekräftas]` Förslag: aktivitetslogg 12 månader, övrigt med konto-radering |
+| Gallring | Aktivitetsloggen (`user_activity_log`, `user_activities`) 12 månader (`retention-activity-logs`, i drift). Övrigt med konto-radering |
 | Säkerhetsåtgärder | RLS per `user_id`. Innehållstabellerna (`articles`, `exercises` m.fl.) innehåller inga persondata |
 | Tabeller | `article_reading_progress`, `article_bookmarks`, `article_checklists`, `exercise_answers`, `learning_activities`, `user_learning_paths`, `user_activity_log`, `user_activities`, `interview_sessions` |
 
@@ -429,7 +440,7 @@ för `RETENTION-POLICY.md`.
 | Kategorier personuppgifter | User-ID, IP-adress, tidsstämplar, inloggningsförsök, ratelimit-nycklar, mottagaradresser och innehåll i utskickade mejl, exportbegäranden, administratörsåtgärder, ändringsspår på datadelning |
 | Mottagare | Endast intern administration |
 | Tredjelandsöverföring | Nej |
-| Gallring | `[bekräftas]` Förslag: `login_attempts` och `rate_limits` 30 dagar, `email_notifications`/`email_queue` 90 dagar, revisionsloggar 5 år (jfr B9) |
+| Gallring | `login_attempts` 30 dagar, `email_notifications` 90 dagar, skickad `email_queue` 90 dagar, samtyckes-, delnings- och adminloggar 5 år, `rate_limits` städas varje timme (alla cron, i drift) |
 | Säkerhetsåtgärder | `email_notifications`, `email_queue`, `rate_limits` är service-role-only (RLS på, noll policyer, `REVOKE` från anon och authenticated) — de saknar `user_id` och kan inte scopas per användare |
 | Tabeller | `audit_logs`, `admin_audit_log`, `login_attempts`, `rate_limits`, `data_export_logs`, `data_sharing_audit`, `email_notifications`, `email_queue`, `user_sessions`, `notifications`, `user_notifications` |
 
@@ -447,6 +458,33 @@ för `RETENTION-POLICY.md`.
 | Gallring | **Ingen regel skriven för `employer_*`.** I praktiken cascadar förslag (från placeringen), meddelanden (från förslaget) och avstämningar (från placeringen) med `retention-placements` (2 år från `end_date`); pågående placeringar raderas aldrig, och `employer_profiles`/`employer_places` har ingen gallring. **Ska in i `RETENTION-POLICY.md`** — öppen rad tillagd 2026-09-13. Samtyckesbeviset i `consent_history` följer B9 (5 år) och överlever förslaget (ingen FK, med flit) |
 | Säkerhetsåtgärder | RLS på alla fyra nya tabeller (12 policyer, verifierat enligt migrationens verifieringsblock); företaget läser bara två vyer med `auth.uid()`-filter på medlemskap i mottagarföretaget; alla `show_*` `DEFAULT false` (opt-in); `guard_share_proposal_after_decision` låser fälten efter beslut och släpper bara deltagaren själv från `pending` (fail closed även för service role); INSTEAD OF-triggers i stället för anropbara SECURITY DEFINER-funktioner (`lint:grants`-taket står); demokonton kan inte bjuda in; ToS-förbud `terms.noScreening.*` (AG4) vaktat av `juridiska-sidor-i18n.test.ts` |
 | Tabeller | `organizations` (kind `arbetsgivare`), `organization_members` (role `arbetsgivare`), `employer_share_proposals` (AG5, + `employer_response`/`employer_message`/`employer_responded_at`), `employer_profiles`, `employer_places`, `employer_checkins`, `employer_messages`; vyer `employer_proposals`, `employer_placements`, `employer_invitations`; `invitations.metadata.kind = 'arbetsgivare'` (B20); `consent_history.reference_id` (B9); `consultant_work_placements.place_id`/`company_account_id` (B15); `spontaneous_companies.company_account_id` (B14, krok — används inte än) |
+
+### B23: Tyck till (idéer och felrapporter)
+
+| Aspekt | Värde |
+|---|---|
+| Ändamål | Ta emot idéer och felrapporter och kunna svara |
+| Rättslig grund | Berättigat intresse (Art 6.1.f) `[bekräftas av jurist]` |
+| Kategorier registrerade | Inloggade användare — och personer som nämns i fritexten |
+| Kategorier personuppgifter | User-ID, fritext (upp till 4 000 tecken; formuläret ber användaren att inte skriva hälsouppgifter eller uppgifter om andra), sida, roll, språk, webbläsare, senaste tekniska fel, om vi får höra av oss |
+| Mottagare | Superadmin i portalen. **Resend** skickar en kopia till supportbrevlådan |
+| Tredjelandsöverföring | Se Resend i biträdeslistan |
+| Gallring | **VÄNTAR PÅ KÖRNING** — `PENDING_20261227_gd4_tyck_till_gallring.sql` föreslår 12 månader och radering med kontot. Tills den körts finns ingen tidsgräns, och vid kontoradering tas bara kopplingen bort, inte texten. Mejlkopian gallras för hand |
+| Säkerhetsåtgärder | Skrivs bara av servern efter verifierad inloggning; personnummer maskeras; bara SUPERADMIN läser (RLS) |
+| Tabeller | `tyck_till` |
+
+### B24: Röstinmatning (webbläsarens taligenkänning)
+
+| Aspekt | Värde |
+|---|---|
+| Ändamål | Låta användaren tala in text eller söka med rösten |
+| Rättslig grund | Avtal (Art 6.1.b), startas av användaren `[bekräftas av jurist]` |
+| Kategorier registrerade | Användare som trycker på en mikrofonknapp |
+| Kategorier personuppgifter | Ljudet av det som sägs och den text det blir |
+| Mottagare | Webbläsarens leverantör (i Chrome Google). Jobin tar inte emot eller sparar ljudet |
+| Tredjelandsöverföring | Sannolikt, beroende på webbläsare. Vi har inget avtal med leverantören `[bekräftas av jurist]` |
+| Gallring | Jobin sparar inget ljud. Texten följer det fält den hamnar i |
+| Säkerhetsåtgärder | Upplysning vid varje mikrofonknapp före användning |
 
 ---
 
@@ -474,12 +512,13 @@ för `RETENTION-POLICY.md`.
 | **B14 Jobbsökning** | `saved_jobs`, `application_contacts`, `application_history`, `application_reminders`, `job_alerts`, `job_notifications`, `shared_jobs`, `spontaneous_companies`, `salary_searches`, `email_notifications` | 10 |
 | **B15 Konsulentdokumentation** | 12 `consultant_*`-tabeller | 12 |
 | **B16 Karriär/kompetens** | 17 tabeller (se B16) | 17 |
-| **B17 Lärande** | `article_reading_progress`, `article_bookmarks`, `article_checklists`, `exercise_answers`, `learning_activities`, `user_learning_paths`, `user_activity_log`, `user_activities`, `interview_sessions` | 9 |
+| **B17 Lärande** | `article_reading_progress`, `article_bookmarks`, `article_checklists`, `exercise_answers`, `learning_activities`, `user_learning_paths`, `user_activity_log`, `user_activities`, `interview_sessions` (+ vyn `deltagare_tidslinje`) | 9 |
 | **B18 Inställningar** | `user_preferences`, `dashboard_preferences`, `notification_settings`, `user_drafts`, `unified_profiles`, `profile_documents`, `profile_skills`, `profile_history` | 8 |
 | **B19 Nätverk** | `network_contacts`, `networking_events`, `profile_shares`, `shared_resources` | 4 |
 | **B20 Inbjudningar** | `invitations` | 1 |
 | **B21 Driftloggar** | `audit_logs`, `login_attempts`, `rate_limits`, `data_export_logs`, `user_sessions`, `notifications`, `user_notifications`, `email_queue` | 8 |
 | **B22 Företagskonto** (2026-09-13) | `organizations`, `organization_members`, `employer_share_proposals`, `employer_profiles`, `employer_places`, `employer_checkins`, `employer_messages` (+ vyerna `employer_proposals`, `employer_placements`, `employer_invitations`) | 7 |
+| **B23 Tyck till** (2026-12-27) | `tyck_till` | 1 |
 
 ### A.2 Innehållstabeller — inga personuppgifter
 
@@ -544,12 +583,15 @@ innehåller data utom där annat anges.
 | Vercel Inc. | Hosting, serverless functions | DPA på vercel.com | EU/Frankfurt (efter 2026-05-15) | OK |
 | Vercel Blob | Filhosting | Del av Vercel-DPA | **Verifieras** | Manuell check |
 | Vercel Web Analytics | Besöksstatistik (sidvisningar), sedan 2026-10-19 | Del av Vercel-DPA | Cookiefri; besökar-hash kastas efter 24 h, ingen IP sparas. Appen skickar bara tvättad sidväg (`lib/besoksstatistik.ts`) | OK |
-| OpenRouter Inc. | AI inferens | **Verifieras** | USA | SCC + TIA krävs |
-| Perplexity AI Inc. (via OpenRouter, modell `perplexity/sonar`) | Sökmodell i `ai-career-assistant`, `ai-company-search`, `ai-company-analysis`, `ai-commute-planner` (+ `ai-industry-radar` utan aktiv anropare) — gör en **webbsökning** på inmatad text; commute-planner skickar användarens adress | **Saknas** — omfattas inte av OpenRouters DPA per automatik, verifieras | USA | Tillagd 2026-09-12 (BL7). Står i integritetspolicyn sedan samma dag. Beslut Mikael: behåll med DPA/SCC, eller stäng av för organisationskonton |
+| OpenRouter Inc. | Förmedlar AI-anrop | **Verifieras** | USA | SCC + TIA krävs; TIA-utkast ej undertecknat |
+| Amazon Bedrock (AWS), via OpenRouter | Kör språkmodellen | Ingår inte i något eget avtal — verifieras | Irland (eu-west-1) | Enda leverantör för organisationskonton |
+| Perplexity AI Inc. (via OpenRouter, modell `perplexity/sonar`) | Sökmodell i `ai-career-assistant`, `ai-company-search`, `ai-company-analysis`, `ai-commute-planner` (+ `ai-industry-radar` utan aktiv anropare) — gör en **webbsökning** på inmatad text; commute-planner skickar användarens adress | **Saknas** | USA | Bara konton utan organisation sedan 2026-09-12 (PX1). Står i integritetspolicyn och AI-policyn |
 | Functional Software (Sentry) | Error tracking | DPA på sentry.io | Multi-region | EU-instans rekommenderad |
 | ~~LinkedIn Inc.~~ | ~~OAuth + profilimport~~ | — | — | **Utgår 2026-07-27:** ingen LinkedIn-import är implementerad. Ska in igen först när en faktiskt byggs |
-| Google LLC | OAuth + Calendar | DPA via Google | USA | Opt-in, SCC krävs |
-| **Resend** | Utskick av jobbaviseringar och inbjudningsmejl (B20, B22) | **Verifieras** | EU enligt DE1-uppsättningen 2026-09-12 — **bekräftas i kontot** | Används på riktigt i `client/api/job-alerts.js` via `RESEND_API_KEY`. Efter H2 (2026-07-27) finns kedjan i databasen; utskick sker när A6:s cron aktiveras. **DPA + region måste vara klara innan cron slås på.** Sedan DE1 (2026-09-12) skickar även `send-invite-email` via Resend — deltagarinbjudningar och, från 2026-09-13, inbjudningar till företagskontakter (B22) |
+| Google LLC | Inloggning med Google (valfritt); Google Översätt (användaren slår på det själv) | Inloggning: Googles villkor; Översätt: **inget biträdesavtal** | USA | Kalenderintegration är inte byggd |
+| **Resend** | Utskick av inbjudningar, påminnelser, aktivitetsmejl, jobbaviseringar och Tyck till-kopior | **Verifieras** | EU enligt uppsättningen 2026-09-12 — **bekräftas i kontot** | Används i `client/api/` (`job-alerts.js`, `pass-paminnelse.js`, `aktivitet-mejl.js`, `tyck-till.js`) och `send-invite-email`. Står i integritetspolicyn sedan GD2 |
+| Webbläsarens leverantör (t.ex. Google för Chrome) | Taligenkänning när användaren talar in text | **Inget avtal** | Okänd | Se B24 `[bekräftas av jurist]` |
+| GitHub | Krypterad nattlig säkerhetskopia | **Verifieras** | Väljs inte av oss | Innehållet är krypterat (AES-256-GCM) |
 
 ---
 

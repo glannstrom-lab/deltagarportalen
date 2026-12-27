@@ -1,8 +1,8 @@
 import { lazy, Suspense, useEffect } from 'react'
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuthStore } from './stores/authStore'
 import { useAuthInit } from './hooks/useAuthInit'
-import { medReturnTo, safeReturnTo } from './lib/returnTo'
+import { medReturnTo, safeReturnTo, taSparatMal } from './lib/returnTo'
 import { RouteErrorBoundary, RouteLoadingFallback } from './components/RouteErrorBoundary'
 import { Loader2 } from '@/components/ui/icons'
 
@@ -134,6 +134,23 @@ export function useMinnsInloggning(): void {
   useEffect(() => {
     if (isAuthenticated) markeraInloggning()
   }, [isAuthenticated])
+}
+
+/**
+ * TT1: efter Google (eller en bekräftad e-postadress) går hon dit hon var på väg.
+ * Först när villkoren är godkända — samtyckessteget ligger i skalet och får
+ * aldrig hoppas förbi. Målet hämtas en gång och raderas.
+ */
+// eslint-disable-next-line react-refresh/only-export-components -- hook testas direkt
+export function useGaTillSparatMal(): void {
+  const { isAuthenticated, isLoading, profile } = useAuthStore()
+  const navigate = useNavigate()
+  useEffect(() => {
+    if (isLoading || !isAuthenticated || !profile) return
+    if (saknadeGrundsamtycken(profile).length > 0) return
+    const mal = taSparatMal(profile.id)
+    if (mal) navigate(mal, { replace: true })
+  }, [isAuthenticated, isLoading, profile, navigate])
 }
 
 /**
@@ -334,6 +351,7 @@ function App() {
   const { isLoading } = useAuthInit()
 
   useMinnsInloggning()
+  useGaTillSparatMal()
   const profilForSamtycke = useAuthStore((state) => state.profile)
 
   // Show loading screen while auth initializes

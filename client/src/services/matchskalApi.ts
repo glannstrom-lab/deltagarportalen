@@ -12,6 +12,7 @@
 
 import { callAI } from '@/services/aiApi'
 import { cvApi } from '@/services/cvApi'
+import { aiSvarsSprak } from '@/services/sprakStodApi'
 import { skillNamn } from '@/utils/skillText'
 import { annonsCacheNyckel, ANNONS_MAX_TECKEN, type AnnonsUnderlag } from '@/services/ansokanAiApi'
 import type { CVData } from '@/types/cv'
@@ -65,7 +66,7 @@ function hash(text: string): string {
   return (h >>> 0).toString(36)
 }
 
-/** Cache per annons och CV-version, bara minnet i webbläsaren (som AIX1). */
+/** Cache per språk, annons och CV-version, bara minnet i webbläsaren (som AIX1). */
 const cache = new Map<string, MatchSkal[]>()
 const pagaende = new Map<string, Promise<MatchSkal[]>>()
 
@@ -75,8 +76,8 @@ export function rensaMatchskalCache(): void {
   pagaende.clear()
 }
 
-function cacheNyckel(a: Pick<AnnonsUnderlag, 'id' | 'text'>, cvText: string): string {
-  return `${annonsCacheNyckel(a)}|${hash(cvText)}`
+function cacheNyckel(a: Pick<AnnonsUnderlag, 'id' | 'text'>, cvText: string, sprak: string): string {
+  return `${sprak}|${annonsCacheNyckel(a)}|${hash(cvText)}`
 }
 
 function arSkal(v: unknown): v is MatchSkal[] {
@@ -95,7 +96,8 @@ export async function hamtaMatchskal(a: AnnonsUnderlag): Promise<Matchskal> {
   const cvText = byggCvUnderlag(await cvApi.getCV())
   if (cvText.length < CV_MIN_TECKEN) return { inteCv: true }
 
-  const nyckel = cacheNyckel({ id: a.id, text }, cvText)
+  const sprak = aiSvarsSprak()
+  const nyckel = cacheNyckel({ id: a.id, text }, cvText, sprak)
   const finns = cache.get(nyckel)
   if (finns) return { skal: finns }
   const pagar = pagaende.get(nyckel)
@@ -107,6 +109,7 @@ export async function hamtaMatchskal(a: AnnonsUnderlag): Promise<Matchskal> {
       cvText,
       titel: a.titel ?? '',
       foretag: a.foretag ?? '',
+      sprak,
     })
     const m = (svar as { matchning?: { skal?: unknown } }).matchning
     if (!m || !arSkal(m.skal)) throw new Error('Svaret gick inte att läsa. Försök igen om en stund.')

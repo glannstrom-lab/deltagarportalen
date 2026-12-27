@@ -533,6 +533,93 @@ export function createTokenCapResponse(cap: TokenCapResult, origin: string | nul
 }
 
 // ============================================================
+// PII-maskering före modellen (KU2, 2026-12-27)
+// ============================================================
+// B2B-sidorna och säkerhetssidan lovar att personnummer, e-post och telefon
+// maskeras för alla konton. Det gällde bara `/api/ai`; de fem edge-funktionerna
+// skickade fritext orörd till modellen (och till Perplexity, som söker på
+// webben). Mönstren är PORTERADE från `stripPii` i client/api/ai.js — ändras
+// ett regex där, ändra det här. Paritet vaktas av
+// client/src/test/edge-ai-pii.test.ts, som jämför de två på samma indata.
+//
+// Anropas på HELA request-kroppen till modellen (`maskeraAllt({...})`), så att
+// ett nytt fält i en prompt inte kan smita förbi. Svaret från modellen rörs inte.
+
+/** Publika myndighetsnummer som släpps igenom — samma lista som i api/ai.js. */
+const PUBLIKA_NUMMER = new Set(['0771416416', '0771524524', '0771567567', '1177', '112', '11414'])
+const aerPubliktNummer = (match: string) => PUBLIKA_NUMMER.has(match.replace(/\D/g, ''))
+
+function luhnCheck(digits: string): boolean {
+  let sum = 0
+  let shouldDouble = false
+  for (let i = digits.length - 1; i >= 0; i--) {
+    let d = parseInt(digits[i], 10)
+    if (shouldDouble) {
+      d *= 2
+      if (d > 9) d -= 9
+    }
+    sum += d
+    shouldDouble = !shouldDouble
+  }
+  return sum % 10 === 0
+}
+
+/** Maskerar PII i en sträng. Ordningen är medveten: IBAN före bankkonto. */
+export function maskeraPii(text: string): string {
+  if (!text) return text
+  let out = text
+
+  // Personnummer/samordningsnummer, med och utan sekel och bindestreck.
+  out = out.replace(
+    /\b(?:19|20)?\d{2}(?:0[1-9]|1[0-2])(?:[0-2][0-9]|3[01]|[6-8][0-9]|9[01])\s*[-+]?\s*\d{4}\b/g,
+    '[BORTTAGET-PERSONNUMMER]',
+  )
+
+  // Kreditkort (Luhn-verifierat).
+  out = out.replace(/\b(?:\d[ -]?){12,18}\d\b/g, (match) => {
+    const digits = match.replace(/\D/g, '')
+    return digits.length >= 13 && digits.length <= 19 && luhnCheck(digits)
+      ? '[BORTTAGET-KORTNUMMER]'
+      : match
+  })
+
+  // IBAN (svensk).
+  out = out.replace(/\bSE\d{2}\s?\d{4}\s?\d{4}\s?\d{4}\s?\d{4}\s?\d{4}\b/gi, '[BORTTAGET-IBAN]')
+
+  // Bankkonto, PlusGiro, BankGiro.
+  out = out.replace(/\b\d{4,5}[\s-]\d{3,4}[\s-]\d{3,4}(?:[\s-]\d{1,4})?\b/g, (match) => {
+    const digits = match.replace(/\D/g, '')
+    if (aerPubliktNummer(match)) return match
+    return digits.length >= 10 && digits.length <= 16 ? '[BORTTAGET-BANKKONTO]' : match
+  })
+
+  // E-post.
+  out = out.replace(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, '[BORTTAGET-EPOST]')
+
+  // Telefon, även +46 och 0046 mitt i en mening. Samma mönster som i api/ai.js.
+  out = out.replace(/(?:(?<![\w+])\+46[-\s]?|\b0046[-\s]?|\b0)(?:\d[-\s]?){8,11}\b/g, (match) =>
+    aerPubliktNummer(match) ? match : '[BORTTAGET-TELEFON]',
+  )
+
+  return out
+}
+
+/**
+ * Maskerar varje sträng i ett värde, rekursivt. Tal, booleans och struktur
+ * lämnas som de är; objektnycklar rörs inte.
+ */
+export function maskeraAllt<T>(varde: T, djup = 0): T {
+  if (typeof varde === 'string') return maskeraPii(varde) as T
+  if (!varde || typeof varde !== 'object') return varde
+  // Djupare än så finns inte i en request-kropp. Hellre tomt än omaskerat.
+  if (djup > 20) return null as T
+  if (Array.isArray(varde)) return varde.map((v) => maskeraAllt(v, djup + 1)) as T
+  return Object.fromEntries(
+    Object.entries(varde as Record<string, unknown>).map(([k, v]) => [k, maskeraAllt(v, djup + 1)]),
+  ) as T
+}
+
+// ============================================================
 // Indatasanering före prompt
 // ============================================================
 // Motsvarar `sanitizeInput` i `client/api/ai.js`: kapa längd, ta bort
@@ -573,4 +660,6 @@ export default {
   createAiErrorResponse,
   sanitizeForPrompt,
   clampInt,
+  maskeraPii,
+  maskeraAllt,
 }

@@ -9,8 +9,8 @@
 
 const { createClient } = require('@supabase/supabase-js');
 const { getRateLimitClient } = require('./_utils/rate-limit-client.js');
-const { medFelrapport } = require('./_utils/sentry.js');
-const { arReserveradAdress } = require('./_utils/mejlutfall.js');
+const { medFelrapport, skickaHandelse } = require('./_utils/sentry.js');
+const { avgorSvar, arReserveradAdress } = require('./_utils/mejlutfall.js');
 
 // Service-klient: används för cron-jobb och för operationer som kräver
 // service-role (skriva till email_notifications, läsa profiles utan RLS).
@@ -499,12 +499,17 @@ async function searchJobs(params) {
 // deltagaren. Saknas adressen är det nu ett fel som syns: handlern svarar
 // 500 (se `saknarAvsandare`), och skulle vi ändå hamna här markeras mejlet
 // 'failed' i stället för att gå till sandlådan.
+//
+// DV2 (2026-12-27): svaret säger vad som hände, så att körningen kan räkna:
+// 'skickat', 'misslyckat' (även 'pending' utan nyckel — inget når mottagaren)
+// eller 'reserverat' (demoadress, varken skickat eller fel).
+/** @returns {Promise<'skickat' | 'misslyckat' | 'reserverat'>} */
 async function sendEmail(to, subject, html, text) {
   // 2026-09-29: demo-/testkonton ligger på reserverade domäner (@example.com,
   // .test …) som aldrig kan ta emot post. Resend svarar 422 och mejlet loggades
   // som `failed`. Överhoppat, inte fel — samma regel som pass-paminnelse och
   // aktivitet-mejl. Vaktat av src/test/api-job-alerts-reserverade-domaner.test.ts.
-  if (arReserveradAdress(to)) return true;
+  if (arReserveradAdress(to)) return 'reserverat';
 
   const resendApiKey = process.env.RESEND_API_KEY;
   const emailFrom = process.env.EMAIL_FROM;
@@ -536,29 +541,20 @@ async function sendEmail(to, subject, html, text) {
     console.warn('[job-alerts] RESEND_API_KEY saknas — mejl köas som pending utan leverans');
   }
 
-  // Logga alltid mejlet i databasen (leveransspårning + fallback-kö)
-  try {
-    await supabase.from('email_notifications').insert({
-      recipient: to,
-      subject,
-      body_html: html,
-      body_text: text,
-      status,
-      created_at: new Date().toISOString()
-    });
-    return status !== 'failed';
-  } catch (error) {
-    // Loggningen misslyckades — mejlet kan mycket väl ha gått iväg ändå.
-    // Den gamla fallbacken här skrev till `user_notifications`, en tabell som
-    // ingen levande kodväg läser (`notificationsService.ts` och
-    // `NotificationsCenter.tsx` är onåbara från main.tsx), och den utelämnade
-    // dessutom `user_id` — raden hade inte kunnat kopplas till någon användare
-    // även om någon läst tabellen. En fallback som ingen kan se är inte en
-    // fallback. Portalnotisen skapas i stället på lyckovägen, se
-    // skapaPortalnotis().
-    console.error('Error storing email notification:', error);
-    return false;
-  }
+  // Logga alltid mejlet i databasen (leveransspårning). Går loggningen fel
+  // ändrar det inte utfallet: mejlet har gått iväg, eller inte, redan innan.
+  // supabase-js kastar inte vid databasfel, det svarar med `{ error }`.
+  const { error: loggfel } = await supabase.from('email_notifications').insert({
+    recipient: to,
+    subject,
+    body_html: html,
+    body_text: text,
+    status,
+    created_at: new Date().toISOString()
+  });
+  if (loggfel) console.error('Error storing email notification:', loggfel.message);
+
+  return status === 'sent' ? 'skickat' : 'misslyckat';
 }
 
 /**
@@ -690,8 +686,50 @@ function tolkaMejlbrytare(rad) {
   return rad?.email_notifications !== false;
 }
 
+/** Ett läsfel är inte "inget att göra". */
+function lasfel(vad, error) {
+  return new Error(`Kunde inte läsa ${vad}: ${error.message}`);
+}
+
+const DYGN = 24 * 60 * 60 * 1000;
+
+/**
+ * Vilket fönster AF ska frågas om, och om mejl ska gå ut i den här körningen.
+ *
+ * `last_checked_at` styr både mejlet och portalnotisen, och det finns ingen
+ * egen kolumn för "senast mejlad". Därför flyttas den bara fram när inget mejl
+ * är skyldigt (DV2, 2026-12-27):
+ *   - dagligen: fram efter lyckat utskick, kvar när utskicket föll
+ *   - veckovis: kvar mellan mejlen, så att den i praktiken är "senast mejlad".
+ *     Har det gått mer än en vecka har måndagsmejlet fallit, och det skickas
+ *     nästa körning.
+ * Portalnotisen dubbleras ändå inte: den räknar bara jobb som inte redan finns
+ * i `job_notifications`.
+ *
+ * @param {{ last_checked_at?: string | null, notification_frequency?: string | null }} alert
+ * @param {boolean} villMejla - adress finns, brytaren på, frekvensen inte 'none'
+ * @param {Date} nu
+ */
+function planeraBevakning(alert, villMejla, nu) {
+  const vecka = alert.notification_frequency === 'weekly';
+  const senast = alert.last_checked_at ? new Date(alert.last_checked_at) : null;
+  const alder = senast ? nu.getTime() - senast.getTime() : 0;
+  const forsenat = vecka && alder > 7.5 * DYGN;
+  const mejlaNu = villMejla && (shouldEmailToday(alert.notification_frequency, nu) || forsenat);
+
+  let fran = senast || new Date(nu.getTime() - DYGN);
+  // Har något annat flyttat tidsstämpeln sedan förra mejlet (ny bevakning,
+  // "Sök nu" i portalen) får måndagsmejlet ändå hela veckan. Gränsen 5,5 dygn
+  // gör att ett sent mejl (tisdag) inte skickas en gång till veckan efter.
+  if (vecka && mejlaNu && alder < 5.5 * DYGN) fran = new Date(nu.getTime() - 7 * DYGN);
+
+  return { fran: fran.toISOString(), mejlaNu, vantar: villMejla && vecka && !mejlaNu };
+}
+
 // Check alerts for a specific user
 async function checkUserAlerts(userId) {
+  const utfall = { checked: 0, newJobs: 0, afFel: 0, skickade: 0, fel: 0, ejMarkerade: 0, lasfel: 0 };
+
   // Get user's active alerts
   const { data: alerts, error: alertsError } = await supabase
     .from('job_alerts')
@@ -699,16 +737,18 @@ async function checkUserAlerts(userId) {
     .eq('user_id', userId)
     .eq('is_active', true);
 
-  if (alertsError || !alerts?.length) {
-    return { checked: 0, newJobs: 0, afFel: 0 };
-  }
+  if (alertsError) throw lasfel('bevakningarna', alertsError);
+  if (!alerts?.length) return utfall;
+  utfall.checked = alerts.length;
 
-  // Get user email
-  const { data: profile } = await supabase
+  // Get user email. `maybeSingle`: en saknad profil är inget läsfel, men ett
+  // fel får inte bli "ingen adress" — då flyttas fönstret utan mejl.
+  const { data: profile, error: profileError } = await supabase
     .from('profiles')
     .select('email')
     .eq('id', userId)
-    .single();
+    .maybeSingle();
+  if (profileError) throw lasfel('profilen', profileError);
 
   const userEmail = profile?.email;
 
@@ -718,13 +758,11 @@ async function checkUserAlerts(userId) {
   // ingenting. Samma felklass som AI-brytaren i A23: en grind som finns i
   // gränssnittet men inte gäller.
   const skickaMejl = await mejlArPaslaget(userId);
-  let totalNewJobs = 0;
-  let afFel = 0;
   const nu = new Date();
 
   for (const alert of alerts) {
-    // Search for new jobs since last check
-    const lastChecked = alert.last_checked_at || new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const villMejla = Boolean(userEmail) && skickaMejl && alert.notification_frequency !== 'none';
+    const plan = planeraBevakning(alert, villMejla, nu);
 
     const result = await searchJobs({
       query: alert.query,
@@ -732,14 +770,14 @@ async function checkUserAlerts(userId) {
       municipality: alert.municipality,
       remote: alert.remote,
       employmentType: alert.employment_type,
-      publishedAfter: lastChecked,
+      publishedAfter: plan.fran,
       limit: 50
     });
 
     // AF svarade inte: rör INTE last_checked_at. Nästa körning frågar då
     // efter samma fönster igen i stället för att hoppa över avbrottet.
     if (result === null) {
-      afFel++;
+      utfall.afFel++;
       continue;
     }
 
@@ -752,82 +790,83 @@ async function checkUserAlerts(userId) {
      *   workplace_address?: { municipality?: string }, publication_date?: string }} AfJobb */
     const newJobs = filtreraAnstallningstyp(/** @type {{ hits?: AfJobb[] }} */ (result).hits || [], alert.employment_type);
 
-    if (newJobs.length > 0) {
-      totalNewJobs += newJobs.length;
-
-      // Update alert with new job count
-      await supabase
-        .from('job_alerts')
-        .update({
-          new_jobs_count: newJobs.length,
-          last_checked_at: new Date().toISOString()
-        })
-        .eq('id', alert.id);
-
-      // Store notifications
-      // job_id, job_title och employer är NOT NULL i prod. En annons utan
-      // arbetsgivarnamn (AF har sådana) fick förr hela upsert:en att avvisas,
-      // och felet lästes aldrig — annonsen föll bort tyst. Nu reservvärde för
-      // titel/arbetsgivare, överhopp utan id, och felet loggas.
-      for (const job of newJobs.slice(0, 10)) {
-        if (!job.id) continue;
-        const { error: notisFel } = await supabase.from('job_notifications').upsert({
-          alert_id: alert.id,
-          user_id: userId,
-          job_id: job.id,
-          job_title: job.headline || 'Jobb utan rubrik',
-          employer: job.employer?.name || 'Arbetsgivare ej angiven',
-          location: job.workplace_address?.municipality,
-          publication_date: job.publication_date,
-          read: false,
-          created_at: new Date().toISOString()
-        }, { onConflict: 'alert_id,job_id' });
-        if (notisFel) console.error('[job-alerts] Kunde inte spara jobbnotis:', notisFel.message);
+    // Vilka av träffarna har portalen redan berättat om? Ett kvarhållet
+    // fönster lämnar tillbaka dem igen, och de ska inte notifieras två gånger.
+    const medId = newJobs.filter((j) => j.id);
+    let osedda = medId;
+    if (medId.length > 0) {
+      const { data: kanda, error: kandaFel } = await supabase
+        .from('job_notifications')
+        .select('job_id')
+        .eq('alert_id', alert.id)
+        .in('job_id', medId.map((j) => j.id));
+      if (kandaFel) {
+        console.error('[job-alerts] Kunde inte läsa jobbnotiserna:', kandaFel.message);
+        utfall.lasfel++;
+        continue;
       }
-
-      // Notisen på klockan i toppnaven. Den lyder INTE under shouldEmailToday()
-      // — frekvensen styr mejl, inte vad portalen visar när man är inne i den.
-      // `none` betyder "mejla mig inte", inte "dölj att det finns nya jobb".
-      await skapaPortalnotis(userId, alert, newJobs.length);
-    } else {
-      // Just update last checked time
-      await supabase
-        .from('job_alerts')
-        .update({ last_checked_at: new Date().toISOString() })
-        .eq('id', alert.id);
+      const sedda = new Set((kanda || []).map((r) => r.job_id));
+      osedda = medId.filter((j) => !sedda.has(j.id));
     }
 
-    // Mejlet — men bara om huvudbrytaren är på OCH bevakningens frekvens säger
-    // att den ska levereras i dag. Se mejlArPaslaget() och shouldEmailToday().
-    if (!userEmail || !skickaMejl || !shouldEmailToday(alert.notification_frequency, nu)) continue;
-
-    // 2026-09-24: en VECKObevakning mejlade bara måndagens nya jobb. Cron kör
-    // dagligen och flyttar fram `last_checked_at` varje dygn, så "nya sedan
-    // förra kontrollen" är på måndagen bara de senaste 24 timmarna — tisdag
-    // till söndag föll aldrig med i något mejl. Veckomejlet frågar därför AF
-    // om hela veckan. Svarar AF inte på den frågan faller vi tillbaka på
-    // dygnets träffar hellre än att tiga. Vaktat av
-    // src/test/api-job-alerts-sokparametrar.test.ts.
-    let mejlJobb = newJobs;
-    if (alert.notification_frequency === 'weekly') {
-      const veckan = await searchJobs({
-        query: alert.query,
-        region: alert.region,
-        municipality: alert.municipality,
-        remote: alert.remote,
-        employmentType: alert.employment_type,
-        publishedAfter: new Date(nu.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString(),
-        limit: 50
-      });
-      if (veckan !== null) mejlJobb = filtreraAnstallningstyp(/** @type {{ hits?: AfJobb[] }} */ (veckan).hits || [], alert.employment_type);
+    // Store notifications
+    // job_id, job_title och employer är NOT NULL i prod. En annons utan
+    // arbetsgivarnamn (AF har sådana) fick förr hela upsert:en att avvisas,
+    // och felet lästes aldrig — annonsen föll bort tyst. Nu reservvärde för
+    // titel/arbetsgivare, överhopp utan id, och felet loggas.
+    for (const job of osedda) {
+      const { error: notisFel } = await supabase.from('job_notifications').upsert({
+        alert_id: alert.id,
+        user_id: userId,
+        job_id: job.id,
+        job_title: job.headline || 'Jobb utan rubrik',
+        employer: job.employer?.name || 'Arbetsgivare ej angiven',
+        location: job.workplace_address?.municipality,
+        publication_date: job.publication_date,
+        read: false,
+        created_at: new Date().toISOString()
+      }, { onConflict: 'alert_id,job_id' });
+      if (notisFel) console.error('[job-alerts] Kunde inte spara jobbnotis:', notisFel.message);
     }
-    if (mejlJobb.length > 0) {
-      const template = templates.newJobsAlert(alert.name, mejlJobb, userEmail);
-      await sendEmail(userEmail, template.subject, template.html, template.text);
+
+    // Notisen på klockan i toppnaven. Den lyder INTE under shouldEmailToday()
+    // — frekvensen styr mejl, inte vad portalen visar när man är inne i den.
+    // `none` betyder "mejla mig inte", inte "dölj att det finns nya jobb".
+    if (osedda.length > 0) {
+      utfall.newJobs += osedda.length;
+      await skapaPortalnotis(userId, alert, osedda.length);
+    }
+
+    // Mejlet — bara om huvudbrytaren är på OCH bevakningens frekvens säger
+    // att den ska levereras nu. Se planeraBevakning().
+    let utskick = null;
+    if (plan.mejlaNu && newJobs.length > 0) {
+      const template = templates.newJobsAlert(alert.name, newJobs, userEmail);
+      utskick = await sendEmail(userEmail, template.subject, template.html, template.text);
+      if (utskick === 'skickat') utfall.skickade++;
+      if (utskick === 'misslyckat') utfall.fel++;
+    }
+
+    // Flytta fönstret bara när inget mejl är skyldigt. En veckobevakning utan
+    // tidigare kontroll får fönstrets början, annars glider "senaste dygnet"
+    // med och måndagsmejlet tappar resten av veckan.
+    const andring = {};
+    if (newJobs.length > 0) andring.new_jobs_count = newJobs.length;
+    if (utskick !== 'misslyckat') {
+      if (!plan.vantar) andring.last_checked_at = new Date().toISOString();
+      else if (!alert.last_checked_at) andring.last_checked_at = plan.fran;
+    }
+    if (Object.keys(andring).length === 0) continue;
+
+    const { error: flyttFel } = await supabase.from('job_alerts').update(andring).eq('id', alert.id);
+    if (flyttFel) {
+      console.error('[job-alerts] Kunde inte uppdatera bevakningen', alert.id, flyttFel.message);
+      // Mejlet är redan ute: nästa körning skickar det igen. Det ska synas.
+      if (utskick === 'skickat') utfall.ejMarkerade++;
     }
   }
 
-  return { checked: alerts.length, newJobs: totalNewJobs, afFel };
+  return utfall;
 }
 
 // Check all active alerts (for cron job)
@@ -838,26 +877,28 @@ async function checkAllAlerts() {
     .select('user_id')
     .eq('is_active', true);
 
-  if (error || !userIds?.length) {
-    return { users: 0, alerts: 0, newJobs: 0, afFel: 0 };
-  }
+  if (error) throw lasfel('bevakningarna', error);
 
-  const uniqueUsers = [...new Set(userIds.map(u => u.user_id))];
-  let totalAlerts = 0;
-  let totalNewJobs = 0;
-  let totalAfFel = 0;
+  const uniqueUsers = [...new Set((userIds || []).map(u => u.user_id))];
+  const summa = { users: uniqueUsers.length, alerts: 0, newJobs: 0, afFel: 0, skickade: 0, fel: 0, ejMarkerade: 0, lasfel: 0 };
 
   for (const userId of uniqueUsers) {
-    const result = await checkUserAlerts(userId);
-    totalAlerts += result.checked;
-    totalNewJobs += result.newJobs;
-    totalAfFel += result.afFel;
+    // Ett läsfel för en användare får inte stoppa de andras mejl.
+    try {
+      const r = await checkUserAlerts(userId);
+      summa.alerts += r.checked;
+      for (const k of ['newJobs', 'afFel', 'skickade', 'fel', 'ejMarkerade', 'lasfel']) summa[k] += r[k];
+    } catch (e) {
+      console.error('[job-alerts]', e instanceof Error ? e.message : e);
+      summa.lasfel++;
+    }
   }
 
-  return { users: uniqueUsers.length, alerts: totalAlerts, newJobs: totalNewJobs, afFel: totalAfFel };
+  return summa;
 }
 
 // Send daily digest to a user
+/** @returns {Promise<'skickat' | 'misslyckat' | 'reserverat' | 'inget'>} */
 async function sendDailyDigest(userId) {
   // Get user's alerts with their new jobs
   const { data: alerts, error } = await supabase
@@ -867,22 +908,24 @@ async function sendDailyDigest(userId) {
     .eq('is_active', true)
     .eq('notification_frequency', 'daily');
 
-  if (error || !alerts?.length) return false;
+  if (error) throw lasfel('bevakningarna', error);
+  if (!alerts?.length) return 'inget';
 
   // Get user email
-  const { data: profile } = await supabase
+  const { data: profile, error: profileError } = await supabase
     .from('profiles')
     .select('email')
     .eq('id', userId)
-    .single();
+    .maybeSingle();
 
-  if (!profile?.email) return false;
+  if (profileError) throw lasfel('profilen', profileError);
+  if (!profile?.email) return 'inget';
 
   // Samma huvudbrytare som i checkUserAlerts. Utan den här raden hade
   // sammanfattningsmejlet fortsatt gå ut till en användare som stängt av
   // e-postnotiser — brytaren hade då gällt på en av två utskicksvägar, vilket
   // är samma sorts halvgrind som sanningsregeln på en av fem AI-agenter.
-  if (!(await mejlArPaslaget(userId))) return false;
+  if (!(await mejlArPaslaget(userId))) return 'inget';
 
   // Format alerts with new jobs
   const alertsWithJobs = alerts.map(alert => ({
@@ -891,13 +934,28 @@ async function sendDailyDigest(userId) {
   }));
 
   if (alertsWithJobs.every(a => a.newJobs.length === 0)) {
-    return false; // No new jobs, skip digest
+    return 'inget'; // No new jobs, skip digest
   }
 
   const template = templates.dailyDigest(alertsWithJobs, profile.email);
-  await sendEmail(profile.email, template.subject, template.html, template.text);
+  return sendEmail(profile.email, template.subject, template.html, template.text);
+}
 
-  return true;
+/**
+ * DV2: cron-svaret. Läsfel → 500 (inte "0 bevakningar"), annars samma regel
+ * som de andra mejljobben (_utils/mejlutfall.js).
+ */
+async function cronSvar(res, utfall, kropp, annanStatus) {
+  const svar = avgorSvar(utfall);
+  const status = utfall.lasfel > 0 ? 500 : annanStatus || svar.status;
+  if (svar.larm) {
+    console.error('[job-alerts]', svar.larm);
+    // 5xx rapporteras redan av medFelrapport(); delvisa fel gör det inte.
+    if (status < 500) {
+      await skickaHandelse({ funktion: 'job-alerts', typ: 'MejlutskickDelvisFel', meddelande: svar.larm });
+    }
+  }
+  return res.status(status).json({ success: status < 400, ...kropp });
 }
 
 /**
@@ -1013,12 +1071,11 @@ const hanterare = async (req, res) => {
         // (samma regel som mejl-cronerna, _utils/mejlutfall.js). Delvisa fel
         // står i svaret; de bevakningarna prövas igen nästa körning.
         const allaAfFoll = result.afFel > 0 && result.afFel === result.alerts;
-        return res.status(allaAfFoll ? 502 : 200).json({
-          success: true,
+        return cronSvar(res, result, {
           message: `Checked ${result.alerts} alerts for ${result.users} users, found ${result.newJobs} new jobs`,
           ...result,
           ...(emailConfigError ? { emailConfigError } : {})
-        });
+        }, allaAfFoll ? 502 : 0);
       }
 
       case 'check-user': {
@@ -1031,27 +1088,34 @@ const hanterare = async (req, res) => {
         // Inloggad användare → bara sin egen digest (authedUserId override:ar body).
         // Cron → alla användare med daily-frekvens.
         if (authedUserId) {
-          const sent = await sendDailyDigest(authedUserId);
-          return res.json({ success: true, sent });
+          const utskick = await sendDailyDigest(authedUserId);
+          return res.json({ success: true, sent: utskick === 'skickat' || utskick === 'reserverat' });
         }
         if (!isCron) {
           // Säkerhetsbälte — borde aldrig hända pga auth-gate ovan.
           return res.status(401).json({ error: 'Unauthorized' });
         }
 
-        const { data: users } = await supabase
+        const { data: users, error: usersError } = await supabase
           .from('job_alerts')
           .select('user_id')
           .eq('is_active', true)
           .eq('notification_frequency', 'daily');
+        if (usersError) throw lasfel('bevakningarna', usersError);
 
         const uniqueUsers = [...new Set((users || []).map(u => u.user_id))];
-        let sentCount = 0;
+        const utfall = { skickade: 0, fel: 0, lasfel: 0 };
         for (const uid of uniqueUsers) {
-          const sent = await sendDailyDigest(uid);
-          if (sent) sentCount++;
+          try {
+            const utskick = await sendDailyDigest(uid);
+            if (utskick === 'skickat') utfall.skickade++;
+            if (utskick === 'misslyckat') utfall.fel++;
+          } catch (e) {
+            console.error('[job-alerts]', e instanceof Error ? e.message : e);
+            utfall.lasfel++;
+          }
         }
-        return res.json({ success: true, digestsSent: sentCount, totalUsers: uniqueUsers.length });
+        return cronSvar(res, utfall, { digestsSent: utfall.skickade, totalUsers: uniqueUsers.length, ...utfall });
       }
 
       default:

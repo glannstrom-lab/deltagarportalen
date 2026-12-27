@@ -122,20 +122,56 @@ export const USER_SCOPED_STORAGE_KEYS: readonly string[] = [
   // 'deltagarportal-settings' migreras bort vid uppstart och ska inte heller
   // in här — den bär tillgänglighetsvalen tills migreringen körts.
   'deltagarportal-innehall',
+  // SX1 (2026-12-27): intervjuberättelserna (services/berattelseApi.ts, egna
+  // minnen i STAR-form) och valet att skicka med sitt mående till AI-teamet
+  // (components/ai-team/AgentChat.tsx) — nästa person ska börja på nej.
+  'interview_berattelser',
+  'jobin-aiteam-med-maende',
+  // SX1, svepet: besökta sidor, jobbevakningar och notiser i webbläsaren,
+  // och två spår av vad personen gjort.
+  'aiTeam_lastVisitedRoute',
+  'jobin_visited_features',
+  'job-alerts',
+  'job-notifications',
+  'spontaneous-visited',
+  // SX1, sessionStorage: uppskjuten samtyckesfråga (nästa person ska få
+  // frågan) och demolägets sparade inloggning (bär en refresh-token).
+  'ks3-samtyckesfraga-uppskjuten',
+  'jobin_visa_som',
+  'jobin_demo_ursprung',
+  'jobin_demo_konton',
+] as const
+
+/** Nycklar med rörligt slut: allt som börjar så här rensas. */
+export const USER_SCOPED_STORAGE_PREFIXES: readonly string[] = [
+  // Konsulentens rapportutkast om en deltagare (ReportDraftDialog, sessionStorage)
+  'jobin-rapportutkast:',
+  // Utkast i utloggat läge eller när molnet inte svarar (services/cloud/utkast.ts)
+  'drafts_',
 ] as const
 
 /**
- * Rensar allt deltagarinnehåll ur localStorage vid utloggning. Anropas från
- * `authStore.signOut()` — portalens enda logout-väg (Sidebar + TopBar går
- * båda via `useAuthStore().signOut()`). Rör INTE språkval, temaval eller
- * cookie-samtycke.
+ * Rensar allt deltagarinnehåll ur localStorage och sessionStorage vid
+ * utloggning. Anropas från `authStore.signOut()` — portalens enda logout-väg
+ * (Sidebar + TopBar går båda via `useAuthStore().signOut()`). Rör INTE
+ * språkval, temaval eller cookie-samtycke.
+ *
+ * sessionStorage tillkom 2026-12-27 (SX1): `cv-draft` stod i listan men skrivs
+ * dit (hooks/useCVAutoSave.ts), så den raderades aldrig. Fliken lever vidare
+ * efter utloggning, alltså även det.
  */
 export function clearUserScopedStorage(): void {
-  for (const key of USER_SCOPED_STORAGE_KEYS) {
+  for (const lager of [() => localStorage, () => sessionStorage]) {
     try {
-      localStorage.removeItem(key)
+      const storage = lager()
+      const medPrefix: string[] = []
+      for (let i = 0; i < storage.length; i++) {
+        const key = storage.key(i)
+        if (key && USER_SCOPED_STORAGE_PREFIXES.some((p) => key.startsWith(p))) medPrefix.push(key)
+      }
+      for (const key of [...USER_SCOPED_STORAGE_KEYS, ...medPrefix]) storage.removeItem(key)
     } catch {
-      // localStorage kan vara otillgängligt (privat läge) — best effort
+      // lagringen kan vara otillgänglig (privat läge) — best effort
     }
   }
 }

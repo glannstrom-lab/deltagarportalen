@@ -89,6 +89,9 @@ export default function Register() {
     },
   ], [t])
   const [showPassword, setShowPassword] = useState(false)
+  // TT4: reglerna visas först när lösenordsfältet fått fokus (eller har fel).
+  // De ligger sedan kvar — att fälla ihop vid blur flyttar kryssrutorna mitt i tappet.
+  const [reglerOppnade, setReglerOppnade] = useState(false)
   const [submitError, setSubmitError] = useState('')
 
   // ON4: när Supabase kräver e-postbekräftelse är kontot skapat men det finns
@@ -129,7 +132,6 @@ export default function Register() {
       lastName: '',
       email: '',
       password: '',
-      confirmPassword: '',
       acceptTerms: false,
       acceptPrivacy: false,
       acceptAiProcessing: false,
@@ -144,6 +146,7 @@ export default function Register() {
           firstName: data.firstName,
           lastName: data.lastName,
           role: 'USER',
+          returnTo: searchParams.get('returnTo'),
           consent: {
             terms: data.acceptTerms,
             privacy: data.acceptPrivacy,
@@ -187,6 +190,7 @@ export default function Register() {
 
   // Kombinera Zod-validering med UI-regler
   const isPasswordValid = passwordStrength.isValid && !errors.password
+  const visaRegler = reglerOppnade || !!(touched.password && errors.password)
 
   return (
     // TR1: bottenpaddingen reserverar kakbannerns höjd (0 när den är stängd).
@@ -245,7 +249,7 @@ export default function Register() {
                 type="button"
                 onClick={async () => {
                   setIsGoogleLoading(true)
-                  await signInWithGoogle()
+                  await signInWithGoogle(searchParams.get('returnTo'))
                   setIsGoogleLoading(false)
                 }}
                 disabled={isGoogleLoading}
@@ -337,7 +341,10 @@ export default function Register() {
                       htmlFor="lastName"
                       className="block text-sm font-medium text-gray-800 dark:text-gray-100 mb-1"
                     >
-                      {t('auth.lastName')}
+                      {t('auth.lastName')}{' '}
+                      <span className="text-xs font-normal text-gray-500 dark:text-gray-400">
+                        ({t('auth.consent.optionalLabel')})
+                      </span>
                     </label>
                     <input
                       id="lastName"
@@ -420,8 +427,14 @@ export default function Register() {
                       value={values.password}
                       onChange={handleChange}
                       onBlur={handleBlur}
+                      onFocus={() => setReglerOppnade(true)}
                       aria-invalid={touched.password && !!errors.password}
-                      aria-describedby={touched.password && errors.password ? 'password-error' : undefined}
+                      aria-describedby={
+                        [
+                          touched.password && errors.password ? 'password-error' : null,
+                          visaRegler ? 'password-regler' : null,
+                        ].filter(Boolean).join(' ') || undefined
+                      }
                       className={`w-full pl-10 pr-12 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--c-solid)] dark:focus:ring-[var(--c-solid)] bg-white dark:bg-stone-700 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 ${
                         touched.password && errors.password
                           ? 'border-red-300 dark:border-red-700 focus:border-red-500'
@@ -444,7 +457,8 @@ export default function Register() {
                   )}
 
                   {/* Password Strength Indicator */}
-                  <div className="mt-3 p-3 bg-stone-50 dark:bg-stone-700/50 border border-stone-200 dark:border-stone-600 rounded-lg space-y-2">
+                  {visaRegler && (
+                  <div id="password-regler" className="mt-3 p-3 bg-stone-50 dark:bg-stone-700/50 border border-stone-200 dark:border-stone-600 rounded-lg space-y-2">
                     <p className="text-sm font-medium text-gray-800 dark:text-gray-100">{t('auth.passwordNeeds')}:</p>
                     <ul className="space-y-1">
                       {passwordRules.map((rule) => {
@@ -476,48 +490,6 @@ export default function Register() {
                       </p>
                     )}
                   </div>
-                </div>
-
-                {/* Confirm Password */}
-                <div>
-                  <label
-                    htmlFor="confirmPassword"
-                    className="block text-sm font-medium text-gray-800 dark:text-gray-100 mb-1"
-                  >
-                    {t('auth.confirmPassword')}
-                  </label>
-                  <div className="relative">
-                    <Lock
-                      className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 dark:text-gray-300"
-                      size={20}
-                      aria-hidden="true"
-                    />
-                    <input
-                      id="confirmPassword"
-                      name="confirmPassword"
-                      type={showPassword ? 'text' : 'password'}
-                      value={values.confirmPassword}
-                      onChange={handleChange}
-                      onBlur={handleBlur}
-                      aria-invalid={touched.confirmPassword && !!errors.confirmPassword}
-                      aria-describedby={touched.confirmPassword && errors.confirmPassword ? 'confirmPassword-error' : undefined}
-                      className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--c-solid)] dark:focus:ring-[var(--c-solid)] bg-white dark:bg-stone-700 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 ${
-                        touched.confirmPassword && errors.confirmPassword
-                          ? 'border-red-300 dark:border-red-700 focus:border-red-500'
-                          : 'border-stone-300 dark:border-stone-600'
-                      }`}
-                      placeholder={t('auth.confirmPasswordPlaceholder')}
-                      autoComplete="new-password"
-                    />
-                  </div>
-                  {touched.confirmPassword && errors.confirmPassword && (
-                    <p id="confirmPassword-error" role="alert" className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.confirmPassword}</p>
-                  )}
-                  {values.confirmPassword && values.password === values.confirmPassword && !errors.confirmPassword && (
-                    <p className="mt-2 text-sm text-[var(--c-text)] dark:text-[var(--c-text)] flex items-center gap-1">
-                      <Check size={16} />
-                      {t('auth.passwordsMatch')}
-                    </p>
                   )}
                 </div>
 

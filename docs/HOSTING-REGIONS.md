@@ -1,37 +1,29 @@
 # Hosting Regions — GDPR-policy
 
-**Senast uppdaterad:** 2026-05-15
-**Policy:** Allt persondata-flöde inom EU.
+**Senast uppdaterad:** 2026-12-27
+**Policy:** Persondata lagras och behandlas i EU så långt det går. Undantagen står nedan.
 
 ## Översikt
 
-| Tjänst | Region | Status | Konfiguration |
+| Tjänst | Region | Status | Anmärkning |
 |---|---|---|---|
 | **Supabase** (DB + Auth + Storage) | West EU (Ireland) | ✅ EU | Sätts vid projektskapande, kan inte ändras |
-| **Vercel Serverless Functions** (`/api/ai`, `/api/cv-pdf`, `/api/upload-image`, `/api/job-alerts`, `/api/ai-stream`) | `fra1` (Frankfurt) | ✅ EU | `client/vercel.json` → `regions: ["fra1"]` |
-| **Vercel Blob Storage** (profilbilder) | EU (måste verifieras manuellt) | ⚠️ MANUELL | Sätts i Vercel-dashboarden vid storage-creation |
-| **OpenRouter** (AI-modell `gpt-oss-120b`) | USA | ❌ NON-EU | OpenRouter-modeller har inte EU-routing för gpt-oss-serien |
-| **Sentry** (error tracking) | Multi-region (USA default) | ⚠️ EU SAAS finns | Lazy-load bakom cookie-consent (E9). Migrera till sentry.io/eu om strikt krav |
+| **Vercel Serverless Functions** (`client/api/`) | `fra1` (Frankfurt) | ✅ EU | `client/vercel.json` → `regions: ["fra1"]` |
+| **Vercel Blob Storage** (profilbilder) | Inte verifierad | ⚠️ MANUELL | Sätts i Vercel-dashboarden |
+| **Amazon Bedrock** (språkmodellen `gpt-oss-120b`) | `eu-west-1` (Irland) | ✅ EU | Förstahandsval. Organisationskonton går bara hit (`allow_fallbacks: false`) |
+| **OpenRouter** (förmedlar AI-anropen) | USA | ❌ NON-EU | Konton utan organisation kan få en reservleverantör utanför EU |
+| **Perplexity** (sökmodell, via OpenRouter) | USA | ❌ NON-EU | Bara konton utan organisation |
+| **Resend** (mejl) | EU enligt uppsättningen | ⚠️ Bekräftas i kontot | |
+| **Sentry** (felspårning) | Multi-region | ⚠️ EU-instans finns | Laddas bara efter cookiesamtycke |
+| **GitHub** (krypterad säkerhetskopia) | Väljs inte av oss | ⚠️ | `.github/workflows/backup.yml` |
+| **Webbläsarens taligenkänning** | Beror på webbläsaren | ⚠️ | I Chrome går ljudet till Google |
+| **Google** (inloggning, Google Översätt) | USA | ❌ NON-EU | Användaren väljer själv |
 | **Arbetsförmedlingen / Bolagsverket APIs** | SE | ✅ EU | Inga persondata utgående (bara sökord) |
 
 ## Vercel Functions — region-konfiguration
 
-Funktioner körs i Frankfurt (`fra1`) per `client/vercel.json`:
-
-```json
-{
-  "regions": ["fra1"],
-  "functions": {
-    "api/ai.js":           { "regions": ["fra1"] },
-    "api/ai-stream.js":    { "regions": ["fra1"] },
-    "api/cv-pdf.js":       { "regions": ["fra1"] },
-    "api/upload-image.js": { "regions": ["fra1"] },
-    "api/job-alerts.js":   { "regions": ["fra1"] }
-  }
-}
-```
-
-**Verifiering efter deploy:** I Vercel-dashboard → Project → Functions, varje funktion ska visa "fra1" som primary region.
+`client/vercel.json` sätter `"regions": ["fra1"]` för projektet. Verifiering efter deploy:
+Vercel-dashboard → Project → Functions ska visa `fra1`.
 
 ## Vercel Blob — manuell konfiguration
 
@@ -50,13 +42,16 @@ Vercel Blob-storage region kan **inte** sättas via SDK eller `vercel.json` — 
 
 **Tills migration är gjord:** anteckna avvikelsen — profilbilder kan ligga i USA.
 
-## OpenRouter — undantag med kommentar
+## AI-vägen
 
-OpenRouter routar AI-modellen `openai/gpt-oss-120b` via USA-baserade endpoints. Att flytta till en EU-routing kräver:
-- Byta modell till en med EU-stöd (eg. några Mistral/Anthropic-modeller har EU-routing)
-- Eller självhostat alternativ via Replicate EU eller Anthropic Bedrock EU
+Anropet går från vår server till OpenRouter (USA), som skickar det vidare till Amazon Bedrock
+i Irland (`order: ['amazon-bedrock/eu-west-1']`, `data_collection: 'deny'`). Se
+`client/api/ai.js` och `supabase/functions/_shared/aiGate.ts`.
 
-**Beslut 2026-05-15:** Behåller `gpt-oss-120b` av kostnadsskäl. Avvikelsen dokumenteras i samtyckesgaten (`<AiConsentGate>`-texten) så att deltagare ser att AI-leverantör finns i USA innan de ger consent.
+- Organisationskonton: ingen reserv. Svarar Irland inte blir det ett felmeddelande.
+- Övriga konton: en annan leverantör, även utanför EU, kan användas.
+
+Överföringsgrunden för det som går till USA är inte fastställd `[bekräftas av jurist]`.
 
 ## Sentry — EU-migrering om krav
 
@@ -69,11 +64,15 @@ Sentry erbjuder `*.sentry.io/eu` (Frankfurt). Migrering:
 
 ## Säker policy att kommunicera
 
-> "Allt persistent persondata-lagring och all server-side processning av persondata sker i EU (Supabase Irland, Vercel Frankfurt). Det enda undantaget är AI-leverantören OpenRouter (USA), som vi använder för gpt-oss-120b — användaren ger uttryckligt samtycke innan något skickas till AI:n och varnas för att AI-leverantör finns i USA."
+> "Konton och filer lagras i EU (Irland) och våra serverfunktioner körs i Frankfurt. AI-anrop går
+> genom OpenRouter i USA till Amazon Bedrock i Irland. För organisationer finns ingen reserv utanför
+> EU. Mejl, felspårning, sökfunktionerna och webbläsarens taligenkänning har egna leverantörer,
+> se integritetspolicyn."
 
 ## Roadmap
 
 - [ ] Verifiera Vercel Blob-store region (manuell check i dashboard)
 - [ ] Migrera Sentry till EU-org
-- [ ] Utvärdera OpenRouter-alternativ med EU-routing (Mistral large på EU eller Anthropic Bedrock EU)
-- [ ] Lägga till region-info i `<AiConsentGate>`-texten så användaren ser uttryckligen "AI-leverantör (USA)"
+- [x] EU-routing för språkmodellen (Amazon Bedrock eu-west-1, KF8)
+- [ ] Bekräfta Resends region
+- [x] Samtyckestexten nämner OpenRouter (USA) och Irland

@@ -22,6 +22,7 @@ import { diaryEntriesApi } from '@/services/diaryApi'
 import { showToast } from '@/components/Toast'
 import { callAIStream } from '@/services/aiApi'
 import { useVoiceInput } from '@/hooks/useVoiceInput'
+import { MikrofonUpplysning } from '@/components/tal/MikrofonUpplysning'
 import { useVoiceOutput } from '@/hooks/useVoiceOutput'
 import { MessageBubble } from './MessageBubble'
 import { ChatInput } from './ChatInput'
@@ -102,7 +103,7 @@ export const AgentChat = forwardRef<AgentChatHandle, AgentChatProps>(
     const orgSparr = useOrgAiSparr()
 
     // Voice input hook
-    const { isRecording, toggleRecording } = useVoiceInput({
+    const { isRecording, isSupported: rostStods, toggleRecording } = useVoiceInput({
       onTranscript: setInputValue,
       onError: setError,
     })
@@ -700,6 +701,8 @@ export const AgentChat = forwardRef<AgentChatHandle, AgentChatProps>(
             </span>
           </label>
         )}
+
+        {rostStods && <MikrofonUpplysning id="aiteam-mikrofon-info" className="px-4 pt-2" />}
 
         {/* Input */}
         <ChatInput

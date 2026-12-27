@@ -132,8 +132,8 @@ describe('kalkylatorn räknar skatt, inte schablon', () => {
     const netto = beraknaNetto(spann.median)!
     const schablon = Math.round(spann.median * 0.78)
 
-    // Vid den här lönen skiljer modellen och schablonen mer än 10 000 kr.
-    expect(Math.abs(netto.nettoManad - schablon)).toBeGreaterThan(10_000)
+    // Vid den här lönen skiljer modellen och schablonen mer än 5 000 kr.
+    expect(Math.abs(netto.nettoManad - schablon)).toBeGreaterThan(5_000)
 
     await waitFor(() => {
       expect(screen.getByText(new RegExp(netto.nettoManad.toLocaleString('sv-SE').replace(/\s/g, '\\s')))).toBeInTheDocument()

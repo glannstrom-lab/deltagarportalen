@@ -66,7 +66,13 @@ export function PrataSaSkriverVi({ text, onApply, disabled }: Props) {
       setRensad(await rensaTal(inpratat))
     } catch (err) {
       console.error('Kunde inte rensa den inpratade texten:', err)
-      setFel(t('tal.fel', 'Det gick inte att städa texten just nu. Det du sa finns kvar, och du kan använda det som det är.'))
+      // SX3: vid avstängd AI säger felet självt varför — visa det.
+      const orsak = err as { code?: string; message?: string }
+      setFel(
+        orsak?.code === 'AI_CONSENT_REQUIRED' && orsak.message
+          ? orsak.message
+          : t('tal.fel', 'Det gick inte att städa texten just nu. Det du sa finns kvar, och du kan använda det som det är.'),
+      )
     } finally {
       setRensar(false)
     }
