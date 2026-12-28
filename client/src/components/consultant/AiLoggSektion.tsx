@@ -13,28 +13,11 @@ import { Button } from '@/components/ui/Button'
 import { orgApi, type Organization, type OrgMembership } from '@/services/orgApi'
 import { mfaApi } from '@/services/mfaApi'
 import { hamtaOrgAiLogg, type OrgAiLogg, type UtkastUtfall } from '@/services/aiLogg'
+import { FUNKTIONSNAMN } from './aiFunktionsnamn'
 
 type Medlemskap = OrgMembership & { organization: Organization }
 
 const FARRE = 'färre än 5'
-
-const FUNKTIONSNAMN: Record<string, string> = {
-  'konsulent-rapportutkast': 'Rapportutkast (personal)',
-  'konsulent-lagesbild': 'Lägesbild (personal)',
-  'konsulent-journalpost': 'Journalpost från stolpar (personal)',
-  'konsulent-namndtext': 'Text till nämnd (personal)',
-  'konsulent-aktivitetsforslag': 'Aktivitetsförslag (personal)',
-  'ai-team-chat': 'AI-teamets chatt',
-  chatbot: 'Chattassistenten',
-  'personligt-brev': 'Personligt brev',
-  'cv-import': 'CV-import',
-  'cv-import-erfarenhet': 'CV-import, erfarenheter',
-  'cv-writing': 'Skrivhjälp i CV',
-  'cv-jobbmatchning': 'Matchning mellan CV och jobb',
-  'profile-summary': 'Profiltext',
-  'ratta-stavning': 'Stavningskontroll',
-  'intervju-simulator': 'Intervjuövning',
-}
 
 const UTFALL: Array<{ id: UtkastUtfall; etikett: string }> = [
   { id: 'oforandrat', etikett: 'Kopierat oförändrat' },

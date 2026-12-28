@@ -107,6 +107,9 @@ describe('AIX8: dagboken lämnas utanför (art. 9)', () => {
   })
   it('rensa-tal anropas bara från talApi', () => {
     const anropare = filer.filter((f) => fs.readFileSync(f, 'utf8').includes("'rensa-tal'"))
-    expect(anropare.map((f) => path.basename(f))).toEqual(['talApi.ts'])
+    // aiFunktionsnamn.ts är bara etiketter till chefens AI-logg: ingen import, inget anrop.
+    expect(anropare.map((f) => path.basename(f)).sort()).toEqual(['aiFunktionsnamn.ts', 'talApi.ts'])
+    const etiketter = anropare.find((f) => path.basename(f) === 'aiFunktionsnamn.ts')!
+    expect(fs.readFileSync(etiketter, 'utf8')).not.toMatch(/^import |callAI|fetch\(/m)
   })
 })
