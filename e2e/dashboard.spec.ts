@@ -70,7 +70,8 @@ test.describe('Översikt', () => {
   test('undersidorna för hubben nås från undernavigationen', async ({ page }) => {
     const subnav = page.getByRole('navigation', { name: /undersidor/i })
     await expect(subnav).toBeVisible()
-    await subnav.getByRole('link', { name: /^cv$/i }).click()
+    // Länken kan också bära "Ditt nästa steg finns här", beroende på kontots data.
+    await subnav.getByRole('link', { name: /^cv( |$)/i }).click()
     await expect(page).toHaveURL(/\/#\/cv/)
     // Namnet, inte "den enda h1:an": ett färdigt CV öppnas på granskningen (EG3), och
     // mallens eget dokument bär en h1 med personens namn (CVK1).
