@@ -1,7 +1,7 @@
 # Retention Policy — Deltagarportalen
 
 **Lagkrav:** GDPR Art 5.1.e (storage limitation), Art 32 (säkerhet).
-**Datum:** 2026-12-27 (rad för `tyck_till` tillagd, migrationen väntar på körning; inaktiva konton förtydligade); 2026-09-13 (öppen rad för företagskontots `employer_*`-tabeller tillagd — regel saknas; 2026-09-12 gallringsjobb driftsatta; 2026-07-27 stämd av mot verkligt schema; föregående version 2026-05-15)
+**Datum:** 2026-12-27 (rad för `tyck_till` tillagd, i drift 2026-12-28; varningen före radering i drift 2026-12-28); 2026-09-13 (öppen rad för företagskontots `employer_*`-tabeller tillagd — regel saknas; 2026-09-12 gallringsjobb driftsatta; 2026-07-27 stämd av mot verkligt schema; föregående version 2026-05-15)
 
 ## Revisionsnot 2026-07-27 (ROADMAP H7)
 
@@ -33,7 +33,7 @@ Vi sparar bara persondata så länge det behövs för det ändamål de samlats i
 | Datakategori | Retention | Trigger för borttagning | Implementation |
 |---|---|---|---|
 | **Aktivt konto** | Tills användaren raderar | Användaren begär radering via Settings | `delete-account` edge function (✅ finns) |
-| **Inaktivt konto** | 24 månader efter senaste login | Cron | ✅ **Raderingen är i drift** (`retention-inactive-accounts`, 03:00 UTC, kontrollerat i `cron.job` 2026-12-27). ❌ **Varningen vid 18 månader skickas inte:** den köas i `email_queue`, men inget anropar `send-inactivity-warning` |
+| **Inaktivt konto** | 24 månader efter senaste login, tidigast 30 dagar efter att varningen skickats | Cron | ✅ **I drift** (`retention-inactive-accounts`, 03:00 UTC). Varningen köas efter 18 månader och skickas av `gallring-sopare.yml` (04:55 UTC) sedan 2026-12-28. Utan skickad varning raderas inget konto |
 | **AI-promptar** (`ai_usage_logs`) | 90 dagar | Cron daglig | ✅ **Driftsatt 2026-09-12** (`retention-ai-usage-logs`, 04:00 UTC; första körningen raderar 25 av 159 rader) |
 | **Sentry events** | 90 dagar | Sentry vendor default | ✅ Auto |
 | **Audit-loggar** (`consent_history`, `data_sharing_audit`, `admin_audit_log`) | 5 år | Cron veckovis (söndag 05:00 UTC) | ✅ **Driftsatt 2026-09-12** (`retention-audit-logs`) |
@@ -65,11 +65,11 @@ särskilt STA, där Arbetsförmedlingens dokumentationskrav kan styra tiden.
 | **Nätverkskontakter** (`network_contacts`) | Tills deltagaren raderar | Manuell | ✅ — men se anmärkning nedan |
 | **Jobbaviseringar** (`job_notifications`) | ✔ *(bekräftat 2026-09-12)* 90 dagar | Cron | ✅ **Driftsatt 2026-09-12** (`retention-job-notifications`, 04:10 UTC) |
 | **E-postleveranslogg** (`email_notifications`) | ✔ *(bekräftat 2026-09-12)* 90 dagar | Cron | ✅ **Driftsatt 2026-09-12** (`retention-email-notifications`, 04:15 UTC) |
-| **E-postkö** (`email_queue`) | 90 dagar efter `sent_at` *(var 30 i dokumentet; jobbet `retention-audit-logs` raderar efter 90 — dokumentet följer jobbet, 2026-09-12)* | Cron veckovis (`retention-audit-logs`) | ✅ **Driftsatt 2026-09-12** |
+| **E-postkö** (`email_queue`) | 90 dagar efter `sent_at`, utom varningen före radering som följer kontot *(var 30 i dokumentet; jobbet `retention-audit-logs` raderar efter 90 — dokumentet följer jobbet, 2026-09-12)* | Cron veckovis (`retention-audit-logs`) | ✅ **Driftsatt 2026-09-12** |
 | **Inloggningsförsök** (`login_attempts`) | ✔ *(bekräftat 2026-09-12)* 30 dagar | Cron | ✅ **Driftsatt 2026-09-12** (`retention-login-attempts`, 04:20 UTC, `attempted_at`) |
 | **Aktivitetslogg** (`user_activity_log`, `user_activities`) | ✔ *(bekräftat 2026-09-12)* 12 månader | Cron | ✅ **Driftsatt 2026-09-12** (`retention-activity-logs`, 04:25 UTC) |
 | **Inbjudningar** (`invitations`) | ✔ *(bekräftat 2026-09-12)* 90 dagar efter utgång | Cron | ✅ **Driftsatt 2026-09-12** (`retention-invitations`, 04:30 UTC, `expires_at`, oavsett använd — första natten raderas 20 pilot-/testinbjudningar) |
-| **Tyck till** (`tyck_till`) — GD4 | Förslag: 12 månader, och direkt vid kontoradering `[bekräftas]` | Cron + `ON DELETE CASCADE` | ⏸ **VÄNTAR PÅ KÖRNING** (`PENDING_20261227_gd4_tyck_till_gallring.sql`). Tills dess: ingen tidsgräns, och texten blir kvar efter kontoradering. Mejlkopian i supportbrevlådan gallras för hand |
+| **Tyck till** (`tyck_till`) — GD4 | ✔ *(bekräftat 2026-12-28)* 12 månader, och direkt vid kontoradering | Cron + `ON DELETE CASCADE` | ✅ **Driftsatt 2026-12-28** (`retention-tyck-till`, 04:55 UTC). Mejlkopian i supportbrevlådan gallras för hand |
 | **Delningslänkar** (`profile_shares`) | Tills deltagaren återkallar | Manuell via UI | ✅ |
 | **Intervjusessioner** (`interview_sessions`) | Tills deltagaren raderar | Manuell | ✅ |
 | **Ljudinspelningar från intervjuövning** | **Lagras inte** | — | ✅ Molnlagringen borttagen 2026-07-27 (H6); filen laddas ner lokalt |
@@ -83,6 +83,9 @@ särskilt STA, där Arbetsförmedlingens dokumentationskrav kan styra tiden.
 > genom att fälten begränsas. **Öppen fråga för juristen (A2).**
 
 ## SQL-mallar för automatisk gallring
+
+> Mallarna är ursprungsutkasten. Det som körs står i `cron.job` och i migrationerna
+> (inaktiva konton: `20261228_dv5_varning_fore_radering.sql`).
 
 ```sql
 -- 1. Inaktiva konton (24 mån)

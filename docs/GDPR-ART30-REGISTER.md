@@ -475,7 +475,7 @@ för `RETENTION-POLICY.md`.
 | Kategorier personuppgifter | User-ID, fritext (upp till 4 000 tecken; formuläret ber användaren att inte skriva hälsouppgifter eller uppgifter om andra), sida, roll, språk, webbläsare, senaste tekniska fel, om vi får höra av oss |
 | Mottagare | Superadmin i portalen. **Resend** skickar en kopia till supportbrevlådan |
 | Tredjelandsöverföring | Se Resend i biträdeslistan |
-| Gallring | **VÄNTAR PÅ KÖRNING** — `PENDING_20261227_gd4_tyck_till_gallring.sql` föreslår 12 månader och radering med kontot. Tills den körts finns ingen tidsgräns, och vid kontoradering tas bara kopplingen bort, inte texten. Mejlkopian gallras för hand |
+| Gallring | 12 månader (`retention-tyck-till`), och direkt när kontot raderas. I drift sedan 2026-12-28. Mejlkopian gallras för hand |
 | Säkerhetsåtgärder | Skrivs bara av servern efter verifierad inloggning; personnummer maskeras; bara SUPERADMIN läser (RLS) |
 | Tabeller | `tyck_till` |
 

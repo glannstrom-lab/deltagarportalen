@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-31T17:41:05.527Z",
+  "generatedAt": "2026-12-28T20:53:54.056Z",
   "note": "Genererad av client/scripts/refresh-schema-snapshot.cjs. Kör om efter varje migration och committa i samma commit. Läses av check-schema-drift.cjs.",
   "tables": {
     "account_deletion_requests": [
@@ -180,6 +180,13 @@
       "success",
       "tokens_used",
       "user_id"
+    ],
+    "ai_utkast_utfall": [
+      "antal",
+      "funktion",
+      "manad",
+      "org_id",
+      "utfall"
     ],
     "application_contacts": [
       "application_id",
@@ -2348,6 +2355,9 @@
     "ai_usage_logs": [
       "id"
     ],
+    "ai_utkast_utfall": [
+      "funktion,manad,org_id,utfall"
+    ],
     "application_contacts": [
       "id"
     ],
@@ -2886,6 +2896,7 @@
     "get_upcoming_reminders",
     "get_user_courses",
     "get_user_learning_stats",
+    "godkann_konsulentroll",
     "grant_consent",
     "grant_consultant_consent",
     "guard_share_proposal_after_decision",
@@ -2912,6 +2923,7 @@
     "log_user_activity",
     "mina_mottagna_underlag",
     "mottaget_underlag_paket",
+    "org_ai_logg",
     "organization_colleagues_iud",
     "organization_handover_insert",
     "organization_members_kind_guard",
@@ -2922,6 +2934,7 @@
     "prevent_last_superadmin_removal",
     "profiles_consultant_status_only_check",
     "profiles_skyddade_kolumner",
+    "rakna_ai_utkast",
     "react_to_feed_item",
     "remove_reaction",
     "request_account_deletion",

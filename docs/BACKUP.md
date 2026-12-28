@@ -41,6 +41,10 @@ Steget "Inventera och kontrollera" dekrypterar data-dumpen i minnet och räknar 
 tabell (bara namn och antal hamnar i loggen). Körningen blir röd om `auth.users` eller
 `public.profiles` saknas eller är tom. Sammanfattningen står på körningens sida.
 
+**Livstecken (2026-12-28):** en godkänd körning anropar adressen i GitHub-hemligheten
+`BACKUP_PING_URL` (miljön `production`), om den finns. Uteblir anropet larmar den externa
+övervakaren. Hemligheten är inte satt än (DV3).
+
 ## Återställningsprov 2026-09-24
 
 Gjort lokalt: prod dumpades krypterat och dekrypterades rakt in i en tom

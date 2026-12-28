@@ -442,6 +442,13 @@
     "fotnot": "Your choices are saved to your account and carry over next time you sign in.",
     "merInstallningar": "More settings"
   },
+  "konsulentroll": {
+    "rubrik": "Do you work at {{organisation}}?",
+    "text": "You have been added as staff. If you say yes, your account gets the consultant view. If you are a participant, or got this question by mistake, you can leave it.",
+    "ja": "Yes, give me the consultant view",
+    "sparar": "Saving…",
+    "fel": "It could not be saved. Try again in a while."
+  },
   "rollgenvag": {
     "text": "You are signed in as {{roll}}. This is the participant view.",
     "konsulent": "a consultant",

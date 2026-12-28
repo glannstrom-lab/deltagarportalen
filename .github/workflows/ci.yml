@@ -449,8 +449,35 @@ jobs:
       #
       # Actionen är dessutom pinnad. `@main` på en tredjeparts-action som får
       # läsa hela repot är en supply chain-risk vi inte behöver ta.
+      # DV1 (2026-12-28): körs även när npm audit faller. Elva schemalagda körningar
+      # hoppade över skanningen för att steget före var rött.
       - name: Check for secrets
+        if: ${{ !cancelled() }}
         uses: trufflesecurity/trufflehog@v3.96.0
         with:
           path: ./
           extra_args: --only-verified
+
+  # DV1 (2026-12-28): en röd schemalagd körning syns inte vid push. Den här skapar ett
+  # ärende, och bara ett i taget.
+  larma:
+    name: Ärende vid röd schemalagd körning
+    if: ${{ failure() && github.event_name == 'schedule' }}
+    needs: [lint-and-typecheck, test, coverage, build, lighthouse, e2e-smoke, e2e-authenticated, security]
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Skapa ärende
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          KORNING: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          titel="Schemalagd CI är röd"
+          nr=$(gh issue list --state open --search "in:title \"$titel\"" --json number --jq '.[0].number // empty')
+          if [ -n "$nr" ]; then
+            gh issue comment "$nr" --body "Röd igen: $KORNING"
+          else
+            gh issue create --title "$titel" --body "Körningen: $KORNING. Stäng ärendet när schemat är grönt."
+          fi

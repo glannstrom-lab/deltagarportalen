@@ -91,6 +91,17 @@ describe('send-inactivity-warning — varningen går bara till den som fortfaran
     }
   })
 
+  it('sent varnad → minst 30 dagar, samma gräns som raderingsjobbet', () => {
+    expect(beslutaVarning('2024-01-01T10:00:00Z', nu)).toEqual({ skicka: true, daysUntilDeletion: 30 })
+    const sql = las('../../../supabase/migrations/20261228_dv5_varning_fore_radering.sql')
+    expect(sql).toContain("eq.sent_at < NOW() - INTERVAL '30 days'")
+  })
+
+  it('svaret bär aldrig en mejladress: det skrivs i en publik jobblogg', () => {
+    const kod = las('../../../supabase/functions/send-inactivity-warning/index.ts')
+    expect(kod).not.toMatch(/errors\.push\([^)]*email\}/)
+  })
+
   it('index.ts fattar beslutet innan mejlet byggs, och tar bort den inaktuella raden', () => {
     const kod = las('../../../supabase/functions/send-inactivity-warning/index.ts')
     const beslut = kod.indexOf('beslutaVarning(user.last_sign_in_at)')

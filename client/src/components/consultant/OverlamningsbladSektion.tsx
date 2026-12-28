@@ -72,7 +72,7 @@ function Valjare() {
   const blad = useMutation({
     mutationFn: (id: string) => {
       const r = deltagare.data!.find((d) => d.participant_id === id)!
-      return hamtaBlad(id, String(r.consultant_id), namnAv(r))
+      return hamtaBlad(id, namnAv(r))
     },
   })
 

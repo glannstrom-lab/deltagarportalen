@@ -64,10 +64,9 @@ describe('GD3 — upplysningen står vid varje mikrofonknapp', () => {
 
 describe('GD4 — gallring av Tyck till', () => {
   const sql = () => readFileSync(
-    join(__dirname, '../../../supabase/migrations/PENDING_20261227_gd4_tyck_till_gallring.sql'), 'utf-8')
+    join(__dirname, '../../../supabase/migrations/20261227_gd4_tyck_till_gallring.sql'), 'utf-8')
 
   it('raderar texten med kontot, gallrar på tid och stänger anon', () => {
-    expect(sql().startsWith('-- PENDING')).toBe(true)
     expect(sql()).toContain('ON DELETE CASCADE')
     expect(sql()).toContain("INTERVAL '12 months'")
     expect(sql()).toMatch(/REVOKE ALL ON public\.tyck_till FROM PUBLIC;\s*REVOKE ALL ON public\.tyck_till FROM anon;/)

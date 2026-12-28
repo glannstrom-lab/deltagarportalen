@@ -61,3 +61,34 @@ jobs:
             echo "::error::$misslyckade köade konton kunde inte städas helt (de står kvar i kön): $(head -c 600 "$body")"
             exit 1
           fi
+
+  # DV5 (2026-12-28): varningen före radering av inaktiva konton. Raderingsjobbet
+  # kräver att den skickats minst 30 dagar innan, så uteblir den raderas inget.
+  varna:
+    name: Varna inaktiva konton
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Anropa send-inactivity-warning
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+        run: |
+          set -u
+          if [ -z "$PROJECT_REF" ] || [ -z "$CRON_SECRET" ]; then echo "::error::SUPABASE_PROJECT_REF eller CRON_SECRET saknas."; exit 1; fi
+
+          body=$(mktemp)
+          code=$(curl -sS -o "$body" -w "%{http_code}" -X POST \
+            -H "x-cron-secret: $CRON_SECRET" \
+            -H "Content-Type: application/json" \
+            --max-time 120 \
+            "https://$PROJECT_REF.supabase.co/functions/v1/send-inactivity-warning") || {
+              echo "::error::send-inactivity-warning: anropet misslyckades (nät/timeout)."; exit 1; }
+          if [ "$code" != "200" ]; then echo "::error::send-inactivity-warning: status $code"; exit 1; fi
+
+          # Bara antal i loggen: den är publik.
+          behandlade=$(grep -o '"processed":[0-9]*' "$body" | grep -o '[0-9]*$' || echo "")
+          misslyckade=$(grep -o '"failed":[0-9]*' "$body" | grep -o '[0-9]*$' || echo "0")
+          if [ -z "$behandlade" ]; then echo "::error::Kunde inte läsa svaret från send-inactivity-warning."; exit 1; fi
+          echo "Behandlade: $behandlade, misslyckade: $misslyckade"
+          if [ "$misslyckade" -gt 0 ]; then echo "::error::$misslyckade varningar kunde inte skickas (de ligger kvar i kön)."; exit 1; fi

@@ -24,6 +24,8 @@ export const PRIVACY_URL = `${APP_URL}/#/privacy`
 export const VARNING_EFTER_MANADER = 18
 /** Kontot raderas efter så här många dagar utan inloggning (24 mån ≈ 730 d). */
 export const RADERING_EFTER_DAGAR = 730
+/** Raderingsjobbet väntar alltid minst så här länge efter att varningen skickats (DV5). */
+export const MINST_DAGAR_EFTER_VARNING = 30
 
 const DAG_MS = 24 * 60 * 60 * 1000
 
@@ -57,7 +59,7 @@ export function beslutaVarning(lastSignInAt: string | null | undefined, nu: Date
   if (senast.getTime() > grans.getTime()) return { skicka: false, skal: 'aktiv_igen' }
 
   const dagarSedan = Math.floor((nu.getTime() - senast.getTime()) / DAG_MS)
-  return { skicka: true, daysUntilDeletion: Math.max(0, RADERING_EFTER_DAGAR - dagarSedan) }
+  return { skicka: true, daysUntilDeletion: Math.max(MINST_DAGAR_EFTER_VARNING, RADERING_EFTER_DAGAR - dagarSedan) }
 }
 
 export const getInactivityWarningTemplate = (data: {

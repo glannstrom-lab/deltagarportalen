@@ -14,6 +14,7 @@ import { FocusHubWizard } from '@/components/focus/pages/FocusHubWizard'
 import OversiktPanel, { type PanelTillstand } from './OversiktPanel'
 import Stad from './Stad'
 import RollGenvag from './RollGenvag'
+import { KonsulentrollFraga } from '@/components/consultant/KonsulentrollFraga'
 import { FokusVaxel } from '@/components/focus/shell/FokusVaxel'
 
 /**
@@ -99,6 +100,7 @@ function HubOverviewInner() {
           eftersom den enda andra vägen dit på desktop är kommandopaletten,
           som man måste veta finns. Se RollGenvag.tsx. */}
       <RollGenvag />
+      <KonsulentrollFraga />
 
       {/* 1. Staden (spår JS, 2026-10-09) — hälsningen, platserna och Andreas
           med nästa steg. Ersätter hälsningsraden och nästa-steg-kortet, som

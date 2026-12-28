@@ -63,7 +63,7 @@ describe('AiLoggSektion', () => {
 })
 
 describe('migrationen för AI-loggen', () => {
-  const sql = readFileSync(resolve(__dirname, '../../../../supabase/migrations/PENDING_20261228_ai_logg_och_utkastutfall.sql'), 'utf8')
+  const sql = readFileSync(resolve(__dirname, '../../../../supabase/migrations/20261228_ai_logg_och_utkastutfall.sql'), 'utf8')
     .replace(/--.*$/gm, '')
 
   it('räknartabellen har inget fritt textfält och inget användar-id', () => {

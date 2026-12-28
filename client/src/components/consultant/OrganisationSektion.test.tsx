@@ -127,9 +127,9 @@ describe('OrganisationSektion', () => {
     fireEvent.click(within(form).getByRole('button', { name: 'Lägg till' }))
 
     await waitFor(() => expect(orgApi.addColleagueByEmail).toHaveBeenCalledWith('o1', 'ny.kollega@kommun.se', 'handlaggare'))
-    // KU1: medlemskapet ger ingen konsulentvy — beskedet får inte se ut som att allt är klart.
+    // KU1: medlemskapet ger ingen konsulentvy — personen måste själv säga ja.
     const besked = await screen.findByRole('status')
-    expect(besked).toHaveTextContent('ny.kollega@kommun.se är tillagd i Hällefors kommun, men det ger ingen konsulentvy i sig.')
+    expect(besked).toHaveTextContent('ny.kollega@kommun.se är tillagd i Hällefors kommun. Be personen logga in')
     expect(besked).toHaveTextContent('support@jobin.se')
     // listan laddas om
     expect(orgApi.myMemberships).toHaveBeenCalledTimes(2)

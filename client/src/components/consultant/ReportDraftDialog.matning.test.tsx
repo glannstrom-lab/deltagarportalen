@@ -6,7 +6,7 @@ import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react'
 import { ReportDraftDialog } from './ReportDraftDialog'
 import { callAI } from '@/services/aiApi'
-import { andradAndel, klassaUtkast, AI_LOGG_FINNS } from '@/services/aiLogg'
+import { andradAndel, klassaUtkast } from '@/services/aiLogg'
 
 const rpc = vi.hoisted(() => vi.fn(async () => ({ data: null, error: null })))
 
@@ -97,13 +97,12 @@ describe('AIX23: utfallet räknas utan text', () => {
     expect(rpc.mock.calls).toEqual([bara('kraftigt_andrat')])
   })
 
-  it('av som standard: inget anrop och ingen kopia av originalet sparas', async () => {
-    expect(AI_LOGG_FINNS).toBe(false)
-    const vy = rendera({})
+  it('avslagen: inget anrop och ingen kopia av originalet sparas', async () => {
+    const vy = rendera({ matUtkast: false })
     await skapa()
     vy.unmount()
     expect(sessionStorage.getItem('jobin-rapportutkast:konsulent-1:p1')).not.toContain('matning')
-    rendera({})
+    rendera({ matUtkast: false })
     fireEvent.click(await screen.findByRole('button', { name: /börja om/i }))
     expect(rpc).not.toHaveBeenCalled()
   })

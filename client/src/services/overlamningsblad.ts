@@ -18,13 +18,6 @@ import { supabase } from '@/lib/supabase'
 import { formatLocalDate } from './aktivitetSchema'
 import { attGoraForPass, attGoraFonster, type AttGoraPass, type AttGoraTyp } from '@/pages/consultant/oversiktRegler'
 
-/**
- * consultant_placements har bara "egna rader" i RLS (mätt 2026-12-28): en
- * företrädares placeringar syns inte för mottagaren. Sätts till true när
- * PENDING_20261228_placeringar_lasratt.sql har körts.
- */
-export const PLACERINGAR_FORETRADARE_LASBARA = false
-
 export const INGET = 'Inget registrerat'
 export const KUNDE_INTE_LASAS = 'Kunde inte läsas. Försök igen.'
 
@@ -177,7 +170,7 @@ export function byggBlad(deltagare: string, k: BladKallor, nu: Date = new Date()
         'Pass 14 dagar bakåt och 7 framåt. Sjukfrånvaro och intyg tas inte med. Löften som bara står i journaltexten syns inte här.'),
       avsnitt('mal', 'Mål', k.mal && malRader(k.mal)),
       avsnitt('placering', 'Löpande placering', k.praktik && k.anstallningar && placeringRader(k.praktik, k.anstallningar, idag),
-        PLACERINGAR_FORETRADARE_LASBARA ? undefined : 'Anställningar som en tidigare konsulent har registrerat går inte att läsa och finns inte med.'),
+        undefined),
     ],
   }
 }
@@ -197,7 +190,7 @@ async function las<T>(fraga: PromiseLike<{ data: unknown; error: unknown }>): Pr
   }
 }
 
-export async function hamtaBlad(participantId: string, consultantId: string, deltagare: string, nu: Date = new Date()): Promise<Blad> {
+export async function hamtaBlad(participantId: string, deltagare: string, nu: Date = new Date()): Promise<Blad> {
   const { fran, till } = attGoraFonster(nu)
   const anstallningsFraga = supabase
     .from('consultant_placements')
@@ -226,7 +219,7 @@ export async function hamtaBlad(participantId: string, consultantId: string, del
     las<PraktikKalla>(supabase.from('consultant_work_placements')
       .select('company_name, occupation, status, start_date, end_date, updated_at')
       .eq('participant_id', participantId)),
-    las<AnstallningKalla>(PLACERINGAR_FORETRADARE_LASBARA ? anstallningsFraga : anstallningsFraga.eq('consultant_id', consultantId)),
+    las<AnstallningKalla>(anstallningsFraga),
   ])
   return byggBlad(deltagare, { planer, pass, moten, kontakter, mal, praktik, anstallningar }, nu)
 }

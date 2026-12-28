@@ -37,7 +37,7 @@ describe('OverlamningsbladSektion', () => {
     expect(within(screen.getByTestId('blad-mal')).getByRole('alert')).toHaveTextContent('Kunde inte läsas')
     expect(within(screen.getByTestId('blad-mal')).queryByText('Inget registrerat')).toBeNull()
     expect(screen.getByRole('button', { name: 'Ladda ner PDF' })).toBeInTheDocument()
-    expect(hamtaBlad).toHaveBeenCalledWith('p1', 'k1', 'Amina A')
+    expect(hamtaBlad).toHaveBeenCalledWith('p1', 'Amina A')
   })
 
   it('utan deltagare: säger det', async () => {

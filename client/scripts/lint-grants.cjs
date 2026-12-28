@@ -90,8 +90,12 @@ const RLS_UNDANTAG = {}
  *            och `enhetens_utfall(org)` (chef/admin, aal2 utom demo). Inget användar-id i argumenten;
  *            båda kräver medlemskap via auth.uid() — prövat i prod: anon 401, deltagare 403 (42501),
  *            chef 200.
+ *   29 → 32  2026-12-28 (Mikaels ja): KU1 `godkann_konsulentroll()` — inga argument, bara auth.uid(),
+ *            bara USER → CONSULTANT, kräver personalmedlemskap (e2e/ku1-konsulentroll-prov.sql).
+ *            AIX14/AIX23 `org_ai_logg(org)` (chef/admin, aal2 utom demo, bara antal) och
+ *            `rakna_ai_utkast(funktion, utfall)` (räknar för den egna organisationen, fasta listor).
  */
-const AUTH_TAK = 29
+const AUTH_TAK = 32
 
 const snapshot = JSON.parse(fs.readFileSync(SNAPSHOT, 'utf8'))
 const definerFunktioner = snapshot.functions.filter((f) => f.definer)

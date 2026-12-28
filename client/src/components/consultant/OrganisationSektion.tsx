@@ -18,7 +18,7 @@
  *
  * KU1 (2026-12-27): konsulentvyn kräver profilrollen CONSULTANT, och den får man
  * bara genom att skapa kontot via en kolleginbjudan. Att lägga till ett befintligt
- * konto skriver bara medlemskapet. Chefen kan inte läsa kontots roll (RLS på
+ * konto skriver bara medlemskapet; personen säger själv ja (KonsulentrollFraga). Chefen kan inte läsa kontots roll (RLS på
  * profiles), så beskedet säger vad som gjorts och vad det inte ger — inget mer.
  *
  * Överlämning (KM2 steg 4): chef/admin flyttar HELA caseloaden från en
@@ -854,14 +854,15 @@ function LaggTillKollega({
       </div>
       <p className="text-xs text-stone-500 dark:text-stone-400">
         Bjud in kollegan innan hen skapar ett konto: då får hen konsulentvyn. Ett konto som redan finns kan läggas till i
-        organisationen, men får inte konsulentvyn av det.
+        organisationen, men personen måste själv säga ja till konsulentvyn på sin översikt.
       </p>
 
       {tillagd && (
         <p role="status" className="text-sm text-amber-800 dark:text-amber-300">
-          {tillagd} är tillagd i {orgNamn}, men det ger ingen konsulentvy i sig. Vi kan inte se härifrån vilken roll kontot
-          har. Har personen skapat kontot själv på jobin.se är det ett deltagarkonto, och då visas inte konsulentvyn. Mejla{' '}
-          <a href="mailto:support@jobin.se" className="underline">support@jobin.se</a> så hjälper vi till.
+          {tillagd} är tillagd i {orgNamn}. Be personen logga in: saknar kontot konsulentvyn finns en fråga om den på
+          Översikt, och bara personen själv kan svara ja. Ett konto som är kopplat som deltagare kan inte bli
+          konsulentkonto. Fungerar det inte, mejla{' '}
+          <a href="mailto:support@jobin.se" className="underline">support@jobin.se</a>.
         </p>
       )}
 

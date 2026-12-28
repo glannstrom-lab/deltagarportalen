@@ -1,4 +1,8 @@
 {
+  "konsulentroll": {
+    "rubrik": "Arbetar du på {{organisation}}?",
+    "text": "Du är tillagd som personal. Säg ja om du arbetar där. Då får du konsulentvyn. Är du deltagare? Då behöver du inte svara."
+  },
   "_kommentar": "Lätt svenska (KM11). Bara nycklar som finns i sv.json — samma {{variabler}}. Läggs ovanpå svenskan när användaren valt Lätt svenska; övriga nycklar faller tillbaka på sv.json. Korta meningar, vanliga ord, en tanke per mening. Myndighetsnamn ändras aldrig. Vaktas av i18n/lattSvenska.test.ts.",
   "nastaSteg": {
     "finnsHar": "Här är ditt nästa steg"

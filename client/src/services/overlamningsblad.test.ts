@@ -91,19 +91,19 @@ describe('byggBlad', () => {
 
 describe('hamtaBlad', () => {
   it('hämtar aldrig journaltext, planens fritext eller anteckningar', async () => {
-    await hamtaBlad('p1', 'k1', 'A', NU)
+    await hamtaBlad('p1', 'A', NU)
     const sel = Object.fromEntries(anrop.map((a) => [a.tabell, a.select]))
     expect(sel.consultant_journal).not.toMatch(/content|\*/)
     expect(sel.activity_plans).not.toMatch(/plan_text|forsorjningshinder|target_reason|\*/)
     expect(sel.consultant_meetings).not.toMatch(/notes|\*/)
     expect(sel.consultant_work_placements).not.toMatch(/notes|\*/)
-    expect(anrop.find((a) => a.tabell === 'consultant_placements')!.filter).toContain('consultant_id')
+    expect(anrop.find((a) => a.tabell === 'consultant_placements')!.filter).toEqual(['participant_id'])
   })
 
   it('ett databasfel blir "kunde inte läsas" i just det avsnittet', async () => {
     svar.consultant_goals = { data: null, error: { code: '42501', message: 'nej' } }
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
-    const b = await hamtaBlad('p1', 'k1', 'A', NU)
+    const b = await hamtaBlad('p1', 'A', NU)
     spy.mockRestore()
     expect(av(b, 'mal').status).toBe('fel')
     expect(av(b, 'plan').status).toBe('ok')

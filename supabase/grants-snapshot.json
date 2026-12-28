@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-31T17:41:11.750Z",
+  "generatedAt": "2026-12-28T20:54:02.986Z",
   "functions": [
     {
       "name": "activity_plan_handovers_guard",
@@ -408,6 +408,13 @@
       "authenticated": true
     },
     {
+      "name": "godkann_konsulentroll",
+      "signature": "godkann_konsulentroll()",
+      "definer": true,
+      "anon": false,
+      "authenticated": true
+    },
+    {
       "name": "grant_consent",
       "signature": "grant_consent(text)",
       "definer": true,
@@ -590,6 +597,13 @@
       "authenticated": true
     },
     {
+      "name": "org_ai_logg",
+      "signature": "org_ai_logg(uuid)",
+      "definer": true,
+      "anon": false,
+      "authenticated": true
+    },
+    {
       "name": "organization_colleagues_iud",
       "signature": "organization_colleagues_iud()",
       "definer": true,
@@ -658,6 +672,13 @@
       "definer": false,
       "anon": false,
       "authenticated": false
+    },
+    {
+      "name": "rakna_ai_utkast",
+      "signature": "rakna_ai_utkast(text,text)",
+      "definer": true,
+      "anon": false,
+      "authenticated": true
     },
     {
       "name": "react_to_feed_item",
@@ -987,6 +1008,10 @@
     },
     {
       "name": "ai_usage_logs",
+      "rls": true
+    },
+    {
+      "name": "ai_utkast_utfall",
       "rls": true
     },
     {

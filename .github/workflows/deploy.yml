@@ -30,7 +30,8 @@ jobs:
           cache-dependency-path: client/package-lock.json
 
       - name: Install Vercel CLI
-        run: npm install -g vercel@latest
+        # Låst (DV4, 2026-12-28): en ny huvudversion ska inte kunna fälla deployen oprövad.
+        run: npm install -g vercel@69.10.0
 
       - name: Pull Vercel Environment
         run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}

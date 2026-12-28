@@ -161,6 +161,13 @@ export const orgApi = {
     })
   },
 
+  /** KU1: medlemmen godkänner själv konsulentrollen för sitt eget konto. */
+  async godkannKonsulentroll(): Promise<void> {
+    const { data, error } = await supabase.rpc('godkann_konsulentroll')
+    if (error) throw error
+    if (data !== true) throw new Error('Rollen ändrades inte. Ladda om sidan och försök igen.')
+  },
+
   /**
    * PG19 (2026-09-13): chef/admin i organisationen slår av eller på AI för alla
    * deltagare kopplade till organisationens konsulenter. Går mot `organizations`

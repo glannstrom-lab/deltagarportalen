@@ -5,20 +5,13 @@
  * webbläsaren härifrån: `raknaUtkast` skickar en funktion och ett utfall ur
  * två fasta listor, och databasen har samma listor som CHECK.
  *
- * Båda kräver migrationen PENDING_20261228_ai_logg_och_utkastutfall.sql.
- * Tills den körts är `AI_LOGG_FINNS` false: inget anrop görs och vyn monteras
- * inte.
+ * Migrationen 20261228_ai_logg_och_utkastutfall.sql kördes 2026-12-28.
  */
 import { supabase } from '@/lib/supabase'
 import { apiLogger } from '@/lib/logger'
 
-/** Sätts till true när migrationen körts och schema:refresh/grants:refresh gjorts. */
-export const AI_LOGG_FINNS = false
-
-// Konstanter, inte literaler i .rpc(): lint:schema ska inte fälla på funktioner
-// som ännu inte finns. Byt till literaler när flaggan slås på.
-const RPC_LOGG = 'org_ai_logg'
-const RPC_RAKNA = 'rakna_ai_utkast'
+/** Brytare för både vyn och räknaren. */
+export const AI_LOGG_FINNS = true
 
 export type UtkastFunktion = 'konsulent-rapportutkast'
 export type UtkastUtfall = 'oforandrat' | 'latt_andrat' | 'kraftigt_andrat' | 'kastat'
@@ -57,7 +50,7 @@ export function klassaUtkast(utkast: string, sparad: string): Exclude<UtkastUtfa
  */
 export async function raknaUtkast(funktion: UtkastFunktion, utfall: UtkastUtfall): Promise<void> {
   try {
-    const { error } = await supabase.rpc(RPC_RAKNA, { p_funktion: funktion, p_utfall: utfall })
+    const { error } = await supabase.rpc('rakna_ai_utkast', { p_funktion: funktion, p_utfall: utfall })
     if (error) apiLogger.debug('[aiLogg] utfallet räknades inte', { fel: error.message })
   } catch (err) {
     apiLogger.debug('[aiLogg] utfallet räknades inte', { fel: String(err) })
@@ -74,7 +67,7 @@ export interface OrgAiLogg {
 }
 
 export async function hamtaOrgAiLogg(orgId: string): Promise<OrgAiLogg> {
-  const { data, error } = await supabase.rpc(RPC_LOGG, { p_org: orgId })
+  const { data, error } = await supabase.rpc('org_ai_logg', { p_org: orgId })
   if (error) throw new Error(error.message)
   const svar = data as OrgAiLogg | null
   if (!svar || !Array.isArray(svar.anrop)) throw new Error('Oväntat svar från AI-loggen')

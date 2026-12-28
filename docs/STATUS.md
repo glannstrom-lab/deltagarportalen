@@ -9,15 +9,10 @@
 ### Nytt 2026-12-28 (resten av listan är från 2026-10-12)
 | Vad | Avgöra |
 |---|---|
-| **49 texträttelser** i 17 guider | Ja till `node scripts/apply-rattelser.cjs content/rattelser/2026-12-28.json --skriv --yes`. Torrkörda mot prod. |
-| **KU1** | Migration: medlemmen godkänner själv konsulentrollen. Höjer `lint:grants`-taket med 1. |
-| **GD4** | Migration: "Tyck till" gallras efter 12 månader och med kontot. |
-| **AIX14/AIX23** | Migration: chefens AI-logg och utkasträknaren. Höjer taket med 2. |
-| **AIX17** | Migration: chefen får läsa placeringar. |
-| **DL2/KSL18** | Migration: demoleverantören får nivåer och en matchning. |
-| **KS11** | Notisen vid konsulentbyte lovar mer än systemet gör. |
-| **KC20** | Migration: chefsvyn räknar utgångna planer som gällande (2 av 9). Ej skriven. |
-| **GD1, DV1, DV3–DV5** | Se projektgenomgången 2026-12-27 i ROADMAP. |
+| **GD1** | AI-samtycket: fråga före alla AI-funktioner, eller ändra texten i policyn. |
+| **DV3** | Skapa konto hos en extern övervakare och lägg adressen i GitHub-hemligheten `BACKUP_PING_URL`. |
+| **DV4** | Återställningsprov av inloggningskonton till ett tillfälligt Supabase-projekt. Kopierar riktiga personuppgifter dit. |
+| **IH1** | Begär indexering i Search Console för `uppsagningstid-och-uppsagningsbesked` och `valja-leverantor-rusta-och-matcha`. |
 
 ### Säkerhet och juridik
 | ID | Avgöra | Kostnad att vänta | Var |

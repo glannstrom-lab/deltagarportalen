@@ -154,14 +154,14 @@ Hjälpa arbetssökande (särskilt långtidsarbetslösa med fysiska/psykologiska 
 | Sentry-events | 90 dagar | Vendor default |
 | Audit-loggar (`consent_history`, `data_sharing_audit`) | 5 år | Accountability (Art 5.2) |
 | Aktivitetslogg (`user_activity_log`) | 12 månader (i drift) | Dataminimering |
-| Tyck till (`tyck_till`) | Förslag 12 månader och radering med kontot — **väntar på körning** (PENDING-migration), ingen gräns i dag | Dataminimering |
+| Tyck till (`tyck_till`) | 12 månader och radering med kontot (i drift 2026-12-28) | Dataminimering |
 | Uppladdade bilder | Tills användaren tar bort | Avtal |
 | Dagbok/Mood-loggar | Tills användaren raderar | Avtal |
 | Intresseguidens svar och profiler | Tills användaren raderar kontot | Avtal. `interest_guide_progress`, `interest_guide_history`, `interest_results` och `user_adaptations` har alla `ON DELETE CASCADE` (verifierat mot `pg_constraint` 2026-08-21) och ingår i dataexporten, som härleder tabellistan ur `information_schema`. **Gap:** ingen väg alls att radera historikposter. `interestGuideApi.reset()` ("Gör om testet") raderar bara raden i `interest_guide_progress`; en grep över hela klienten visar **noll** raderingsanrop mot `interest_guide_history`. Enda vägen är kontoradering (Art 17, ROADMAP IG-H) |
 | Email-notiser i kö | 30 dagar | Driftsändamål |
 | Företagskontots data (`employer_share_proposals`, `employer_messages`, `employer_checkins`, `employer_profiles`, `employer_places`) | **Ingen regel skriven.** Förslag, meddelanden och avstämningar cascadar i praktiken med placeringens gallring (`retention-placements`, 2 år från `end_date`); pågående placeringar raderas aldrig, och företagsprofil/platser har ingen gallring alls | Ska in i `RETENTION-POLICY.md` — öppen rad tillagd där 2026-09-13. Samtyckesbeviset i `consent_history` följer audit-raden ovan (5 år) och överlever förslaget med flit. Se §1.6 |
 
-**Gallring i drift** (pg_cron, avläst 2026-12-27): AI-logg, inaktiva konton, aktivitetslogg, journal, meddelanden, placeringar, inbjudningar, notiser, inloggningsförsök. **Gap:** `employer_*`, `tyck_till` (väntar på körning) och varningsmejlet före radering av inaktivt konto.
+**Gallring i drift** (pg_cron, avläst 2026-12-27): AI-logg, inaktiva konton, aktivitetslogg, journal, meddelanden, placeringar, inbjudningar, notiser, inloggningsförsök. Sedan 2026-12-28 även Tyck till och varningen före radering av inaktivt konto. **Gap:** `employer_*`.
 
 ### 1.6 Företagskonto (AG6, 2026-09-13)
 

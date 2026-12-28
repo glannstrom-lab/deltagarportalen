@@ -5,11 +5,11 @@
 //
 // Raderna läggs i `email_queue` av pg_cron-jobbet `retention-inactive-accounts`
 // (funktionen execute_inactive_account_retention). Den här edge-funktionen
-// skickar dem — men OBS (mätt 2026-09-24): INGET cron-jobb anropar den. Det
-// finns inget `net.http_post` i cron.job och ingen `process_inactivity_emails()`
-// i databasen (kommentaren här påstod det tidigare). Kön fylls, raderingen vid
-// 24 månader körs, men varningen vid 18 månader går aldrig ut förrän ett
-// anropande jobb finns. Anropet kräver `x-cron-secret` (se _shared/cronAuth.ts).
+// skickar dem. Den anropas varje natt av .github/workflows/gallring-sopare.yml
+// (DV5, 2026-12-28) med `x-cron-secret` (se _shared/cronAuth.ts). Raderingen vid
+// 24 månader kräver att raden här är markerad som skickad sedan minst 30 dagar.
+//
+// Svaret läses i en publik jobblogg: felraderna får bära id, aldrig mejladress.
 //
 // Mallen och beslutet om att skicka bor i mall.ts (testbara från vitest).
 
@@ -138,14 +138,15 @@ serve(medFelrapport('send-inactivity-warning', async (req) => {
           }, TIDSGRANS_TJANST_MS)
           if (!res.ok) {
             const text = await res.text()
-            errors.push(`Resend ${user.email}: ${text}`)
+            console.error(`[inactivity] Resend ${res.status} för jobb ${job.id}:`, text)
+            errors.push(`Job ${job.id}: Resend ${res.status}`)
             failed++
             continue
           }
         } else {
           // Fallback: Supabase Auth-email räcker inte för custom html — logga och hoppa
-          console.warn(`[inactivity] No email provider configured. Skipping ${user.email}`)
-          errors.push(`No email provider — user ${user.email}`)
+          console.warn(`[inactivity] No email provider configured. Skipping job ${job.id}`)
+          errors.push(`Job ${job.id}: no email provider`)
           failed++
           continue
         }

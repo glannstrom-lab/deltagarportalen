@@ -41,7 +41,7 @@ interface ReportDraftDialogProps {
   isOpen: boolean
   onClose: () => void
   participantId: string
-  /** AIX23: räknaren är av tills migrationen körts (AI_LOGG_FINNS). Tester sätter den. */
+  /** AIX23: räknaren följer AI_LOGG_FINNS. Tester sätter den. */
   matUtkast?: boolean
 }
 

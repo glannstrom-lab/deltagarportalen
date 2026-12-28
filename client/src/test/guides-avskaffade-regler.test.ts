@@ -34,23 +34,11 @@ const { hittaAvskaffatDetalj, falten, REGLER } = require('../../scripts/lib/avsk
 const las = (fil: string) => JSON.parse(readFileSync(resolve(__dirname, '../../content', fil), 'utf8'))
 
 /**
- * Fel som finns i prod 2026-12-28 och väntar på en godkänd skrivning.
- * Format: "slug|fält|regel". Listan får bara krympa: när prod är rättad och
- * snapshoten hämtad fäller testet på raden tills den tas bort.
+ * Fel som finns i prod och väntar på en godkänd skrivning. Tom sedan 2026-12-28.
+ * Format: "slug|fält|regel". När prod är rättad och snapshoten hämtad fäller
+ * testet på raden tills den tas bort.
  */
-const KANDA_FEL: string[] = [
-  'jobbsokar-ordlista|content_en|allman-visstid',
-  'jobbsokar-ordlista|content_en|karensdag-sjuklon',
-  'jobbsokar-ordlista|content|allman-visstid',
-  'jobbsokar-ordlista|content|karensdag-sjuklon',
-  'jobbsokning-funktionsnedsattning|content|saklig-grund',
-  'lattsvenska-nar-du-blir-sjuk|content_en|karensdag-sjuklon',
-  'lattsvenska-nar-du-blir-sjuk|content|karensdag-sjuklon',
-  'resa-bort-som-arbetslos|checklist|kassakort',
-  'resa-bort-som-arbetslos|summary_en|kassakort',
-  'sommarjobb-och-extrajobb|content_en|allman-visstid',
-  'sommarjobb-och-extrajobb|content|allman-visstid',
-]
+const KANDA_FEL: string[] = []
 
 function alla(): string[] {
   const publicerade = new Set((las('publish-list.json') as { published: string[] }).published)

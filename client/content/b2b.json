@@ -139,7 +139,7 @@
           {
             "rubrik": "Kollegor",
             "tid": "10 minuter",
-            "text": "Chefen bjuder in varje kollega innan hen har ett konto. Gå till Inställningar → Din organisation, skriv kollegans e-post, välj roll, tryck Lägg till och sedan Skicka inbjudan via mejl. Länken gäller i 14 dagar. Den som skapar kontot via den, med samma e-postadress, blir medlem och får konsulentvyn. Kollegan ska alltså inte skapa ett konto själv först; har hen redan gjort det, hör av er. Chefen kan när som helst ta bort någon eller lämna över deltagare mellan kollegor."
+            "text": "Chefen bjuder in varje kollega innan hen har ett konto. Gå till Inställningar → Din organisation, skriv kollegans e-post, välj roll, tryck Lägg till och sedan Skicka inbjudan via mejl. Länken gäller i 14 dagar. Den som skapar kontot via den, med samma e-postadress, blir medlem och får konsulentvyn. Har kollegan redan ett eget konto lägger chefen till det på samma sätt, och kollegan svarar själv ja till konsulentvyn på sin översikt. Chefen kan när som helst ta bort någon eller lämna över deltagare mellan kollegor."
           },
           {
             "rubrik": "Aktivitetskatalog och schemamall",

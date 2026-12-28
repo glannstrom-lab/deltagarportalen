@@ -66,8 +66,10 @@ jobs:
       - name: Länka projektet
         run: supabase link --project-ref ${{ secrets.SUPABASE_PROJECT_REF }}
 
-      # pipefail är på i GitHubs bash som standard: faller dumpen, faller steget.
+      # DV4 (2026-12-28): `shell: bash` slår på pipefail. Utan raden kör GitHub `bash -e`,
+      # och en dump som bryts före kedjans sista led blir grön.
       - name: Dumpa roller, schema och data
+        shell: bash
         run: |
           mkdir -p backup
           supabase db dump --linked --role-only             | node "$KRYPTO" kryptera > backup/roller.sql.enc
@@ -76,6 +78,7 @@ jobs:
 
       # cron-schemat utesluts av `db dump` — jobbdefinitionerna tas med en fråga.
       - name: Dumpa pg_cron-jobben
+        shell: bash
         run: |
           supabase db query --linked \
             "select jobname, schedule, command, active from cron.job order by jobname;" \
@@ -85,6 +88,7 @@ jobs:
       # tabellnamn och antal, aldrig innehåll, så den tål en publik logg.
       # En backup utan användare är ingen backup — då ska körningen bli röd.
       - name: Inventera och kontrollera
+        shell: bash
         run: |
           node "$KRYPTO" inventera < backup/data.sql.enc | tee inventering.txt
           for t in auth.users public.profiles; do
@@ -109,3 +113,12 @@ jobs:
           path: backup/
           retention-days: 30
           if-no-files-found: error
+
+      # DV3 (2026-12-28): livstecken till en extern övervakare. Uteblir det larmar
+      # övervakaren, också när GitHub har stängt av schemat. Hoppas över utan adress.
+      - name: Livstecken till övervakaren
+        env:
+          PING_URL: ${{ secrets.BACKUP_PING_URL }}
+        run: |
+          if [ -z "$PING_URL" ]; then echo "::notice::BACKUP_PING_URL saknas, inget livstecken skickat."; exit 0; fi
+          curl -fsS --max-time 20 --retry 3 -o /dev/null "$PING_URL" || echo "::warning::Livstecknet till övervakaren kom inte fram."

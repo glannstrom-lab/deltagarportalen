@@ -442,6 +442,13 @@
     "fotnot": "Valen sparas på ditt konto och följer med till nästa gång du loggar in.",
     "merInstallningar": "Fler inställningar"
   },
+  "konsulentroll": {
+    "rubrik": "Arbetar du på {{organisation}}?",
+    "text": "Du är tillagd som personal. Säger du ja får kontot konsulentvyn. Är du deltagare eller har fått frågan av misstag kan du låta den vara.",
+    "ja": "Ja, ge mig konsulentvyn",
+    "sparar": "Sparar…",
+    "fel": "Det gick inte att spara. Försök igen om en stund."
+  },
   "rollgenvag": {
     "text": "Du är inloggad som {{roll}}. Det här är deltagarvyn.",
     "konsulent": "arbetskonsulent",
