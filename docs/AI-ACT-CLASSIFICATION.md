@@ -1,6 +1,6 @@
 # AI Act Annex III-klassificering — Deltagarportalen
 
-**Datum:** 2026-12-27 (avsnittet "Ändringar sedan klassificeringen" tillagt); 2026-09-13 (avsnittet "Företagskonto" tillagt, rad 33 i tabellen; föregående 2026-09-11 Annex III 5 a, 2026-05-15)
+**Datum:** 2026-12-28 (23 funktioner utan rad klassade som FÖRSLAG, se nedan); 2026-12-27 (avsnittet "Ändringar sedan klassificeringen" tillagt); 2026-09-13 (avsnittet "Företagskonto" tillagt, rad 33 i tabellen; föregående 2026-09-11 Annex III 5 a, 2026-05-15)
 **Lag:** Förordning (EU) 2024/1689 (AI Act)
 **Relevanta paragrafer:** Annex III punkt 4 (employment), Art 6 (riskklassificering), Art 50 (transparens)
 **Status:** Utkast. Konsultera AI-jurist för slutgiltig bedömning av gränsfall.
@@ -30,13 +30,72 @@ Tabellen nedan är från maj–september och stämmer inte längre rad för rad.
 
 - **Finns inte längre:** `sta-document-draft`, `sta-week-summary` (STA arkiverad), `learning-analyze-gap`,
   `learning-recommend` (arkiverade), `cv-analysis` och `ai-assistant` m.fl. avpublicerade edge-funktioner.
+- **Raderna 2, 4, 5, 7, 10, 12–15, 27 och 28** har ingen prompt eller edge-funktion med det namnet längre
+  (avläst 2026-12-28).
 - **Tillkommit utan egen rad:** bland annat CV-import, rättstavning, "Prata, så skriver vi",
   språkstöd för myndighetsbrev, matchningsskäl, berättelsebyggaren, "Gör det mindre" och
   konsulentens fem funktioner (rapportutkast, lägesbild, journalpost, nämndtext, aktivitetsförslag).
   De tre senare är dolda i gränssnittet tills juristfrågan (A2) är besvarad. De behöver klassas,
   särskilt konsulentfunktionerna mot Annex III 5 a nedan.
+- **Raderna för de 23 funktioner som saknades** står i "Tillägg 2026-12-28" nedan.
 - **Art. 50:** AI-texter märks i appen; att märkningen är komplett är inte kontrollerat i detta pass.
 - **Röstinmatning** går till webbläsarens taligenkänning, inte till våra AI-funktioner.
+
+---
+
+## Tillägg 2026-12-28 — funktioner utan egen rad
+
+> **FÖRSLAG. Juristen ska bekräfta varje klass.** `[bekräftas av jurist]` Klassningen bygger på
+> vad prompten och servern gör (`client/api/_prompts/`, `client/api/ai.js`,
+> `supabase/functions/ai-*`), avläst 2026-12-28. LÅGRISK betyder här samma sak som i
+> principen ovan; art. 50 (transparens) är inte kontrollerad funktion för funktion.
+
+**Räknat:** 31 promptar i `_prompts/` och 5 `ai-*`-funktioner i `supabase/functions/`.
+Egen rad nedan fanns redan för 9 promptar (rad 1, 3, 6, 8, 9, 11, 16, 17, 18) och 4
+edge-funktioner (25, 26, 29, 30). **23 saknades:** 22 promptar och `ai-company-search`.
+`ai-industry-radar` (rad 30) är driftsatt men ingen skärm anropar den.
+
+### Deltagarens egna verktyg
+
+| # | Funktion | Vad koden gör | Föreslagen klass | Motivering |
+|---|---|---|---|---|
+| 34 | cv-jobbmatchning | `matchScore` 0–100 för CV mot annons, nyckelord som finns och saknas | **GRÄNSFALL → LÅGRISK** | Samma sak som #22: poäng på en person mot ett jobb. Bara personen ser den (CV-verktygen). Villkoren under #22 gäller; visas poängen för konsulent eller arbetsgivare ska den omprövas |
+| 35 | annons-matchning | Rad för rad om annonsens krav mot CV:t med citat. Ingen poäng; validatorn stryker rader utan ordagrant citat | LÅGRISK | Förklaring åt personen, ingen bedömning |
+| 36 | cv-import | Flyttar text ur en uppladdad CV-fil till fält | LÅGRISK | Formatering |
+| 37 | cv-import-erfarenhet | Samma för erfarenhet och utbildning | LÅGRISK | Formatering |
+| 38 | vad-har-jag-med-mig | Förslag på CV-rader ur personens svar, med citat; hälsotext avvisas | LÅGRISK | Textförslag åt personen |
+| 39 | rensa-tal | Städar en intalad text utan att ändra innehållet | LÅGRISK | Redigering |
+| 40 | ratta-stavning | Rättar stavning i en text | LÅGRISK | Redigering |
+| 41 | annons-forklaring | Förklarar uppgifter, krav och svåra ord i en annons | LÅGRISK | Behandlar annonsen, inte personen |
+| 42 | samtalsmanus | Manus för ett telefonsamtal, med luckor | LÅGRISK | Textförslag |
+| 43 | uppfoljningsmejl | Mejl efter avslag eller tystnad | LÅGRISK | Textförslag |
+| 44 | intervju-sammanfattning | Helhetsbild av en övningsintervju | LÅGRISK | Träning; ingen arbetsgivare ser den. `intervju-simulator` (#6) sätter dessutom betyg 1–5 per svar — bekräfta att träningsbetyg ryms i LÅGRISK |
+| 45 | intervju-berattelse | Delar en egen händelse i STAR; varje del måste stå i personens text | LÅGRISK | Träning |
+| 46 | myndighetsbrev | Förklarar ett inklistrat brev med citat; vårddokument avvisas före modellen | LÅGRISK | Språkstöd. Brevet kan röra en förmån, men AI:n fattar och föreslår inget beslut och används av den enskilde, inte av myndigheten. Bekräfta mot Annex III 5 a |
+| 47 | gor-mindre | Delar en uppgift i 3–5 små steg | LÅGRISK | Planeringsstöd |
+| 48 | vecko-reflektion | Kort reflektion ur dagbok och mående (art. 9, kräver samtycke) | LÅGRISK | Speglar personens egna anteckningar. Känsliga uppgifter är en dataskyddsfråga (DPIA), inte en Annex III-punkt i sig |
+| 49 | adaptation-recommendations | Råd om arbetsplatsanpassning (art. 9, samtycke) | LÅGRISK | Råd åt personen |
+| 50 | adaptation-conversation | Samtalsmanus om anpassning (art. 9, samtycke) | LÅGRISK | Textförslag |
+| 51 | ai-company-search (edge) | Sökmodell föreslår företag | LÅGRISK | Behandlar företag, inte en bedömning av personen |
+
+### Konsulentens verktyg — behöver juristens svar först
+
+Här använder personalen (ofta en kommun) AI på uppgifter om en annan person. B2C-resonemanget
+ovan gäller inte.
+
+| # | Funktion | Vad koden gör | I drift | Föreslagen klass |
+|---|---|---|---|---|
+| 52 | konsulent-rapportutkast | Utkast till periodrapport ur journalanteckningar och mål | **Ja** | **GRÄNSFALL.** Text som konsulenten redigerar. Används rapporten som underlag för beslut om försörjningsstöd kan 5 a bli aktuell |
+| 53 | konsulent-lagesbild | Lägesbild ur journal, mål och nästa möte. Plan och närvaro skickas inte (sedan 2026-12-28) | **Ja** | **GRÄNSFALL.** Samma fråga som rapportutkastet: 5 a kan bli aktuell om texten används i beslut om försörjningsstöd |
+| 54 | konsulent-journalpost | Gör konsulentens stolpar till text | Nej (spärr A2) | LÅGRISK. Språklig omskrivning av det konsulenten själv skrivit |
+| 55 | konsulent-namndtext | Löptext ur aggregerade tal om aktivitetskravet | Nej (spärr A2) | LÅGRISK. Ingen enskild person bedöms; celler under 5 undertrycks |
+| 56 | konsulent-aktivitetsforslag | Väljer 3–4 aktiviteter ur kommunens katalog efter deltagarens mål | Nej (spärr A2) | **GRÄNSFALL.** Kan vara arbetsfördelning (4 b) eller påverka vad som krävs för stödet (5 a) |
+
+**Rättat 2026-12-28.** `konsulent-lagesbild` (KF6) var i drift från 2026-10-18 till 2026-12-28 med planens
+status, datum, timmål och mall samt antal närvarande och frånvarande pass i underlaget, tvärt emot
+avsnittet "Annex III punkt 5 a". Plan och närvaro visas nu som portalens egna rader och skickas inte;
+serverns prompt ignorerar dem även från en gammal klient. **Gränsen för löftet:** det gäller det portalen
+hämtar. Skriver konsulenten själv om närvaro i journalen eller i ett mål följer den texten med.
 
 ---
 

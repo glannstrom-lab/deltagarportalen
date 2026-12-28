@@ -3791,6 +3791,32 @@
       "summary_other": "{{count}} jobs are not shown, because they ask a lot of something you said is very hard for you",
       "lead": "This is based on your answers in the part about your abilities. It does not mean you can never work with any of these jobs. If one of them interests you, talk to your job coach.",
       "rad": "{{yrke}} – needs {{omrade}}"
+    },
+    "gast": {
+      "frageNr": "Question {{nr}} of {{total}}",
+      "resultatRubrik": "Your result",
+      "sparaText": "Right now your result is only in this tab. If you close it, the result is gone.",
+      "sparaKnapp": "Save your result – create a free account",
+      "harKonto": "Do you already have an account? Log in",
+      "yrkenRubrik": "Jobs close to your answers",
+      "yrkenIngress": "See the list as ideas to read more about. The test has not been scientifically tested.",
+      "andra": "Change my answers",
+      "sparar": "Saving your result",
+      "felRubrik": "We could not save your result",
+      "felText": "Your answers are still in this browser. Try again.",
+      "finnsRubrik": "There is already a test on your account",
+      "finnsText": "Do you want to replace it with the answers you just gave? Earlier finished results stay in your history.",
+      "byt": "Use the new answers",
+      "behall": "Keep the one on my account",
+      "bekraftaRubrik": "Save the test to your account?",
+      "bekraftaText": "This browser has answers from a career test. Only save them if you were the one who answered.",
+      "sparaMina": "Save the answers",
+      "kasta": "Delete the answers",
+      "rubrik": "Career test without an account",
+      "ingress": "{{antal}} questions about what you like and how you work. Then you see which of {{yrken}} jobs are closest to your answers.",
+      "integritet": "Your answers stay in this browser. We do not send them to any server or AI.",
+      "ingenHalsa": "We do not ask about health or energy here.",
+      "mejlNot": "Do you have to confirm your email? Then we keep a copy of your answers in this browser for at most one day. Open the link in the email in the same browser."
     }
   },
   "international": {
@@ -6700,6 +6726,10 @@
     "voice": {
       "title": "Voice input",
       "body": "The microphone buttons use your browser's own speech recognition. When you press them and speak, the browser sends the sound to its provider (in Chrome that is Google) to turn it into text. We do not save any sound. The text goes into the box. If you then send it to an AI feature, what we say about AI applies. In interview practice you can also record the whole session. That file is saved only on your device."
+    },
+    "brevstil": {
+      "title": "The letter writer learns from your changes",
+      "body": "This is off until you turn it on yourself in Settings. Then your browser compares the AI draft with the letter you save. It notes at most five short wishes about style, for example “Do not use exclamation marks”. No AI reads the letter for this, and no model is trained. The wishes are saved on your account. They are sent to the AI service when you ask for a new letter. You can see, change and remove them in Settings. They are included when you download your data and are deleted with your account. The legal basis is your consent. If you turn it off, they are no longer used."
     }
   },
   "terms": {
@@ -10713,7 +10743,11 @@
   "uppläsning": {
     "lyssna": "Listen",
     "pausa": "Pause",
-    "stoppa": "Stop reading aloud"
+    "stoppa": "Stop reading aloud",
+    "spelar": "Reading aloud",
+    "spelarDatorrost": "Reading aloud. Computer voice.",
+    "pausad": "Paused",
+    "fel": "The reading could not start."
   },
   "varld": {
     "plats": {
@@ -11080,7 +11114,8 @@
     "taBort": "Remove",
     "rensaAlla": "Remove all",
     "sparFel": "We could not save right now. Please try again in a moment.",
-    "halsaFel": "The line is empty, or it is about health. Only how you want the letter to sound is saved here. Write it again, or remove the line."
+    "halsaFel": "The line is empty, or it is about health. Only how you want the letter to sound is saved here. Write it again, or remove the line.",
+    "orgSparr": "AI is turned off in your organisation, so no preferences are used right now. You can still see and remove what is saved."
   },
   "luckanCv": {
     "rubrik": "What do I write about time without a job?",

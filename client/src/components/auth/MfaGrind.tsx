@@ -49,6 +49,8 @@ export function MfaGrind() {
       setKod('')
       await qc.invalidateQueries({ queryKey: MFA_ASSURANS_NYCKEL })
       await qc.invalidateQueries({ queryKey: MFA_NYCKEL })
+      // Sidan under rutan hann läsa med aal1, och då svarar RLS tomt utan fel.
+      void qc.invalidateQueries()
     } catch (err) { setFel(felText(t, err)) } finally { setArbetar(false) }
   }
 

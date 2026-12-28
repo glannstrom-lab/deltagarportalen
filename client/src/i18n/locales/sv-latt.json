@@ -1880,7 +1880,8 @@
     "taBort": "Ta bort",
     "rensaAlla": "Ta bort alla",
     "sparFel": "Det gick inte att spara nu. Försök igen om en stund.",
-    "halsaFel": "Raden är tom, eller så handlar den om hälsa. Här sparas bara hur du vill att brevet ska låta. Skriv om raden, eller ta bort den."
+    "halsaFel": "Raden är tom, eller så handlar den om hälsa. Här sparas bara hur du vill att brevet ska låta. Skriv om raden, eller ta bort den.",
+    "orgSparr": "Din organisation har stängt av AI. Därför används inget av det sparade nu. Du kan se det och ta bort det."
   },
   "luckanCv": {
     "rubrik": "Vad skriver jag om tiden utan jobb?",
@@ -1996,5 +1997,33 @@
   },
   "focusCV": {
     "downloadPdf": "Ladda ner PDF"
+  },
+  "interestGuide": {
+    "gast": {
+      "frageNr": "Fråga {{nr}} av {{total}}",
+      "resultatRubrik": "Ditt resultat",
+      "sparaText": "Nu finns resultatet bara här. Stänger du fliken så försvinner det.",
+      "sparaKnapp": "Spara ditt resultat – skapa ett gratis konto",
+      "harKonto": "Har du ett konto? Logga in",
+      "yrkenRubrik": "Yrken som passar dina svar",
+      "yrkenIngress": "Listan ger dig idéer. Forskare har inte testat testet.",
+      "andra": "Ändra mina svar",
+      "sparar": "Sparar ditt resultat",
+      "felRubrik": "Det gick inte att spara",
+      "felText": "Dina svar finns kvar. Försök igen.",
+      "finnsRubrik": "Du har redan ett test på ditt konto",
+      "finnsText": "Vill du byta till de nya svaren? Gamla resultat finns kvar i historiken.",
+      "byt": "Byt till de nya svaren",
+      "behall": "Behåll det gamla",
+      "bekraftaRubrik": "Vill du spara testet?",
+      "bekraftaText": "Här finns svar från ett test. Spara bara om det var du som svarade.",
+      "sparaMina": "Spara svaren",
+      "kasta": "Ta bort svaren",
+      "rubrik": "Yrkestest utan konto",
+      "ingress": "Du får {{antal}} frågor om vad du gillar. Sedan ser du vilka av {{yrken}} yrken som passar dina svar bäst.",
+      "integritet": "Dina svar finns bara här. Vi skickar dem inte någonstans. Ingen AI läser dem.",
+      "ingenHalsa": "Vi frågar inget om din hälsa.",
+      "mejlNot": "Får du ett mejl att bekräfta? Öppna länken här, i samma webbläsare. Vi sparar svaren här i högst ett dygn."
+    }
   }
 }

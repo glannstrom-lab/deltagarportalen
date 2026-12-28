@@ -404,6 +404,111 @@ describe('authStore', () => {
     })
   })
 
+  /**
+   * SX6: ägaren av den lokala datan sparas, så att ett annat konto upptäcks
+   * även efter omladdning. En ny hanterare = en omladdad flik.
+   */
+  describe('kontobyte över omladdning (SX6)', () => {
+    const sessionFor = (id: string) => ({ user: { id } }) as never
+    const UTKAST = 'cover-letter-write-draft'
+    const skrivUtkast = () => {
+      localStorage.setItem(UTKAST, '{"text":"A:s brev"}')
+      sessionStorage.setItem('cv-draft', '{"firstName":"A"}')
+    }
+    const omladdad = () => skapaAuthByteHanterare()
+
+    beforeEach(() => {
+      localStorage.clear()
+      sessionStorage.clear()
+    })
+
+    async function aLoggarInOchSessionenGarUt() {
+      const fore = omladdad()
+      await fore('SIGNED_IN', sessionFor('user-a'))
+      skrivUtkast()
+      await fore('SIGNED_OUT', null)
+    }
+
+    it('ett annat konto efter omladdning får inte den förras utkast', async () => {
+      await aLoggarInOchSessionenGarUt()
+      queryClient.setQueryData(['saved-jobs'], [{ id: 'a' }])
+
+      await omladdad()('SIGNED_IN', sessionFor('user-b'))
+
+      expect(localStorage.getItem(UTKAST)).toBeNull()
+      expect(sessionStorage.getItem('cv-draft')).toBeNull()
+      expect(queryClient.getQueryData(['saved-jobs'])).toBeUndefined()
+      expect(localStorage.getItem('jobin-data-agare')).toBe('user-b')
+    })
+
+    it('samma person igen efter utgången session behåller sina utkast', async () => {
+      await aLoggarInOchSessionenGarUt()
+
+      await omladdad()('SIGNED_IN', sessionFor('user-a'))
+
+      expect(localStorage.getItem(UTKAST)).toContain('A:s brev')
+      expect(sessionStorage.getItem('cv-draft')).toContain('"A"')
+    })
+
+    it('utan sparad ägare (första gången) rensas ingenting', async () => {
+      skrivUtkast()
+
+      await omladdad()('INITIAL_SESSION', sessionFor('user-a'))
+
+      expect(localStorage.getItem(UTKAST)).not.toBeNull()
+      expect(sessionStorage.getItem('cv-draft')).not.toBeNull()
+    })
+
+    it('en annan flik rensar sin egen sessionStorage men inte det nya kontots localStorage', async () => {
+      // Flik 1 har redan bytt till B och B har börjat skriva.
+      localStorage.setItem('jobin-data-agare', 'user-b')
+      localStorage.setItem(UTKAST, '{"text":"B:s brev"}')
+      sessionStorage.setItem('jobin-data-agare', 'user-a')
+      sessionStorage.setItem('cv-draft', '{"firstName":"A"}')
+
+      await omladdad()('INITIAL_SESSION', sessionFor('user-b'))
+
+      expect(sessionStorage.getItem('cv-draft')).toBeNull()
+      expect(localStorage.getItem(UTKAST)).toContain('B:s brev')
+    })
+
+    it('gästsvar överlever registreringen men inte utgången session', async () => {
+      await aLoggarInOchSessionenGarUt()
+      sessionStorage.setItem('jobin-gast-yrkestest', '{"svar":[1]}')
+
+      const flik = omladdad()
+      await flik('SIGNED_IN', sessionFor('user-b'))
+      expect(sessionStorage.getItem('jobin-gast-yrkestest')).not.toBeNull()
+
+      await flik('SIGNED_OUT', null)
+      expect(sessionStorage.getItem('jobin-gast-yrkestest')).toBeNull()
+    })
+
+    it('demots rollbyte behåller den sparade inloggningen', async () => {
+      const flik = omladdad()
+      await flik('SIGNED_IN', sessionFor('superadmin'))
+      sessionStorage.setItem('jobin_demo_ursprung', '{"refreshToken":"r","email":"s@x.se"}')
+      sessionStorage.setItem('jobin_demo_konton', '[]')
+      sessionStorage.setItem('jobin_visa_som', 'demo@jobin.se')
+
+      await flik('SIGNED_IN', sessionFor('demo'))
+      await omladdad()('TOKEN_REFRESHED', sessionFor('superadmin'))
+
+      expect(sessionStorage.getItem('jobin_demo_ursprung')).not.toBeNull()
+      expect(sessionStorage.getItem('jobin_demo_konton')).not.toBeNull()
+      expect(sessionStorage.getItem('jobin_visa_som')).not.toBeNull()
+    })
+
+    it('en vanlig inloggning avslutar ett kvarlämnat demoläge', async () => {
+      sessionStorage.setItem('jobin_demo_ursprung', '{"refreshToken":"r","email":"s@x.se"}')
+      mockSignInWithPassword.mockResolvedValue({ data: {}, error: { message: 'nej' } })
+
+      await useAuthStore.getState().signIn('b@x.se', 'y')
+
+      expect(sessionStorage.getItem('jobin_demo_ursprung')).toBeNull()
+    })
+  })
+
   describe('signOut', () => {
     it('should sign out user successfully', async () => {
       mockSignOut.mockResolvedValue({ error: null })

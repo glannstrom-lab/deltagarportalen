@@ -115,7 +115,10 @@ describe('tools.json påstår inget koden inte håller', () => {
     const yrken = talFore(text, 'yrken')
     expect(fragor.length, 'ingen frågesiffra hittad — har formuleringen ändrats?').toBeGreaterThan(0)
     expect(yrken.length, 'ingen yrkessiffra hittad — har formuleringen ändrats?').toBeGreaterThan(0)
-    for (const n of fragor) expect(n).toBe(allQuestions.length)
+    // Två tal är sanna: alla frågor med konto, och utan hälsofrågorna som gäst (TT3).
+    const gast = allQuestions.filter((q) => q.section !== 'icf').length
+    for (const n of fragor) expect([allQuestions.length, gast]).toContain(n)
+    expect(fragor).toContain(gast)
     for (const n of yrken) expect(n).toBe(occupations.length)
   })
 

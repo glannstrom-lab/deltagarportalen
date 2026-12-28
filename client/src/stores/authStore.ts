@@ -1,7 +1,13 @@
 import { create } from 'zustand'
 import { persist, devtools } from 'zustand/middleware'
 import { supabase } from '@/lib/supabase'
-import { clearUserScopedStorage } from '@/utils/safeStorage'
+import {
+  clearUserScopedStorage,
+  rensaVidAgarbyte,
+  rensaFlikenVidSessionsslut,
+  avslutaDemolage,
+  sattDataAgareOmSaknas,
+} from '@/utils/safeStorage'
 import type { User, Session, AuthChangeEvent } from '@supabase/supabase-js'
 import { rensaAllCache, avbrytAllaFragor } from '@/lib/queryClient'
 import { rensaVidUtloggning } from '@/lib/rensaVidUtloggning'
@@ -259,6 +265,7 @@ export const useAuthStore = create<AuthState>()(
         try {
           set({ isLoading: true, error: null, isSigningOut: false })
           rensaOAuthMal()
+          avslutaDemolage()
           
           const { data, error } = await supabase.auth.signInWithPassword({
             email,
@@ -335,6 +342,7 @@ export const useAuthStore = create<AuthState>()(
           set({ isLoading: true, error: null, isSigningOut: false })
           // Utan mål rensas ett gammalt, så att det inte följer med.
           sparaOAuthMal(returnTo)
+          avslutaDemolage()
 
           const { error } = await supabase.auth.signInWithOAuth({
             provider: 'google',
@@ -368,6 +376,7 @@ export const useAuthStore = create<AuthState>()(
         try {
           set({ isLoading: true, error: null })
           rensaOAuthMal()
+          avslutaDemolage()
 
           const role = userData.role || 'USER'
           const consent = userData.consent || { terms: false, privacy: false, aiProcessing: false }
@@ -644,7 +653,11 @@ export const useAuthStore = create<AuthState>()(
  *
  * Policyn: töm vid `SIGNED_OUT`, och töm när `session.user.id` byter till ett
  * annat id än det senast kända. Tokenförnyelse och `USER_UPDATED` för samma
- * id rör inte cachen. Att per-nyckel-userId fortfarande saknas är ett eget
+ * id rör inte cachen.
+ *
+ * SX6: det senast kända id:t sparas också lokalt (utils/safeStorage.ts,
+ * `rensaVidAgarbyte`), så att ett annat konto upptäcks även efter omladdning.
+ * Då rensas dessutom den förras utkast i localStorage och sessionStorage. Att per-nyckel-userId fortfarande saknas är ett eget
  * arbete (35 filer) — det här är golvet under det.
  *
  * Fabrik i stället för en fri funktion så tester kan få en färsk hanterare
@@ -658,13 +671,15 @@ export function skapaAuthByteHanterare() {
 
     if (event === 'SIGNED_OUT') {
       senastKandaAnvandarId = null
+      rensaFlikenVidSessionsslut()
       await rensaAllCache()
       rensaVidUtloggning()
       await careerOfflineCache.rensaAllt()
       return
     }
 
-    const kontobyte = nyttId !== null && senastKandaAnvandarId !== null && nyttId !== senastKandaAnvandarId
+    // Före första await: den som loggade in ska inte hinna läsa den förras data.
+    const kontobyte = nyttId !== null && rensaVidAgarbyte(nyttId, senastKandaAnvandarId)
     if (nyttId !== null) {
       senastKandaAnvandarId = nyttId
     }
@@ -681,6 +696,11 @@ export function skapaAuthByteHanterare() {
     }
   }
 }
+
+// SX6: första besöket efter deploy saknar markering. Den sparade profilen
+// säger vem som var inloggad, och måste läsas innan initialize() nollar den.
+const sparadAgare = useAuthStore.getState().profile?.id
+if (sparadAgare) sattDataAgareOmSaknas(sparadAgare)
 
 /** Den levande hanteraren — registrerad en gång när modulen laddas. */
 export const hanteraAuthByte = skapaAuthByteHanterare()

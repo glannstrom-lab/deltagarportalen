@@ -903,9 +903,15 @@ function SettingsInner() {
               <MittUnderlagSection />
             </CardSection>
 
-            {/* KF13: brevskrivaren lär sig av dina ändringar. Av som standard; sektionen finns först när kolumnen finns. */}
-            {BREV_STIL_KOLUMN_FINNS && !orgAiSparr && (
+            {/* KF13: brevskrivaren lär sig av dina ändringar. Av som standard. Visas även
+                när organisationen stängt av AI: det som redan är sparat ska gå att se och ta bort. */}
+            {BREV_STIL_KOLUMN_FINNS && (
               <CardSection title={t('brevstil.rubrik', 'Brevskrivaren lär sig av dig')}>
+                {orgAiSparr && (
+                  <p className="mb-3 text-sm text-stone-700 dark:text-stone-200">
+                    {t('brevstil.orgSparr', 'AI är avstängt i din organisation, så inga preferenser används just nu. Du kan fortfarande se och ta bort det som är sparat.')}
+                  </p>
+                )}
                 <BrevStilSection />
               </CardSection>
             )}

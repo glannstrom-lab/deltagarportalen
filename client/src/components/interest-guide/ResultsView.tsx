@@ -362,7 +362,7 @@ export function ResultsView({ profile }: ResultsViewProps) {
               <div className="mt-4">
                 <HealthConsentGate>
                   <div className="max-w-2xl">
-                    <ICFSection scores={profile.icf} />
+                    <ICFSection scores={profile.icf} coverage={profile.coverage?.icf} />
                   </div>
                 </HealthConsentGate>
               </div>
@@ -374,7 +374,7 @@ export function ResultsView({ profile }: ResultsViewProps) {
                 <div className="mt-3">
                   <HealthConsentGate>
                     <div className="max-w-2xl">
-                      <ICFSection scores={profile.icf} />
+                      <ICFSection scores={profile.icf} coverage={profile.coverage?.icf} />
                     </div>
                   </HealthConsentGate>
                 </div>

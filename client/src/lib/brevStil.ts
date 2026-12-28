@@ -16,14 +16,11 @@
  * Av som standard. Det gäller först när deltagaren slagit på det under
  * Inställningar, där preferenserna syns, kan ändras och tas bort.
  *
- * ── PENDING_20261030_brev_stil ───────────────────────────────────────────────
- * Kolumnen skapas av `supabase/migrations/20261030_brev_stil.sql` (EJ KÖRD).
- * Med flaggan `false` (nu) rör koden aldrig kolumnen: ingenting lärs, inget
- * skickas, och Inställningar visar ingen sektion. Efter körning:
- * `npm run schema:refresh`, sätt flaggan till true.
- * Kolumnen läses via en variabel och skrivs via ett spritt objekt, så att
- * lint:schema/lint:kolumner inte fäller innan den finns i snapshoten.
- * ─────────────────────────────────────────────────────────────────────────────
+ * Kolumnen `user_preferences.brev_stil` kördes i prod 2026-10-31
+ * (`supabase/migrations/20261030_brev_stil.sql`). Behandlingen är beskriven i
+ * Art. 30-registret (B25), DPIA:n och integritetspolicyn — ändras det som sparas
+ * eller skickas ska de ändras i samma commit.
+ * Kolumnen läses via en variabel och skrivs via ett spritt objekt.
  *
  * Läsfel är inte "inga preferenser": skrivningen är read-modify-write av hela
  * objektet, och går läsningen fel skrivs INGENTING.
@@ -32,8 +29,8 @@
 import { supabase } from '@/lib/supabase'
 import { hittaHalsoord } from '@/components/consultant/utkastGranskare'
 
-/** PENDING_20261030_brev_stil — true när migrationen körts och schema:refresh gjorts. */
-export const BREV_STIL_KOLUMN_FINNS = false
+/** Kolumnen finns i prod (2026-10-31). `false` stänger av hela funktionen. */
+export const BREV_STIL_KOLUMN_FINNS = true
 
 const KOLUMN = 'brev_stil'
 

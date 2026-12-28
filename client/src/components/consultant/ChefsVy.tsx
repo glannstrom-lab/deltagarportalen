@@ -8,6 +8,8 @@
  * (caseloadKapacitet.chefOversikt → antalMotTaket → kapacitet) — det finns inte
  * två siffror för samma sak.
  *
+ * AIX17: "Chefens vecka" överst säger det viktigaste i högst tre meningar.
+ *
  * Bara tal, inga deltagaruppgifter. Deltagare utan konsulent går inte att räkna
  * härifrån: vyn är per konsulent och ingen tabell pekar ut otilldelade. Det
  * sägs i klartext i stället för att en nolla visas.
@@ -20,6 +22,7 @@ import { Link } from 'react-router-dom'
 import { orgApi, type CaseloadRow, type OrgKind } from '@/services/orgApi'
 import { chefOversikt, KAPACITET_REGEL } from './caseloadKapacitet'
 import { statuskort, STATUSKORT_RUBRIK, type Statuskort } from './statuskort'
+import { ChefensVecka } from './ChefensVecka'
 import { cn } from '@/lib/utils'
 
 const arLedning = (role: string) => role === 'chef' || role === 'admin'
@@ -115,10 +118,18 @@ export function ChefsVy() {
           return (
             <div key={orgId} className="grid gap-3">
               {perOrg.size > 1 && <h3 className="font-semibold">{o.namn}</h3>}
+              {(() => {
+                const org = medlemskapQ.data?.find((m) => m.org_id === orgId)?.organization
+                return org ? <ChefensVecka orgId={orgId} kind={org.kind} arDemo={org.is_demo === true} rader={o.rader} /> : null
+              })()}
               <Statuskorten kort={statuskort(o.rader)} orgNamn={o.namn} />
               <div data-testid="chefsvy-uppmarksamhet">
                 {behover.length === 0 ? (
-                  <p className="text-[0.9375rem] text-j-blak-2">Inget kräver din uppmärksamhet just nu.</p>
+                  <p className="text-[0.9375rem] text-j-blak-2">
+                    {kindAv(orgId) === 'leverantor'
+                      ? 'Ingen konsulent är nära taket och ingen har frånvaro utan anmälan senaste 30 dagarna.'
+                      : 'Ingen ogiltig frånvaro senaste 30 dagarna.'}
+                  </p>
                 ) : (
                   <ul className="grid gap-1.5">
                     {behover.map((c) => (

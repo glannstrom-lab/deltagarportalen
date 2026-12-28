@@ -3,6 +3,7 @@ import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-
 import { useAuthStore } from './stores/authStore'
 import { useAuthInit } from './hooks/useAuthInit'
 import { medReturnTo, safeReturnTo, taSparatMal } from './lib/returnTo'
+import { rensaGammalGastKopia } from './pages/interest-guide/gast/gastNyckel'
 import { RouteErrorBoundary, RouteLoadingFallback } from './components/RouteErrorBoundary'
 import { Loader2 } from '@/components/ui/icons'
 
@@ -16,6 +17,8 @@ import { useForetagskonto } from './hooks/useForetagskonto'
 // återkommande användare (majoriteten) renderar dem aldrig
 const Login = lazy(() => import('./pages/Login'))
 const Register = lazy(() => import('./pages/Register'))
+// TT3/G14: yrkestestet utan konto — det de publika sidornas besökare kom för.
+const GastYrkestest = lazy(() => import('./pages/GastYrkestest'))
 const Landing = lazy(() => import('./pages/Landing'))
 // Statiska info-sidor lazy-laddas (E6, 2026-07-10) — låg trafik, ~90 kB ur entry
 const Privacy = lazy(() => import('./pages/Privacy'))
@@ -351,6 +354,8 @@ function App() {
   const { isLoading } = useAuthInit()
 
   useMinnsInloggning()
+  // TT3: kopian av gästsvar (e-postvägen) får inte ligga kvar längre än ett dygn.
+  useEffect(rensaGammalGastKopia, [])
   useGaTillSparatMal()
   const profilForSamtycke = useAuthStore((state) => state.profile)
 
@@ -382,6 +387,9 @@ function App() {
           grinden staplades två modaler med var sin aktiv fokusfälla. */}
       {!saknarGrundsamtycke && <KonsulentSamtyckeFraga />}
       <Routes>
+        {/* Publik för gäster. Inloggad med väntande gästsvar sparar dem här — därför inte PublicRoute. */}
+        <Route path="/prova-yrkestest" element={<LazyRoute><GastYrkestest /></LazyRoute>} />
+
         {/* Auth routes - redirect if already logged in */}
         <Route path="/login" element={
           <PublicRoute redirectTo="/">

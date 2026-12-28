@@ -80,6 +80,6 @@ export function grundersattningCsv(rader: readonly GrundRad[], manad: string): s
     `Källa: FFU Af-2025/0017 v3 §5.1. Avstäm mot AF:s "Underlag ekonomi" i Mina sidor. Rätten att fakturera kräver godkänd gemensam planering och periodisk redovisning — det syns inte i Jobin.;;;;;;;;;;`,
     huvud.join(';'),
     ...rows,
-    `Summa;;;;;;;;;${cell(Math.round(total * 100) / 100)};${ofullstandiga ? cell(`${ofullstandiga} rad(er) utan summa`) : ''}`,
+    `Summa;;;;;;;;;${ofullstandiga === rader.length ? '' : cell(Math.round(total * 100) / 100)};${ofullstandiga ? cell(`${ofullstandiga} rad(er) utan summa`) : ''}`,
   ].join('\r\n')
 }

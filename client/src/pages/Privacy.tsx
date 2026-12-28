@@ -52,7 +52,7 @@ export default function Privacy() {
 
   const formatDate = () => {
     const locale = i18n.language === 'en' ? 'en-US' : 'sv-SE'
-    return new Date('2026-12-27').toLocaleDateString(locale, {
+    return new Date('2026-12-28').toLocaleDateString(locale, {
       year: 'numeric',
       month: 'long',
       day: 'numeric'
@@ -203,6 +203,13 @@ export default function Privacy() {
           <Section icon={Mic} title={t('privacy.voice.title', 'Röstinmatning')}>
             <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
               {t('privacy.voice.body', 'Knapparna med mikrofon använder webbläsarens egen taligenkänning. När du trycker på dem och pratar skickar webbläsaren ljudet till sin leverantör (i Chrome är det Google) för att göra om det till text. Vi sparar inget ljud. Texten hamnar i fältet, och skickar du den sedan till en AI-funktion gäller det som står om AI. I intervjuträningen kan du också spela in hela övningen. Den filen sparas bara hos dig.')}
+            </p>
+          </Section>
+
+          {/* KF13: brevskrivaren lär sig av dina ändringar (Art. 30 B25) */}
+          <Section icon={FileText} title={t('privacy.brevstil.title', 'Brevskrivaren lär sig av dina ändringar')}>
+            <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
+              {t('privacy.brevstil.body', 'Det här är avstängt tills du själv slår på det under Inställningar. Då jämför din webbläsare AI-utkastet med brevet du sparar. Den noterar högst fem korta önskemål om stilen, till exempel ”Använd inte utropstecken”. Ingen AI läser brevet för det, och ingen modell tränas. Önskemålen sparas på ditt konto. De skickas med till AI-tjänsten när du ber om ett nytt brev. Du kan se, ändra och ta bort dem i Inställningar. De följer med när du hämtar dina uppgifter och raderas med kontot. Grunden är ditt samtycke. Stänger du av används de inte längre.')}
             </p>
           </Section>
 

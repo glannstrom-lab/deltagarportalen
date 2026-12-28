@@ -23,6 +23,8 @@ import { LoadingState, ErrorState } from '@/components/ui/LoadingState'
 import { ProgramSelector } from '@/components/settings/ProgramSelector'
 import { OrganisationSektion } from '@/components/consultant/OrganisationSektion'
 import { EnhetsExportKort } from '@/components/admin/EnhetsExportKort'
+import { AiLoggSektion } from '@/components/consultant/AiLoggSektion'
+import { AI_LOGG_FINNS } from '@/services/aiLogg'
 import { cn } from '@/lib/utils'
 import { formatLocalDate } from '@/services/aktivitetSchema'
 
@@ -316,6 +318,9 @@ export function SettingsTab() {
 
       {/* FN12: chef/admin tar ut enhetens data; kortet döljer sig själv för alla andra */}
       <EnhetsExportKort />
+
+      {/* AIX14/AIX23: chefens AI-logg. Av tills migrationen körts. */}
+      {AI_LOGG_FINNS && <AiLoggSektion />}
 
       {/* Data & Privacy */}
       <Card className="p-5">

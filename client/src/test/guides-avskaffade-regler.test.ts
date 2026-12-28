@@ -1,137 +1,138 @@
 /**
  * Vakt mot begrepp ur regelverk som inte längre gäller (innehållsomgång 10,
- * 2026-09-21).
+ * 2026-09-21). Mönstren bor i `scripts/lib/avskaffat.cjs`, med datum och källa.
  *
  * Fyndet: `a-kassa-sa-fungerar-det` beskrev arbetsvillkoret och en fast
- * grundersättning via Alfa-kassan — systemet som upphörde 1 oktober 2025, när
- * den inkomstbaserade arbetslöshetsförsäkringen trädde i kraft. Artikeln
- * uppdaterades senast 2026-08-24, elva månader EFTER reformen, utan att
- * någon såg det. Samma dag skrev en agent "ett helt nytt arbetsvillkor" i en
- * ny artikel, trots att den just hade läst om reformen. Den engelska
- * versionen bar samma fel.
+ * grundersättning elva månader efter att systemet upphört, på båda språken.
  *
- * Det är samma klass som de 87 döda länkarna (2026-08-23): en text om
- * omvärlden har en hållbarhetstid, och ingenting i portalen mäter den.
- * Sifferförbudet i new-articles/BRIEF.md skyddar mot föråldrade BELOPP —
- * men inte mot ett föråldrat BEGREPP, som är lika fel och ser lika säkert ut.
+ * Regeln: ett avskaffat begrepp får bara stå där texten själv säger att det är
+ * gammalt. Fäller grinden på en korrekt mening: skriv om meningen så att den
+ * säger det, eller smalna av mönstret och lägg till ett test för det.
  *
- * Regeln: ett avskaffat begrepp får bara stå i en mening som själv säger att
- * det är avskaffat ("finns inte längre", "gällde tidigare", "det äldre …").
- * Då hjälper meningen den som läst en gammal text någon annanstans.
+ * Svenskan läses ur `articles.snapshot.json` (publicerade guider, även
+ * checklista och knappar). Engelskan ur `articles-en.snapshot.json` (alla
+ * artiklar som har engelska). Båda skrivs av `npm run content:refresh`. Har
+ * du bara ändrat engelskan i prod, kör refresh: annars ser grinden den inte.
  *
- * Lägg till en rad i AVSKAFFAT när en regeländring upptäcks — med datum och
- * källa, så att nästa läsare kan kontrollera den. Fäller grinden på en
- * korrekt mening: skriv om meningen så att den säger att regeln är gammal,
- * lägg inte till ett undantag här.
- *
- * Vad grinden INTE ser: `content_en` (finns inte i snapshoten) och begrepp
- * ingen har lagt in i listan. Den håller ett fynd rättat; den hittar inga nya.
+ * Vad grinden INTE ser: begrepp ingen har lagt in i listan.
  */
 
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 
-type Artikel = { slug: string; content: string; summary: string | null }
-
-const SNAPSHOT = resolve(__dirname, '../../content/articles.snapshot.json')
-const PUBLISH_LIST = resolve(__dirname, '../../content/publish-list.json')
-
-const AVSKAFFAT: { monster: RegExp; vad: string }[] = [
-  {
-    // "arbetsvillkor" i betydelsen anställningsvillkor är levande svenska, så
-    // mönstret kräver a-kassans sammanhang i SAMMA mening. Första versionen
-    // krävde bestämd form och missade "kraven för medlemskap och
-    // arbetsvillkor" i sommarjobb-och-extrajobb — hittad via engelskan.
-    monster:
-      /arbetsvillkoret|(?=[^]*\b(?:a-kassa\w*|ersättning\w*|arbetslöshetsersättning|medlemskap\w*|Alfa-kassan)\b)[^]*\barbetsvillkor/i,
-    vad: 'arbetsvillkoret — ersatt av inkomstvillkoret 2025-10-01 (iaf.se, ny lag om arbetslöshetsförsäkring)',
-  },
-  {
-    // "Aktivitetsstöd med grundbelopp" är Försäkringskassans gällande namn på
-    // programersättningen (forsakringskassan.se, läst 2026-11-30) — inte a-kassans
-    // avskaffade grundbelopp. Undantaget gäller bara just den sammansättningen.
-    monster: /grundersättning|grundförsäkring|(?<!aktivitetsstöd med (?:ett )?)grundbelopp/i,
-    vad: 'grundersättning/grundbelopp i a-kassan — all ersättning är inkomstbaserad sedan 2025-10-01 (iaf.se)',
-  },
-  {
-    monster: /kassakort/i,
-    vad: 'kassakort — ersättning söks per månad sedan 2025-10-01 (iaf.se)',
-  },
-  {
-    // Negationen ("Länsstyrelsen betalar alltså inte ut lönegaranti i nya ärenden")
-    // är den korrekta meningen och ska inte fällas.
-    monster: /länsstyrelsen (?:betalar|som betalar)(?![^.]{0,15}\binte\b)[^.]{0,40}lönegaranti|lönegaranti[^.]{0,60}betalas ut av länsstyrelsen/i,
-    vad: 'länsstyrelsen betalar lönegaranti — Skatteverket tog över 2025-02-01 (skatteverket.se)',
-  },
-]
-
-/** Meningen säger själv att regeln är gammal. */
-const MARKERAD_SOM_GAMMAL =
-  /inte längre|finns inte kvar|gällde tidigare|tidigare gällde|det äldre|de äldre|den äldre|före reformen|avskaffa|upphör|ersatt(?:es|s)? av|har ersatts/i
-
-function meningar(text: string): string[] {
-  return text
-    .replace(/\r\n/g, '\n')
-    .split(/(?<=[.!?])\s+|\n+/)
-    .map((m) => m.trim())
-    .filter(Boolean)
+const require = createRequire(import.meta.url)
+type Sprak = 'sv' | 'en'
+type Artikel = { slug: string } & Record<string, unknown>
+const { hittaAvskaffatDetalj, falten, REGLER } = require('../../scripts/lib/avskaffat.cjs') as {
+  hittaAvskaffatDetalj: (text: unknown, sprak?: Sprak) => { id: string; vad: string; citat: string }[]
+  falten: (a: Artikel, sprak: Sprak) => Record<string, unknown>
+  REGLER: Record<Sprak, { id: string }[]>
 }
 
-export function hittaAvskaffat(text: string): string[] {
-  const fynd: string[] = []
-  for (const m of meningar(text)) {
-    for (const { monster, vad } of AVSKAFFAT) {
-      if (monster.test(m) && !MARKERAD_SOM_GAMMAL.test(m)) {
-        fynd.push(`${vad}\n      "${m.slice(0, 140)}"`)
+const las = (fil: string) => JSON.parse(readFileSync(resolve(__dirname, '../../content', fil), 'utf8'))
+
+/**
+ * Fel som finns i prod 2026-12-28 och väntar på en godkänd skrivning.
+ * Format: "slug|fält|regel". Listan får bara krympa: när prod är rättad och
+ * snapshoten hämtad fäller testet på raden tills den tas bort.
+ */
+const KANDA_FEL: string[] = [
+  'jobbsokar-ordlista|content_en|allman-visstid',
+  'jobbsokar-ordlista|content_en|karensdag-sjuklon',
+  'jobbsokar-ordlista|content|allman-visstid',
+  'jobbsokar-ordlista|content|karensdag-sjuklon',
+  'jobbsokning-funktionsnedsattning|content|saklig-grund',
+  'lattsvenska-nar-du-blir-sjuk|content_en|karensdag-sjuklon',
+  'lattsvenska-nar-du-blir-sjuk|content|karensdag-sjuklon',
+  'resa-bort-som-arbetslos|checklist|kassakort',
+  'resa-bort-som-arbetslos|summary_en|kassakort',
+  'sommarjobb-och-extrajobb|content_en|allman-visstid',
+  'sommarjobb-och-extrajobb|content|allman-visstid',
+]
+
+function alla(): string[] {
+  const publicerade = new Set((las('publish-list.json') as { published: string[] }).published)
+  const sv = (las('articles.snapshot.json').articles as Artikel[]).filter((a) => publicerade.has(a.slug))
+  const en = las('articles-en.snapshot.json').articles as Artikel[]
+  const fynd = new Set<string>()
+  for (const [sprak, lista] of [['sv', sv], ['en', en]] as const) {
+    for (const a of lista) {
+      for (const [falt, text] of Object.entries(falten(a, sprak))) {
+        for (const f of hittaAvskaffatDetalj(text, sprak)) fynd.add(`${a.slug}|${falt}|${f.id}`)
       }
     }
   }
-  return fynd
+  return [...fynd].sort()
 }
 
+const idn = (text: string, sprak: Sprak = 'sv') => hittaAvskaffatDetalj(text, sprak).map((f) => f.id)
+
 describe('guider: avskaffade regler', () => {
-  const snapshot = JSON.parse(readFileSync(SNAPSHOT, 'utf8')) as { articles: Artikel[] }
-  const publicerade = new Set(
-    (JSON.parse(readFileSync(PUBLISH_LIST, 'utf8')) as { published: string[] }).published
-  )
+  const fynd = alla()
 
-  it('ingen publicerad guide beskriver en avskaffad regel som gällande', () => {
-    const fel: string[] = []
-    for (const a of snapshot.articles) {
-      if (!publicerade.has(a.slug)) continue
-      for (const f of hittaAvskaffat(`${a.summary ?? ''}\n${a.content}`)) {
-        fel.push(`  ${a.slug}: ${f}`)
-      }
-    }
-    expect(fel, `\nAvskaffade regler beskrivna som gällande:\n${fel.join('\n')}\n`).toEqual([])
+  it('ingen guide beskriver en avskaffad regel som gällande, på något språk', () => {
+    expect(fynd.filter((f) => !KANDA_FEL.includes(f))).toEqual([])
   })
 
-  // Grinden måste kunna falla. Texterna nedan är de som faktiskt stod i prod
-  // respektive i agentens leverans 2026-09-21.
-  it('fäller på formuleringarna som stod i prod före rättelsen', () => {
-    expect(
-      hittaAvskaffat(
-        'Det finns en grundersättning som hanteras av Alfa-kassan, öppen för alla som uppfyller arbetsvillkoret, oavsett medlemskap.'
-      ).length
-    ).toBeGreaterThan(0)
-    expect(
-      hittaAvskaffat('Då kan du behöva uppfylla ett helt nytt arbetsvillkor innan ersättningen betalas ut igen.')
-        .length
-    ).toBeGreaterThan(0)
-    expect(hittaAvskaffat('Fyll i tidrapporten eller kassakortet för de dagarna.').length).toBeGreaterThan(0)
-    expect(
-      hittaAvskaffat('Det beror på om du uppfyller kraven för medlemskap och arbetsvillkor.').length
-    ).toBeGreaterThan(0)
+  it('listan över kända fel har inga rader som redan är rättade', () => {
+    expect(KANDA_FEL.filter((f) => !fynd.includes(f))).toEqual([])
   })
 
-  it('släpper igenom en mening som säger att regeln är gammal, och levande bruk av ordet', () => {
+  it('den engelska ögonblicksbilden finns och är inte tom', () => {
+    const en = las('articles-en.snapshot.json') as { articles: { content_en?: string }[] }
+    expect(en.articles.filter((a) => a.content_en).length).toBeGreaterThan(150)
+  })
+
+  // Grinden måste kunna falla. Texterna har stått i prod eller i en leverans.
+  it('fäller på svenska formuleringar som stod i prod', () => {
     expect(
-      hittaAvskaffat('Det äldre begreppet arbetsvillkor, som byggde på arbetade timmar, finns inte längre.')
-    ).toEqual([])
-    expect(hittaAvskaffat('Någon fast grundersättning som är lika för alla finns inte längre.')).toEqual([])
-    expect(
-      hittaAvskaffat('Facket kan företräda dig i en tvist om uppsägning eller arbetsvillkor.')
-    ).toEqual([])
+      idn('Det finns en grundersättning som hanteras av Alfa-kassan, öppen för alla som uppfyller arbetsvillkoret.')
+    ).toEqual(['arbetsvillkor', 'grundbelopp'])
+    expect(idn('Då kan du behöva uppfylla ett helt nytt arbetsvillkor innan ersättningen betalas ut.')).toEqual(['arbetsvillkor'])
+    expect(idn('Fyll i tidrapporten eller kassakortet för de dagarna.')).toEqual(['kassakort'])
+    expect(idn('**Den första sjukdagen får du ingen lön.**\nDet kallas karensdag.')).toEqual(['karensdag-sjuklon'])
+    expect(idn('**Allmän visstid**\nEn tidsbegränsad anställning utan särskilt skäl.')).toEqual(['allman-visstid'])
+    expect(idn('- Att nekas anställning utan saklig grund')).toEqual(['saklig-grund'])
+    expect(idn('**Sjuklön**\nLön du får från arbetsgivaren vid sjukdom (dag 2-14).')).toEqual(['karensdag-sjuklon'])
+    expect(idn('Du kan få en extratjänst genom Arbetsförmedlingen.')).toEqual(['avvecklat-stod'])
+  })
+
+  it('fäller på engelska motsvarigheter', () => {
+    const en = (t: string) => idn(t, 'en')
+    expect(en('The basic insurance is open to anyone who meets the work condition for benefit.')).toEqual([
+      'arbetsvillkor',
+      'grundbelopp',
+    ])
+    expect(en('How to fill in the time report, and how to keep your benefit.')).toEqual(['kassakort'])
+    expect(en('**Allmän visstid (general fixed-term employment)**\nA job with no reason required.')).toEqual(['allman-visstid'])
+    expect(en('**On the first sick day, you get no pay.**\nThis is called a karensdag.')).toEqual(['karensdag-sjuklon'])
+    expect(en('The county administrative board pays the wage guarantee.')).toEqual(['lonegaranti'])
+    expect(en('A dismissal needs just cause.')).toEqual(['saklig-grund'])
+  })
+
+  it('läser checklistan, där kassakortet stod kvar oupptäckt', () => {
+    const rad = { slug: 'x', checklist: [{ id: '1', text: 'Fyll i kassakortet' }] }
+    expect(idn(String(falten(rad, 'sv').checklist))).toEqual(['kassakort'])
+  })
+
+  it('släpper igenom text som säger att regeln är gammal, och gällande termer', () => {
+    expect(idn('Det äldre begreppet arbetsvillkor finns inte längre.')).toEqual([])
+    expect(idn('Någon fast grundersättning som är lika för alla finns inte längre.')).toEqual([])
+    expect(idn('Facket kan företräda dig i en tvist om uppsägning eller arbetsvillkor.')).toEqual([])
+    expect(idn('Särskild visstid är den form som ersatte allmän visstid i lagen.')).toEqual([])
+    expect(idn('Den första sjukdagen är oftast en karensdag i programmet.')).toEqual([])
+    expect(idn('The fixed basic benefit (grundersättning) is no longer available.', 'en')).toEqual([])
+    expect(idn('**Activity support with basic amount**, for people who are older.', 'en')).toEqual([])
+    expect(idn('Fill in your time report at work before Friday.', 'en')).toEqual([])
+    expect(idn('See Sick pay, waiting days and VAB.', 'en')).toEqual([])
+    expect(idn('### Är allmän visstid och särskild visstid samma sak?')).toEqual([])
+    expect(idn('Arbetsförmedlingen gör inga nya anvisningar till extratjänst.')).toEqual([])
+  })
+
+  it('varje regel finns på båda språken', () => {
+    const sv = REGLER.sv.map((r) => r.id).sort()
+    expect(REGLER.en.map((r) => r.id).sort()).toEqual(sv)
   })
 })

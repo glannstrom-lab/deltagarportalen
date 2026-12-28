@@ -32,6 +32,8 @@ import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
 import { UtkastGranskning } from './UtkastGranskning'
 import { rapportUnderlag } from './rapportUnderlag'
+import { VisaVadSomSkickas } from './VisaVadSomSkickas'
+import { AI_LOGG_FINNS, klassaUtkast, raknaUtkast, type UtkastUtfall } from '@/services/aiLogg'
 import { cn } from '@/lib/utils'
 
 import { anvandareFranSession } from '@/lib/anvandareFranSession'
@@ -39,6 +41,14 @@ interface ReportDraftDialogProps {
   isOpen: boolean
   onClose: () => void
   participantId: string
+  /** AIX23: räknaren är av tills migrationen körts (AI_LOGG_FINNS). Tester sätter den. */
+  matUtkast?: boolean
+}
+
+/** AIX23: AI:ns ursprungliga text och om utfallet redan räknats. */
+interface Matning {
+  original: string
+  raknad: boolean
 }
 
 type Period = '30' | '90' | 'all'
@@ -62,6 +72,8 @@ interface StoredDraft {
   savedAt: number
   /** AIX13: texten AI:n fick bygga på, så granskningen finns kvar för ett återställt utkast. */
   underlag?: string
+  /** AIX23: finns bara när räknaren är på. */
+  matning?: Matning
 }
 
 function draftStorageKey(consultantId: string, participantId: string): string {
@@ -85,19 +97,20 @@ function readStoredDraft(key: string): StoredDraft | null {
       participantId: parsed.participantId ?? '',
       savedAt: parsed.savedAt,
       underlag: typeof parsed.underlag === 'string' ? parsed.underlag : undefined,
+      matning: typeof parsed.matning?.original === 'string' ? parsed.matning : undefined,
     }
   } catch {
     return null
   }
 }
 
-function writeStoredDraft(key: string, text: string, participantId: string, underlag?: string | null) {
+function writeStoredDraft(key: string, text: string, participantId: string, underlag?: string | null, matning?: Matning | null) {
   try {
     if (!text.trim()) {
       sessionStorage.removeItem(key)
       return
     }
-    const entry: StoredDraft = { text, participantId, savedAt: Date.now(), ...(underlag ? { underlag } : {}) }
+    const entry: StoredDraft = { text, participantId, savedAt: Date.now(), ...(underlag ? { underlag } : {}), ...(matning ? { matning } : {}) }
     sessionStorage.setItem(key, JSON.stringify(entry))
   } catch {
     // sessionStorage kan vara otillgängligt (privat läge m.m.) — utkastet
@@ -117,7 +130,59 @@ function formatSavedAt(timestamp: number): string {
   return new Date(timestamp).toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' })
 }
 
-export function ReportDraftDialog({ isOpen, onClose, participantId }: ReportDraftDialogProps) {
+/** Journal och mål för perioden, i den form prompten läser. null = inget att utgå från. */
+async function byggRapportAnrop(participantId: string, period: Period, includeConcern: boolean) {
+  const { data: { user } } = await anvandareFranSession()
+  if (!user) throw new Error('Inte inloggad')
+
+  // Hämta journalanteckningar för perioden
+  let journalQuery = supabase
+    .from('consultant_journal')
+    .select('content, category, created_at')
+    .eq('consultant_id', user.id)
+    .eq('participant_id', participantId)
+    .order('created_at', { ascending: true })
+
+  if (period !== 'all') {
+    const from = new Date(Date.now() - parseInt(period, 10) * 24 * 60 * 60 * 1000)
+    journalQuery = journalQuery.gte('created_at', from.toISOString())
+  }
+
+  const [{ data: journalData, error: journalError }, { data: goalsData, error: goalsError }] = await Promise.all([
+    journalQuery,
+    supabase
+      .from('consultant_goals')
+      .select('title, status, deadline, progress')
+      .eq('consultant_id', user.id)
+      .eq('participant_id', participantId),
+  ])
+
+  // Ett läsfel är inte "inga mål".
+  if (journalError) throw journalError
+  if (goalsError) throw goalsError
+
+  // CONCERN-anteckningar är interna arbetsanteckningar — exkluderas som
+  // standard så de inte hamnar i rapporter till tredje part av misstag.
+  const entries = (journalData || [])
+    .filter(e => includeConcern || e.category !== 'CONCERN')
+    .map(e => ({
+      date: new Date(e.created_at).toLocaleDateString('sv-SE'),
+      category: e.category,
+      content: e.content,
+    }))
+
+  if (entries.length === 0 && (goalsData || []).length === 0) return null
+
+  const goals = (goalsData || []).map(g => ({
+    title: g.title,
+    status: g.status,
+    deadline: g.deadline ? new Date(g.deadline).toLocaleDateString('sv-SE') : null,
+    progress: g.progress,
+  }))
+  return { periodLabel: PERIOD_LABELS[period], entries, goals }
+}
+
+export function ReportDraftDialog({ isOpen, onClose, participantId, matUtkast = AI_LOGG_FINNS }: ReportDraftDialogProps) {
   const [period, setPeriod] = useState<Period>('30')
   const [includeConcern, setIncludeConcern] = useState(false)
   const [generating, setGenerating] = useState(false)
@@ -125,6 +190,10 @@ export function ReportDraftDialog({ isOpen, onClose, participantId }: ReportDraf
   // AIX13: exakt den text AI:n fick bygga på — granskningen jämför utkastet mot den.
   const [underlag, setUnderlag] = useState<string | null>(null)
   const underlagRef = useRef<string | null>(null)
+  const matningRef = useRef<Matning | null>(null)
+  // AIX14: medan "Visa vad som skickas" är öppet skickas just det underlaget.
+  const visat = useRef<{ nyckel: string; lofte: ReturnType<typeof byggRapportAnrop> } | null>(null)
+  const anropsNyckel = `${participantId}:${period}:${includeConcern}`
   const [copied, setCopied] = useState(false)
 
   // 'offer' = ett sparat utkast hittades vid öppning och väntar på ett
@@ -207,7 +276,7 @@ export function ReportDraftDialog({ isOpen, onClose, participantId }: ReportDraf
     debounceTimer.current = setTimeout(() => {
       debounceTimer.current = null
       if (pendingText.current !== null) {
-        writeStoredDraft(storageKey, pendingText.current, participantId, underlagRef.current)
+        writeStoredDraft(storageKey, pendingText.current, participantId, underlagRef.current, matningRef.current)
       }
       pendingText.current = null
     }, DRAFT_DEBOUNCE_MS)
@@ -225,12 +294,25 @@ export function ReportDraftDialog({ isOpen, onClose, participantId }: ReportDraf
         debounceTimer.current = null
       }
       if (pendingText.current !== null && storageKeyRef.current) {
-        writeStoredDraft(storageKeyRef.current, pendingText.current, participantId, underlagRef.current)
+        writeStoredDraft(storageKeyRef.current, pendingText.current, participantId, underlagRef.current, matningRef.current)
       }
       pendingText.current = null
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- ska bara köras vid mount/unmount, inte vid varje participantId-byte
   }, [])
+
+  // AIX23: ett utfall per utkast. Bara utfallet räknas, aldrig texten.
+  const raknaUtfall = (matning: Matning | null | undefined, utfall: UtkastUtfall) => {
+    if (!matUtkast || !matning || matning.raknad) return
+    matning.raknad = true
+    void raknaUtkast('konsulent-rapportutkast', utfall)
+  }
+
+  const visaUnderlag = () => {
+    const lofte = byggRapportAnrop(participantId, period, includeConcern)
+    visat.current = { nyckel: anropsNyckel, lofte }
+    return lofte
+  }
 
   const handleGenerate = async () => {
     setGenerating(true)
@@ -239,60 +321,21 @@ export function ReportDraftDialog({ isOpen, onClose, participantId }: ReportDraf
     // det fel var konsulentens handredigerade text borta, och debouncen skrev
     // tomheten till sessionStorage.
     try {
-      const { data: { user } } = await anvandareFranSession()
-      if (!user) return
-
-      // Hämta journalanteckningar för perioden
-      let journalQuery = supabase
-        .from('consultant_journal')
-        .select('content, category, created_at')
-        .eq('consultant_id', user.id)
-        .eq('participant_id', participantId)
-        .order('created_at', { ascending: true })
-
-      if (period !== 'all') {
-        const from = new Date(Date.now() - parseInt(period, 10) * 24 * 60 * 60 * 1000)
-        journalQuery = journalQuery.gte('created_at', from.toISOString())
-      }
-
-      const [{ data: journalData, error: journalError }, { data: goalsData }] = await Promise.all([
-        journalQuery,
-        supabase
-          .from('consultant_goals')
-          .select('title, status, deadline, progress')
-          .eq('consultant_id', user.id)
-          .eq('participant_id', participantId),
-      ])
-
-      if (journalError) throw journalError
-
-      // CONCERN-anteckningar är interna arbetsanteckningar — exkluderas som
-      // standard så de inte hamnar i rapporter till tredje part av misstag.
-      const entries = (journalData || [])
-        .filter(e => includeConcern || e.category !== 'CONCERN')
-        .map(e => ({
-          date: new Date(e.created_at).toLocaleDateString('sv-SE'),
-          category: e.category,
-          content: e.content,
-        }))
-
-      if (entries.length === 0 && (goalsData || []).length === 0) {
+      const payload = await (visat.current?.nyckel === anropsNyckel
+        ? visat.current.lofte
+        : byggRapportAnrop(participantId, period, includeConcern))
+      if (!payload) {
         notifications.info('Det finns inga journalanteckningar eller mål att utgå ifrån för den valda perioden.')
         return
       }
-
-      const goals = (goalsData || []).map(g => ({
-        title: g.title,
-        status: g.status,
-        deadline: g.deadline ? new Date(g.deadline).toLocaleDateString('sv-SE') : null,
-        progress: g.progress,
-      }))
-      const payload = { periodLabel: PERIOD_LABELS[period], entries, goals }
 
       const result = await callAI<string>('konsulent-rapportutkast', payload)
 
       const text = (result as Record<string, unknown>)?.utkast
       if (typeof text === 'string' && text.trim()) {
+        // Ett utkast som ersätts utan att ha hämtats ut är kastat.
+        if (draftRef.current.trim()) raknaUtfall(matningRef.current, 'kastat')
+        matningRef.current = matUtkast ? { original: text.trim(), raknad: false } : null
         setUnderlag(rapportUnderlag(payload))
         setDraft(text.trim())
       } else {
@@ -322,6 +365,8 @@ export function ReportDraftDialog({ isOpen, onClose, participantId }: ReportDraf
       await navigator.clipboard.writeText(draft)
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
+      const matning = matningRef.current
+      if (matning) raknaUtfall(matning, klassaUtkast(matning.original, draft))
       // Kopierat till urklipp räknas som "klar" (KA3) — utkastet är hämtat ut,
       // den lokala kopian har fyllt sitt syfte.
       clearPersistedDraft()
@@ -331,6 +376,8 @@ export function ReportDraftDialog({ isOpen, onClose, participantId }: ReportDraf
   }
 
   const handleDiscard = () => {
+    raknaUtfall(matningRef.current, 'kastat')
+    matningRef.current = null
     clearPersistedDraft()
     setDraft('')
     setUnderlag(null)
@@ -350,12 +397,14 @@ export function ReportDraftDialog({ isOpen, onClose, participantId }: ReportDraf
     if (offeredDraft) {
       setDraft(offeredDraft.text)
       setUnderlag(offeredDraft.underlag ?? null)
+      matningRef.current = offeredDraft.matning ?? null
     }
     setOfferedDraft(null)
     setDraftDecision('resolved')
   }
 
   const handleStartOver = () => {
+    raknaUtfall(offeredDraft?.matning, 'kastat')
     if (storageKeyRef.current) clearStoredDraft(storageKeyRef.current)
     setOfferedDraft(null)
     setDraftDecision('resolved')
@@ -440,6 +489,13 @@ export function ReportDraftDialog({ isOpen, onClose, participantId }: ReportDraf
                 Orosanteckningar (kategori "Oro") är interna och tas inte med i utkastet om du inte aktivt väljer det.
               </p>
             )}
+
+            <VisaVadSomSkickas
+              key={anropsNyckel}
+              funktion="konsulent-rapportutkast"
+              hamtaData={visaUnderlag}
+              onStang={() => { visat.current = null }}
+            />
 
             {/* Resultat */}
             {draft && (

@@ -87,6 +87,7 @@ export const PAGE_TITLE_RULES: PageTitleRule[] = [
   // Karriär
   { path: '/career', key: 'nav.career', sv: 'Karriär' },
   { path: '/interest-guide', key: 'nav.interestGuide', sv: 'Intresseguide' },
+  { path: '/prova-yrkestest', key: 'interestGuide.gast.rubrik', sv: 'Yrkestest utan konto' },
   { path: '/skills-gap-analysis', key: 'nav.skillsGap', sv: 'Kompetensanalys' },
   { path: '/personal-brand', key: 'nav.personalBrand', sv: 'Personligt varumärke' },
   { path: '/education', key: 'nav.education', sv: 'Utbildningar' },

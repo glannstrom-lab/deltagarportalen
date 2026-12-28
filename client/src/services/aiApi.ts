@@ -236,6 +236,23 @@ async function prepareAiRequest(
   return { token, sanitized }
 }
 
+/** Kroppen som lämnar webbläsaren. En plats, så att förhandsvisningen är identisk. */
+function aiKropp(functionName: string, sanitized: Record<string, unknown>): string {
+  return JSON.stringify({ function: functionName, data: sanitized })
+}
+
+/**
+ * AIX14: exakt den kropp `callAI` skulle skicka för samma indata, efter grindar
+ * och maskering. Inget skickas till AI-tjänsten.
+ */
+export async function forhandsvisaAiKropp(
+  functionName: string,
+  data: Record<string, unknown>
+): Promise<string> {
+  const { sanitized } = await prepareAiRequest(functionName, data)
+  return aiKropp(functionName, sanitized)
+}
+
 /** Översätter ett icke-OK HTTP-svar till portalens felmeddelanden. Kastar alltid. */
 async function throwAiHttpError(response: Response): Promise<never> {
   if (response.status === 401) {
@@ -287,7 +304,7 @@ export async function callAI<T = unknown>(
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${token}`
       },
-      body: JSON.stringify({ function: functionName, data: sanitized }),
+      body: aiKropp(functionName, sanitized),
       signal: controller.signal
     })
   } catch (err) {

@@ -173,8 +173,12 @@ describe('Testet — sparning och dataförlust', () => {
   })
 
   it('grindar hälsodatan på SKRIVNINGEN, inte bara på renderingen', () => {
-    expect(t).toContain('health_consent_at')
-    expect(t).toContain('ICF_FRAGE_IDN')
+    // Skrivningen bor sedan TT3 i sparaResultat.ts, delad med gästsvaren.
+    expect(t).toContain('profile?.health_consent_at')
+    expect(t).toContain('sparaIntresseResultat(')
+    const skrivning = kod('pages/interest-guide/sparaResultat.ts')
+    expect(skrivning).toContain('harHalsosamtycke')
+    expect(skrivning).toContain('ICF_FRAGE_IDN')
   })
 })
 

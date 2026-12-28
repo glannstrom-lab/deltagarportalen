@@ -234,6 +234,12 @@ fs.copyFileSync(
   path.join(DIST, 'guider', 'lyssna.js')
 )
 
+// AIX30: spelaren för förinspelade klipp. Ljudet ligger i public/upplasning/.
+fs.copyFileSync(
+  path.join(__dirname, 'lib', 'lyssna-klipp.client.js'),
+  path.join(DIST, 'guider', 'lyssna-klipp.js')
+)
+
 // K15: ämnessidor under /guider/kategori/<slug>/.
 //
 // Grinden: en kategori i KATEGORIER som inte har någon publicerad artikel

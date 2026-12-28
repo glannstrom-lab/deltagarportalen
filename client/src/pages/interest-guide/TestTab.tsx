@@ -7,10 +7,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import {
   allQuestions,
   sections,
-  calculateUserProfile,
-  calculateJobMatches,
   obesvaradeFragor,
-  ICF_FRAGE_IDN,
   type SectionId,
 } from '@/services/interestGuideData'
 import { useFragor, useSektioner } from '@/services/useIntresseguideInnehall'
@@ -20,13 +17,13 @@ import { IntroScreen } from '@/components/interest-guide/IntroScreen'
 import { Button, LoadingState, InfoCard } from '@/components/ui'
 import { ArrowLeft, ArrowRight, Trash2, Loader2, Sparkles, CheckCircle2, BarChart3, RotateCcw, Briefcase, CloudOff } from '@/components/ui/icons'
 import { interestGuideApi } from '@/services/cloudStorage'
-import { userApi } from '@/services/userApi'
 import { useAuthStore } from '@/stores/authStore'
+import { sparaIntresseResultat } from './sparaResultat'
 
 export default function TestTab() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  // Art. 9: hälsosamtycket avgör om ICF-delen får lagras. Se handleNext.
+  // Art. 9: hälsosamtycket avgör om ICF-delen får lagras. Se sparaResultat.ts.
   const { profile } = useAuthStore()
   const [screen, setScreen] = useState<'intro' | 'quiz' | 'completed'>('intro')
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
@@ -186,68 +183,15 @@ export default function TestTab() {
       try {
         setIsSaving(true)
         setError(null)
-        const calculatedProfile = calculateUserProfile(answers)
-
-        // Calculate job matches for history
-        const jobMatches = calculateJobMatches(calculatedProfile)
-        const topOccupations = jobMatches.slice(0, 5).map(m => ({
-          name: m.occupation.name,
-          matchPercentage: m.matchPercentage
-        }))
-
-        // Markera klart — men bara om skrivningen faktiskt gick igenom.
-        // Tidigare navigerade vi till resultatsidan oavsett utfall.
-        const sparat = await interestGuideApi.saveProgress({
-          current_step: currentQuestionIndex,
-          answers: answers,
-          is_completed: true
-        })
+        const sparat = await sparaIntresseResultat(
+          answers,
+          currentQuestionIndex,
+          Boolean(profile?.health_consent_at)
+        )
         if (!sparat) {
           setError(t('interestGuide.test.couldNotSaveResult'))
           return
         }
-
-        /*
-          ART. 9-GRIND PÅ SKRIVNINGEN.
-
-          `HealthConsentGate` omslöt bara ICF-avsnittets RENDERING i
-          ResultsView. Datan skrevs ovillkorligt: `icf_profile` plus de åtta
-          råa ICF-svaren hamnade i `interest_guide_history` oavsett samtycke.
-          I prod fanns 10 sådana rader men bara EN profil med
-          `health_consent_at` satt — nio personers självskattade kognition,
-          koncentration, motorik, sensorik och ork lagrade utan uttryckligt
-          samtycke. Grinden som fanns satt dessutom på `interest_results`,
-          en tabell koden aldrig skriver till.
-
-          Utan samtycke sparas resultatet ändå — men utan hälsodelen. Fail
-          closed: kan vi inte läsa samtycket sparar vi inte ICF.
-        */
-        const harHalsosamtycke = Boolean(profile?.health_consent_at)
-        const svarUtanIcf = harHalsosamtycke
-          ? answers
-          : Object.fromEntries(
-              Object.entries(answers).filter(([id]) => !ICF_FRAGE_IDN.includes(id))
-            )
-
-        // Save to history for comparison over time
-        await interestGuideApi.saveToHistory({
-          answers: svarUtanIcf,
-          riasec_profile: calculatedProfile.riasec,
-          bigfive_profile: calculatedProfile.bigFive,
-          icf_profile: harHalsosamtycke ? calculatedProfile.icf : null,
-          strong_interest: calculatedProfile.strongInterest,
-          top_occupations: topOccupations
-        }).catch(err => {
-          console.error('Error saving to history:', err)
-        })
-
-        // Mark onboarding step as complete in cloud
-        await userApi.updateOnboardingStep('interest', true).catch(err => {
-          console.error('Error updating onboarding progress:', err)
-        })
-
-        // Also set localStorage for backwards compatibility
-        localStorage.setItem('interest-result', 'true')
 
         // Navigate to results
         navigate('/interest-guide/results')

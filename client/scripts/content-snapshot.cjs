@@ -28,6 +28,9 @@ const { execSync } = require('node:child_process')
 
 const REPO_ROOT = path.join(__dirname, '..', '..')
 const OUT = path.join(__dirname, '..', 'content', 'articles.snapshot.json')
+// Engelskan i en egen fil: den läses bara av grinden för avskaffade regler och
+// ska inte följa med i bygget av guidesidorna. `--endast-en` skriver bara den.
+const OUT_EN = path.join(__dirname, '..', 'content', 'articles-en.snapshot.json')
 
 function queryJson(sql) {
   // SQL via temporär fil (`-f`): Windows + Node kan inte spawna npx.cmd utan
@@ -49,6 +52,31 @@ function queryJson(sql) {
     try { fs.unlinkSync(tmp) } catch { /* temp-filen är inte kritisk */ }
   }
 }
+
+function skrivEngelskan() {
+  const rader = queryJson(`
+    SELECT slug, title_en, summary_en, content_en
+    FROM articles
+    WHERE is_active AND (title_en IS NOT NULL OR summary_en IS NOT NULL OR content_en IS NOT NULL)
+    ORDER BY slug
+  `)
+  if (!Array.isArray(rader) || rader.length === 0) {
+    console.error('content-snapshot: noll engelska rader tillbaka — avbryter.')
+    process.exit(1)
+  }
+  const en = {
+    _generated: 'npm run content:refresh — redigera inte för hand',
+    _source: 'public.articles where is_active and någon _en-kolumn (prod)',
+    generatedAt: new Date().toISOString().slice(0, 10),
+    count: rader.length,
+    articles: rader,
+  }
+  fs.writeFileSync(OUT_EN, JSON.stringify(en, null, 2) + '\n', 'utf8')
+  console.log(`content-snapshot: skrev ${path.relative(REPO_ROOT, OUT_EN)} med ${rader.length} artiklar.`)
+}
+
+skrivEngelskan()
+if (process.argv.includes('--endast-en')) process.exit(0)
 
 console.log('Hämtar aktiva artiklar ur prod …')
 const rows = queryJson(`

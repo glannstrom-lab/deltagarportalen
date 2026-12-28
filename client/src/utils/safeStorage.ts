@@ -140,6 +140,9 @@ export const USER_SCOPED_STORAGE_KEYS: readonly string[] = [
   'jobin_visa_som',
   'jobin_demo_ursprung',
   'jobin_demo_konton',
+  // SX6: gästläget i yrkestestet (sessionStorage). Raderas vid utloggning men
+  // INTE vid kontobyte, se rensaVidAgarbyte.
+  'jobin-gast-yrkestest',
 ] as const
 
 /** Nycklar med rörligt slut: allt som börjar så här rensas. */
@@ -160,8 +163,11 @@ export const USER_SCOPED_STORAGE_PREFIXES: readonly string[] = [
  * dit (hooks/useCVAutoSave.ts), så den raderades aldrig. Fliken lever vidare
  * efter utloggning, alltså även det.
  */
-export function clearUserScopedStorage(): void {
-  for (const lager of [() => localStorage, () => sessionStorage]) {
+export function clearUserScopedStorage(
+  lagren: ReadonlyArray<() => Storage> = [() => localStorage, () => sessionStorage],
+  behall: readonly string[] = [],
+): void {
+  for (const lager of lagren) {
     try {
       const storage = lager()
       const medPrefix: string[] = []
@@ -169,9 +175,90 @@ export function clearUserScopedStorage(): void {
         const key = storage.key(i)
         if (key && USER_SCOPED_STORAGE_PREFIXES.some((p) => key.startsWith(p))) medPrefix.push(key)
       }
-      for (const key of [...USER_SCOPED_STORAGE_KEYS, ...medPrefix]) storage.removeItem(key)
+      for (const key of [...USER_SCOPED_STORAGE_KEYS, ...medPrefix]) {
+        if (!behall.includes(key)) storage.removeItem(key)
+      }
     } catch {
       // lagringen kan vara otillgänglig (privat läge) — best effort
     }
+  }
+}
+
+/**
+ * SX6 (2026-12-28): vems är den lokala datan? Ett användar-id (inget innehåll)
+ * sparas i båda lagren. Det står INTE i listan ovan: det måste överleva
+ * utgången session och utloggning för att nästa konto ska kunna jämföras.
+ * localStorage delas av alla flikar, sessionStorage är flikens egen, så varje
+ * lager bär sin egen markering.
+ */
+export const DATA_AGARE_KEY = 'jobin-data-agare'
+
+/** "Visa som" och demoläget (services/visaSomApi.ts). Byter konto med flit. */
+const DEMO_NYCKLAR = ['jobin_visa_som', 'jobin_demo_ursprung', 'jobin_demo_konton'] as const
+
+/** Gästsvar som ska följa med in i det konto som just skapas. */
+const GAST_NYCKLAR = ['jobin-gast-yrkestest'] as const
+
+function lasAgare(lager: () => Storage): string | null {
+  try {
+    return lager().getItem(DATA_AGARE_KEY)
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Anropas för varje inloggad session. Ägde ett ANNAT konto den lokala datan
+ * rensas den. Samma konto igen rör ingenting. Saknas markering (första gången)
+ * går det inte att veta vems datan är, och då rensas inget.
+ *
+ * @param minnesId senaste id som den här fliken sett sedan sidan laddades
+ * @returns true vid kontobyte, så att anroparen tömmer cache och stores
+ */
+export function rensaVidAgarbyte(nyttId: string, minnesId: string | null): boolean {
+  const lokalAgare = lasAgare(() => localStorage)
+  const flikAgare = lasAgare(() => sessionStorage)
+  const bytIMinnet = minnesId !== null && minnesId !== nyttId
+  const bytLokalt = lokalAgare !== null ? lokalAgare !== nyttId : bytIMinnet
+  const bytIFliken = flikAgare !== null ? flikAgare !== nyttId : bytLokalt || bytIMinnet
+  const behall = [...DEMO_NYCKLAR, ...GAST_NYCKLAR]
+
+  if (bytLokalt) clearUserScopedStorage([() => localStorage], behall)
+  if (bytIFliken) clearUserScopedStorage([() => sessionStorage], behall)
+  sattDataAgare(nyttId)
+
+  return bytIMinnet || bytLokalt || bytIFliken
+}
+
+export function sattDataAgare(id: string): void {
+  for (const lager of [() => localStorage, () => sessionStorage]) {
+    try {
+      lager().setItem(DATA_AGARE_KEY, id)
+    } catch {
+      // best effort
+    }
+  }
+}
+
+/** Första besöket efter deploy: utgå från den profil som redan ligger sparad. */
+export function sattDataAgareOmSaknas(id: string): void {
+  if (lasAgare(() => localStorage) === null) sattDataAgare(id)
+}
+
+/** En människa loggar in själv: då är ett kvarlämnat demoläge slut. */
+export function avslutaDemolage(): void {
+  try {
+    for (const key of DEMO_NYCKLAR) sessionStorage.removeItem(key)
+  } catch {
+    // best effort
+  }
+}
+
+/** Sessionen tog slut: det fliken sparat för gäst och demo följer inte med vidare. */
+export function rensaFlikenVidSessionsslut(): void {
+  try {
+    for (const key of [...DEMO_NYCKLAR, ...GAST_NYCKLAR]) sessionStorage.removeItem(key)
+  } catch {
+    // best effort
   }
 }

@@ -1,6 +1,7 @@
 import { useState, useMemo, useRef, useEffect } from 'react'
 import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { safeReturnTo, medReturnTo } from '../lib/returnTo'
+import { GAST_RUTT, sparaGastKopia } from './interest-guide/gast/gastNyckel'
 import { PUBLIC_PAGE_BOTTOM_PADDING } from '@/components/CookieConsent'
 
 /**
@@ -14,6 +15,7 @@ const MALNAMN: Record<string, string> = {
   '/interview-simulator': 'nav.interviewSimulator',
   '/career': 'nav.career',
   '/interest-guide': 'nav.interestGuide',
+  '/prova-yrkestest': 'nav.interestGuide',
   '/skills-gap-analysis': 'nav.skillsGap',
   '/personal-brand': 'nav.personalBrand',
   '/education': 'nav.education',
@@ -162,6 +164,8 @@ export default function Register() {
         }
 
         if (needsConfirmation) {
+          // TT3: mejllänken kan öppnas i en ny flik — följ med med gästsvaren.
+          if (returnToSafe === GAST_RUTT) sparaGastKopia()
           setBekraftelseMejl(data.email)
           return
         }

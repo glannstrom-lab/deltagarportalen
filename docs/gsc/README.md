@@ -53,6 +53,8 @@ sidor summeras — analysskriptet gör det.
 | `jobin-2026-09-15.json` | 2026-08-04 → 2026-09-13 (41 dagar) | 17 211 | 75 | 0,44 % | 24,4 |
 | `jobin-2026-09-21.json` | 2026-08-04 → 2026-09-19 (47 dagar) | 20 564 | 100 | 0,49 % | 23,7 |
 | `jobin-2026-11-04.json` | 2026-08-04 → 2026-11-03 (92 dagar) | 67 699 | 393 | 0,58 % | 18,2 |
+| `jobin-2026-12-17.json` | 2026-08-04 → 2026-12-15 (134 dagar) | 172 513 | 895 | 0,52 % | 18,6 |
+| `jobin-2026-12-28.json` | 2026-08-04 → 2026-12-26 (145 dagar) | 195 318 | 955 | 0,49 % | 19,3 |
 
 Mätpunkten 2026-09-21 togs inför innehållsomgång 9. Omgång 8 publicerades
 2026-09-20 och syns alltså **inte** i den — den säger var portalen vinner

@@ -25,6 +25,7 @@ const MALNAMN: Record<string, string> = {
   '/interview-simulator': 'nav.interviewSimulator',
   '/career': 'nav.career',
   '/interest-guide': 'nav.interestGuide',
+  '/prova-yrkestest': 'nav.interestGuide',
   '/skills-gap-analysis': 'nav.skillsGap',
   '/personal-brand': 'nav.personalBrand',
   '/education': 'nav.education',

@@ -3791,6 +3791,32 @@
       "summary_other": "{{count}} yrken visas inte, eftersom de kräver mycket av något du har sagt är mycket svårt för dig",
       "lead": "Det här bygger på dina svar i delen om dina förutsättningar. Det betyder inte att du aldrig kan arbeta med något av dem. Prata gärna med din konsulent om ett av yrkena lockar dig.",
       "rad": "{{yrke}} – kräver {{omrade}}"
+    },
+    "gast": {
+      "frageNr": "Fråga {{nr}} av {{total}}",
+      "resultatRubrik": "Ditt resultat",
+      "sparaText": "Nu finns resultatet bara i den här fliken. Stänger du den är det borta.",
+      "sparaKnapp": "Spara ditt resultat – skapa gratis konto",
+      "harKonto": "Har du redan ett konto? Logga in",
+      "yrkenRubrik": "Yrken nära dina svar",
+      "yrkenIngress": "Se listan som idéer att läsa mer om. Testet är inte vetenskapligt prövat.",
+      "andra": "Ändra mina svar",
+      "sparar": "Sparar ditt resultat",
+      "felRubrik": "Vi kunde inte spara resultatet",
+      "felText": "Dina svar finns kvar i den här webbläsaren. Försök igen.",
+      "finnsRubrik": "Det finns redan ett test på ditt konto",
+      "finnsText": "Vill du byta ut det mot svaren du just gav? Tidigare klara resultat ligger kvar i historiken.",
+      "byt": "Byt till de nya svaren",
+      "behall": "Behåll det på kontot",
+      "bekraftaRubrik": "Spara testet på ditt konto?",
+      "bekraftaText": "I den här webbläsaren finns svar från ett yrkestest. Spara dem bara om det var du som svarade.",
+      "sparaMina": "Spara svaren",
+      "kasta": "Ta bort svaren",
+      "rubrik": "Yrkestest utan konto",
+      "ingress": "{{antal}} frågor om vad du tycker om och hur du fungerar. Sedan ser du vilka av {{yrken}} yrken som ligger närmast dina svar.",
+      "integritet": "Dina svar stannar i den här webbläsaren. Vi skickar dem inte till någon server eller AI.",
+      "ingenHalsa": "Vi frågar inget om hälsa eller ork här.",
+      "mejlNot": "Måste du bekräfta din e-post? Då sparar vi en kopia av svaren i den här webbläsaren i högst ett dygn. Öppna länken i mejlet i samma webbläsare."
     }
   },
   "international": {
@@ -6700,6 +6726,10 @@
     "voice": {
       "title": "Röstinmatning",
       "body": "Knapparna med mikrofon använder webbläsarens egen taligenkänning. När du trycker på dem och pratar skickar webbläsaren ljudet till sin leverantör (i Chrome är det Google) för att göra om det till text. Vi sparar inget ljud. Texten hamnar i fältet, och skickar du den sedan till en AI-funktion gäller det som står om AI. I intervjuträningen kan du också spela in hela övningen. Den filen sparas bara hos dig."
+    },
+    "brevstil": {
+      "title": "Brevskrivaren lär sig av dina ändringar",
+      "body": "Det här är avstängt tills du själv slår på det under Inställningar. Då jämför din webbläsare AI-utkastet med brevet du sparar. Den noterar högst fem korta önskemål om stilen, till exempel ”Använd inte utropstecken”. Ingen AI läser brevet för det, och ingen modell tränas. Önskemålen sparas på ditt konto. De skickas med till AI-tjänsten när du ber om ett nytt brev. Du kan se, ändra och ta bort dem i Inställningar. De följer med när du hämtar dina uppgifter och raderas med kontot. Grunden är ditt samtycke. Stänger du av används de inte längre."
     }
   },
   "terms": {
@@ -10713,7 +10743,11 @@
   "uppläsning": {
     "lyssna": "Lyssna",
     "pausa": "Pausa",
-    "stoppa": "Sluta läsa upp"
+    "stoppa": "Sluta läsa upp",
+    "spelar": "Spelar upp",
+    "spelarDatorrost": "Spelar upp. Datorröst.",
+    "pausad": "Pausad",
+    "fel": "Uppläsningen kunde inte startas."
   },
   "varld": {
     "plats": {
@@ -11080,7 +11114,8 @@
     "taBort": "Ta bort",
     "rensaAlla": "Ta bort alla",
     "sparFel": "Det gick inte att spara just nu. Försök igen om en stund.",
-    "halsaFel": "Raden är tom, eller så handlar den om hälsa. Här sparas bara hur du vill att brevet ska låta. Skriv om den, eller ta bort raden."
+    "halsaFel": "Raden är tom, eller så handlar den om hälsa. Här sparas bara hur du vill att brevet ska låta. Skriv om den, eller ta bort raden.",
+    "orgSparr": "AI är avstängt i din organisation, så inga preferenser används just nu. Du kan fortfarande se och ta bort det som är sparat."
   },
   "luckanCv": {
     "rubrik": "Vad skriver jag om tiden utan jobb?",

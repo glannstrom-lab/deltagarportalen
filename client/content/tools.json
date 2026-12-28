@@ -122,17 +122,19 @@
     {
       "slug": "yrkestest",
       "route": "/interest-guide",
+      "gastRoute": "/prova-yrkestest",
+      "gastNot": "Du kan göra testet utan konto. Konto behövs bara om du vill spara resultatet.",
       "h1": "Vad vill jag jobba med? Gör yrkestestet",
       "title": "Jobbtest: vilket jobb passar mig? Gratis yrkestest",
-      "description": "Gratis yrkestest och karriärtest på svenska. Svara på 34 frågor och se 165 yrken att utforska. Inte vetenskapligt validerat, ingen matchningsprocent.",
-      "lead": "Vet du inte vad du vill jobba med, eller vad du ska plugga? Det här gratis yrkestestet har inga rätta svar. Du svarar på 34 frågor om vad som intresserar dig och hur du fungerar, och får en lista över yrken rangordnade efter dina svar. Testet är portalens eget och inte vetenskapligt validerat, så se listan som idéer och inte som ett facit.",
+      "description": "Gratis yrkestest och karriärtest på svenska. Utan konto: 26 frågor och 165 yrken att utforska. Inte vetenskapligt validerat.",
+      "lead": "Vet du inte vad du vill jobba med, eller vad du ska plugga? Det här gratis yrkestestet har inga rätta svar. Du kan göra det utan konto. Då svarar du på 26 frågor om vad som intresserar dig och hur du fungerar, och får en lista över yrken rangordnade efter dina svar. Testet är portalens eget och inte vetenskapligt validerat, så se listan som idéer och inte som ett facit.",
       "steg": [
-        ["Svara på frågorna", "34 frågor om dina intressen, din personlighet och dina förutsättningar. Ingen tidsgräns — du kan spara och fortsätta senare."],
+        ["Svara på frågorna", "26 frågor om dina intressen och din personlighet, utan konto. Med konto kan du göra testet med 34 frågor, där de sista handlar om dina förutsättningar. Ingen tidsgräns."],
         ["Se din profil", "En sammanställning av vad du svarat. Ingen diagnos, inget personlighetsutlåtande."],
         ["Utforska yrken", "165 yrken rangordnade efter dina svar, med en förklaring till varför varje yrke hamnar där det gör."]
       ],
       "punkter": [
-        "34 frågor om intressen, personlighet och dina förutsättningar",
+        "26 frågor utan konto, 34 frågor med konto",
         "165 yrken att utforska, med och utan högskolekrav",
         "En förklaring till varje placering — inte bara en poäng",
         "Historik, så du kan se hur svaren ändras över tid"
@@ -141,8 +143,9 @@
       "faq": [
         ["Är det ett vetenskapligt test?", "Nej. Det är portalens eget verktyg och inte validerat som ett psykologiskt test. Se det som ett sätt att sätta ord på vad som intresserar dig — inte en diagnos."],
         ["Får jag en matchningsprocent?", "Nej, du får en plats i listan och en förklaring till den. En procentsats hade gett ett falskt intryck av exakthet."],
-        ["Måste jag svara på alla frågor?", "Ja, annars vilar resultatet på ofullständigt underlag. Du kan spara och fortsätta när du orkar."],
-        ["Vilka frågor ställs?", "Frågorna handlar om intressen, personlighet och förutsättningar som ork och koncentration. Frågorna om förutsättningar är hälsonära: svaren på dem sparas bara om du gett ditt samtycke. Resultatet sparas ändå, men utan den delen."],
+        ["Måste jag skapa ett konto?", "Nej. Du kan göra testet och se resultatet utan konto. Svaren stannar i din webbläsare. Vill du spara resultatet skapar du ett gratis konto."],
+        ["Måste jag svara på alla frågor?", "Ja, annars vilar resultatet på ofullständigt underlag. Utan konto finns svaren kvar så länge fliken är öppen. Med konto kan du spara och fortsätta när du orkar."],
+        ["Vilka frågor ställs?", "Frågorna handlar om intressen och personlighet. Med konto finns också frågor om förutsättningar som ork och koncentration. De är hälsonära: utan konto ställs de inte, och med konto sparas svaren bara om du gett ditt samtycke. Resultatet sparas ändå, men utan den delen."],
         ["Kan testet säga vilket jobb jag ska ha?", "Nej. Det visar vilka yrken i listan som ligger närmast dina svar, och varför. Det vet inget om din utbildning, din erfarenhet eller vilka jobb som finns att söka just nu. Använd listan för att hitta yrken att läsa mer om, och prata gärna med en arbetskonsulent eller en studie- och yrkesvägledare."],
         ["Kostar det något?", "Nej."],
         ["Vad ska jag plugga? Hjälper testet med det?", "Testet föreslår yrken, inte utbildningar. När du vet vilket yrke du vill läsa mer om kan du söka utbildningar på Utbildningssidan i portalen. Den visar vad som finns och var, men inte om du är behörig."],

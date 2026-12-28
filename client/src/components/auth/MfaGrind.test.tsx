@@ -4,8 +4,8 @@
  *  - MfaGrind: en session på aal1 med aal2 som nästa nivå får kodrutan.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 
 const m = vi.hoisted(() => ({
@@ -100,5 +100,23 @@ describe('MfaGrind — koden efter lösenordet', () => {
     med(<MfaGrind />)
     await new Promise((r) => setTimeout(r, 30))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+})
+
+describe('MfaGrind — det som lästes före koden läses om', () => {
+  it('hämtar om sidans data när koden godtagits', async () => {
+    m.assurans = { nuvarande: 'aal1', nasta: 'aal2' }
+    m.faktorer = [VERIFIERAD]
+    useAuthStore.setState({ user: { id: 'u1' } as never })
+    const las = vi.fn(async () => 'data')
+    const Sida = () => { useQuery({ queryKey: ['chefens-vecka-prov'], queryFn: las }); return null }
+    med(<><Sida /><MfaGrind /></>)
+    const falt = await screen.findByRole('textbox')
+    await waitFor(() => expect(las).toHaveBeenCalledTimes(1))
+    fireEvent.change(falt, { target: { value: '123456' } })
+    const knapp = screen.getByRole('button', { name: /fortsätt/i })
+    await waitFor(() => expect(knapp).toBeEnabled())
+    fireEvent.click(knapp)
+    await waitFor(() => expect(las).toHaveBeenCalledTimes(2))
   })
 })

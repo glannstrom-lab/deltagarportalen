@@ -32,7 +32,7 @@ function queryJson(sql) {
   fs.writeFileSync(tmp, sql, 'utf8')
   try {
     const raw = execSync(
-      `npx supabase db query --linked -f "${tmp}" --output json`,
+      `npx supabase db query --linked --read-only -f "${tmp}" --output json`,
       { cwd: REPO_ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] }
     )
     const start = raw.indexOf('{')

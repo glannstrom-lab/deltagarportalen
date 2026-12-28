@@ -46,4 +46,10 @@ describe('KF2: grundersättning per månad (FFU ROM2 §5.1)', () => {
     expect(csv).toMatch(/Summa;;;;;;;;;880;1 rad\(er\) utan summa/)
     expect(csv).not.toMatch(/personnummer/i)
   })
+
+  it('CSV: saknar alla rader summa blir summafältet tomt, inte 0', () => {
+    const rader = grundersattningRader([plan({ rom_niva: null, deltagandegrad: null })], '2026-04', () => 'Cy')
+    const sista = grundersattningCsv(rader, '2026-04').split('\r\n').at(-1)
+    expect(sista).toBe('Summa;;;;;;;;;;1 rad(er) utan summa')
+  })
 })

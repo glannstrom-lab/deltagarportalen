@@ -19,6 +19,7 @@
  */
 
 const { markdownToHtml, markdownToPlain, renderInline, escapeHtml } = require('./markdown.cjs')
+const { hittaKlipp } = require('./upplasning.cjs')
 // KG3: en delningsbild per kategori/sidtyp i stället för samma på alla sidor.
 const { ogBildFor } = require('./og-bild.cjs')
 const { guidebildHtml, GUIDEBILD_CSS } = require('./guidebild.cjs')
@@ -171,7 +172,7 @@ function verktygskort(routes) {
   return routes
     .map((r) => {
       const t = TOOLS[r]
-      return `<a class="tool" href="${appUrl(r)}"><strong>${escapeHtml(t.namn)}</strong><span>${escapeHtml(t.text)}</span></a>`
+      return `<a class="tool" href="${verktygsLank(r)}"><strong>${escapeHtml(t.namn)}</strong><span>${escapeHtml(t.text)}</span></a>`
     })
     .join('')
 }
@@ -278,13 +279,15 @@ function krisstod({ lattlast = false } = {}) {
  * Röstinställningarna matchar appens egen uppläsning (TextToSpeech.tsx):
  * sv-SE, rate 0.9.
  */
-function lyssnaKnapp() {
-  return `<div class="lyssna" id="lyssna" hidden>
+function lyssnaKnapp(a) {
+  // AIX30: finns ett förinspelat klipp för exakt den här texten spelas det.
+  const klipp = a && hittaKlipp(a.slug, a.content)
+  return `<div class="lyssna" id="lyssna"${klipp ? ` data-klipp="${klipp.fil}"` : ''} hidden>
   <button type="button" id="lyssna-knapp" class="btn btn-sm">Lyssna på texten</button>
   <button type="button" id="lyssna-stopp" class="btn btn-sm btn-ghost" hidden>Stoppa</button>
   <p class="lyssna-status" role="status" aria-live="polite"></p>
 </div>
-<script src="/guider/lyssna.js" defer></script>`
+<script src="/guider/${klipp ? 'lyssna-klipp' : 'lyssna'}.js" defer></script>`
 }
 
 /**
@@ -322,8 +325,17 @@ function titelForLang(titel) {
   return String(titel || '').trim().length > TITEL_MAX
 }
 
-/** TT3: inget verktyg går att använda utan konto. Säg det vid knappen. */
+/** TT3: verktygen kräver konto, utom de i GAST nedan. Säg det vid knappen. */
 const KONTO_NOT = '<p class="kontonot">Kräver gratis konto.</p>'
+
+/**
+ * TT3 (2026-12-28): verktyg som går att pröva utan konto har en egen ingång.
+ * Uppgifterna bor i tools.json (gastRoute, gastNot), så att guidesidorna och
+ * verktygssidan aldrig säger olika saker.
+ */
+const GAST = new Map(require('../../content/tools.json').verktyg.filter((t) => t.gastRoute).map((t) => [t.route, t]))
+const verktygsLank = (route) => appUrl(GAST.get(route)?.gastRoute || route)
+const kontoNotFor = (route) => (GAST.get(route)?.gastNot ? `<p class="kontonot">${escapeHtml(GAST.get(route).gastNot)}</p>` : KONTO_NOT)
 
 const MANADER = ['januari', 'februari', 'mars', 'april', 'maj', 'juni', 'juli', 'augusti',
   'september', 'oktober', 'november', 'december']
@@ -585,8 +597,8 @@ ${vadArDetHar({ lattlast: arLattlastSida })}
       <span class="chip">Gratis</span>
     </div>
     ${uppdaterad ? `<p class="datum">Senast uppdaterad <time datetime="${a.updated_at.slice(0, 10)}">${uppdaterad}</time></p>` : ''}
-    <a class="btn" href="${appUrl(primart)}">${escapeHtml(TOOLS[primart].namn)} — kom igång</a>
-    ${KONTO_NOT}
+    <a class="btn" href="${verktygsLank(primart)}">${escapeHtml(TOOLS[primart].namn)} — kom igång</a>
+    ${kontoNotFor(primart)}
     ${guidebildHtml(a.slug)}
   </div>
 </div>
@@ -597,12 +609,12 @@ ${vadArDetHar({ lattlast: arLattlastSida })}
     <aside class="cta cta-early">
       <h2>Du behöver inte göra det här ensam</h2>
       <p>Jobin är en kostnadsfri portal där du får hjälp hela vägen — från att sätta ord på vad du kan, till att skicka ansökan. Läs guiden här, och gör det skarpt i portalen.</p>
-      <a class="btn" href="${appUrl(primart)}">${escapeHtml(TOOLS[primart].namn)}</a>
+      <a class="btn" href="${verktygsLank(primart)}">${escapeHtml(TOOLS[primart].namn)}</a>
       <a class="btn btn-ghost" href="${appUrl('/oversikt')}">Se allt som ingår</a>
-      ${KONTO_NOT}
+      ${kontoNotFor(primart)}
     </aside>
 
-    ${lyssnaKnapp()}
+    ${lyssnaKnapp(a)}
 
     <div id="artikeltext">
 ${body}
@@ -612,7 +624,7 @@ ${body}
 
     <section class="cta">
       <h2>Gör det här i Jobin</h2>
-      <p>Verktygen nedan hör ihop med den här guiden. De är gratis. Du behöver ett konto för att använda dem.</p>
+      <p>Verktygen nedan hör ihop med den här guiden. De är gratis. ${verktyg.some((v) => GAST.has(v)) || GAST.has(primart) ? 'Yrkestestet kan du göra utan konto. Till resten behöver du ett.' : 'Du behöver ett konto för att använda dem.'}</p>
       <div class="tools">${verktygskort(verktyg.length > 1 ? verktyg : [primart, '/knowledge-base'].filter((v, i, arr) => arr.indexOf(v) === i).slice(0, 2))}</div>
     </section>
 
@@ -999,7 +1011,8 @@ ${krisstod()}
  */
 function renderTool(t, guider) {
   const url = `${SITE}/verktyg/${t.slug}/`
-  const appLank = appUrl(t.route)
+  const appLank = verktygsLank(t.route)
+  const kontoNot = kontoNotFor(t.route)
 
   const steg = t.steg
     .map(
@@ -1087,7 +1100,7 @@ function renderTool(t, guider) {
       <span class="chip">Inget att installera</span>
     </div>
     <a class="btn" href="${appLank}">Kom igång</a>
-    ${KONTO_NOT}
+    ${kontoNot}
     ${guidebildHtml(`verktyg--${t.slug}`)}
   </div>
 </div>
@@ -1100,7 +1113,7 @@ function renderTool(t, guider) {
       <h2>Det här ingår</h2>
       <ul>${punkter}</ul>
       <a class="btn" href="${appLank}">Öppna verktyget</a>
-      ${KONTO_NOT}
+      ${kontoNot}
     </section>
 
     <h2>Vem passar det för?</h2>
@@ -1113,10 +1126,10 @@ function renderTool(t, guider) {
 
     <section class="cta">
       <h2>Redo att börja?</h2>
-      <p>Jobin är kostnadsfritt. Du skapar ett konto med din e-post. Det du gör sparas så att du kan fortsätta när du orkar.</p>
+      <p>Jobin är kostnadsfritt. ${t.gastNot ? 'Du kan börja utan konto.' : 'Du skapar ett konto med din e-post.'} Det du gör sparas så att du kan fortsätta när du orkar.</p>
       <a class="btn" href="${appLank}">Kom igång nu</a>
       <a class="btn btn-ghost" href="${appUrl('/oversikt')}">Se allt som ingår</a>
-      ${KONTO_NOT}
+      ${kontoNot}
     </section>
   </div>
 </main>

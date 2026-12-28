@@ -165,3 +165,11 @@ describe('SX1: nästa person på en delad dator', () => {
     expect(localStorage.getItem('theme')).toBe('dark')
   })
 })
+
+describe('SX6: gästsvaren', () => {
+  it('raderas vid utloggning', () => {
+    sessionStorage.setItem('jobin-gast-yrkestest', '{"svar":[1]}')
+    clearUserScopedStorage()
+    expect(sessionStorage.getItem('jobin-gast-yrkestest')).toBeNull()
+  })
+})

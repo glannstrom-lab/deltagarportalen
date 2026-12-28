@@ -1,13 +1,19 @@
 # GDPR Art 30 — Register över behandlingar
 
 **Lagkrav:** GDPR Art 30 (registerförteckning över behandlingar).
-**Datum:** 2026-12-27 (GD5: B6, B14, B15, B17, B21 och biträden stämda av mot koden; B23 Tyck till och B24 röstinmatning tillagda — se revisionsnoten).
+**Datum:** 2026-12-28 (KF13: B25 brevstil tillagd). Föregående: 2026-12-27 (GD5: B6, B14, B15, B17, B21 och biträden stämda av mot koden; B23 Tyck till och B24 röstinmatning tillagda — se revisionsnoten).
 Föregående: 2026-09-13 (B22 företagskonto tillagd, B20 och bilaga A.1 utökade),
 Föregående: 2026-09-02 (B15/Säkerhetsåtgärder rättad, DOK1 — migrationen som raden hänvisade till är
 nu körd och verifierad; se raden), 2026-08-21 (B4 och B16 rättade efter granskningen av
 Intresseguiden; dessförinnan 2026-07-27, 2026-05-15)
 **Personuppgiftsansvarig:** Glänne & Söner, enskild firma (innehavare Mikael Glännström) — beslut 2026-09-12. Organisationsnumret är innehavarens personnummer och skrivs inte i detta register; det anges i avtal vid signering.
 **Kontakt DPO:** dpo@jobin.se
+
+---
+
+## Revisionsnot 2026-12-28 (KF13)
+
+- **Nytt:** B25 (brevskrivarens stilpreferenser). Kolumnen `user_preferences.brev_stil` kördes 2026-10-31; funktionen slogs på i samma ändring som den här raden.
 
 ---
 
@@ -485,6 +491,22 @@ för `RETENTION-POLICY.md`.
 | Tredjelandsöverföring | Sannolikt, beroende på webbläsare. Vi har inget avtal med leverantören `[bekräftas av jurist]` |
 | Gallring | Jobin sparar inget ljud. Texten följer det fält den hamnar i |
 | Säkerhetsåtgärder | Upplysning vid varje mikrofonknapp före användning |
+
+---
+
+### B25: Brevskrivarens stilpreferenser (KF13, 2026-12-28)
+
+| Aspekt | Värde |
+|---|---|
+| Ändamål | Att nästa AI-utkast till personligt brev skrivs i den stil deltagaren brukar ändra till |
+| Rättslig grund | Samtycke (Art 6.1.a): avstängt tills användaren kryssar i det under Inställningar `[bekräftas av jurist]` |
+| Kategorier registrerade | Användare som slagit på funktionen |
+| Kategorier personuppgifter | Högst fem korta rader om stil (högst 100 tecken var) och när de lades till, samt om funktionen är på. Raderna härleds mekaniskt i webbläsaren ur skillnaden mellan AI-utkast och sparat brev, ur en fast lista. Användaren kan skriva om en rad i egna ord; rader som nämner hälsa stoppas med en ordlista, både i webbläsaren och på servern. Ordlistan fångar inte allt |
+| Mottagare | Raderna följer med brevanropet till AI-leverantörerna i B6. Ingen konsulentvy visar dem |
+| Tredjelandsöverföring | Som B6 |
+| Gallring | Tills användaren tar bort dem eller kontot raderas (`ON DELETE CASCADE`). Avstängd funktion behåller raderna men använder dem inte |
+| Säkerhetsåtgärder | RLS per `user_id`. Pausad AI (`ai_enabled`) och organisationens AI-brytare stoppar brevanropet på servern. Raderna går att ta bort även när organisationen stängt av AI. Ingår i dataexporten (`export_user_data`) |
+| Tabeller | `user_preferences` (kolumnen `brev_stil`) |
 
 ---
 

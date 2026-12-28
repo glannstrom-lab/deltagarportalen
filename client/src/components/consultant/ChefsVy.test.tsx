@@ -7,7 +7,7 @@
  * anropas). (2) byt `arLedning` så konsulent räknas → konsulenttestet faller.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen, cleanup, within, waitFor } from '@testing-library/react'
+import { render, screen, cleanup, within, waitFor, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { chefOversikt } from './caseloadKapacitet'
@@ -18,7 +18,13 @@ vi.mock('@/services/orgApi', async () => {
   return { ...faktisk, orgApi: { myMemberships: vi.fn(), caseload: vi.fn() } }
 })
 
+vi.mock('@/services/chefensVecka', async () => {
+  const faktisk = await vi.importActual<typeof import('@/services/chefensVecka')>('@/services/chefensVecka')
+  return { ...faktisk, chefensVeckaApi: { hamta: vi.fn() } }
+})
+
 import { orgApi } from '@/services/orgApi'
+import { chefensVeckaApi } from '@/services/chefensVecka'
 import { ChefsVy } from './ChefsVy'
 
 const rad = (o: Record<string, unknown>) => ({
@@ -41,7 +47,10 @@ function visa() {
   )
 }
 
-beforeEach(() => { vi.mocked(orgApi.caseload).mockReset(); vi.mocked(orgApi.myMemberships).mockReset() })
+beforeEach(() => {
+  vi.mocked(orgApi.caseload).mockReset(); vi.mocked(orgApi.myMemberships).mockReset()
+  vi.mocked(chefensVeckaApi.hamta).mockReset().mockResolvedValue({ status: 'klart', utanNarvaro: [], avvikelser: [] })
+})
 afterEach(cleanup)
 
 describe('ChefsVy (CH8)', () => {
@@ -84,7 +93,7 @@ describe('ChefsVy (CH8)', () => {
     vi.mocked(orgApi.caseload).mockRejectedValue(new Error('nej'))
     visa()
     expect((await screen.findByRole('alert')).textContent).toMatch(/kunde inte hämtas/)
-    expect(screen.queryByText(/Inget kräver/)).toBeNull()
+    expect(screen.queryByText(/Ingen ogiltig frånvaro|Ingen konsulent är nära/)).toBeNull()
   })
 
   it('kommunen får antalet utan tak', async () => {
@@ -135,5 +144,63 @@ describe('KC13: statuskorten i chefsvyn', () => {
     expect((await screen.findByTestId('statuskort-veckomal')).textContent).toBe('—')
     expect(screen.getByTestId('chefsvy-statuskort').textContent).toMatch(/databasen saknar/)
     expect(screen.getByTestId('chefsvy-statuskort').textContent).not.toMatch(/\b0 av\b|0 %/)
+  })
+})
+
+describe('AIX17: Chefens vecka', () => {
+  const vecka = async () => screen.findByTestId('chefens-vecka')
+
+  it('tre meningar med tal, inga namn, och datumlistan bakom talet', async () => {
+    medlem('chef', 'leverantor')
+    vi.mocked(orgApi.caseload).mockResolvedValue([rad({ antal_deltagare: 12, antal_aktiva_planer: 7, antal_uppfoljning: 2 })] as never)
+    vi.mocked(chefensVeckaApi.hamta).mockResolvedValue({
+      status: 'klart', utanNarvaro: [{ datum: '2026-12-21', antal: 4 }], avvikelser: [{ datum: '2026-12-22', antal: 1 }],
+    })
+    visa()
+    const v = await vecka()
+    await waitFor(() => expect(v.textContent).toMatch(/4 passerade pass saknar närvaro/))
+    expect(v.textContent).toMatch(/3 deltagare saknar en aktiv plan/)
+    expect(v.textContent).toMatch(/1 avvikelse är inte antecknad/)
+    expect(v.textContent).not.toMatch(/Karlsson|Kim/)
+    expect(within(v).getByRole('link', { name: 'Se planer per konsulent' }).getAttribute('href')).toBe('/consultant/settings')
+    const knapp = within(v).getAllByRole('button', { name: 'Visa datum' })[0]
+    fireEvent.click(knapp)
+    expect(knapp.getAttribute('aria-expanded')).toBe('true')
+    expect(v.textContent).toMatch(/4 pass/)
+  })
+
+  it('kommunen får sina ord, aldrig Arbetsförmedlingen', async () => {
+    medlem('chef', 'kommun')
+    vi.mocked(orgApi.caseload).mockResolvedValue([rad({ antal_deltagare: 7, antal_aktiva_planer: 7 })] as never)
+    vi.mocked(chefensVeckaApi.hamta).mockResolvedValue({ status: 'klart', utanNarvaro: [], avvikelser: [{ datum: '2026-12-22', antal: 2 }] })
+    visa()
+    const v = await vecka()
+    await waitFor(() => expect(v.textContent).toMatch(/2 frånvarotillfällen väntar/))
+    expect(v.textContent).not.toMatch(/Arbetsförmedlingen|saknar en aktiv plan/)
+  })
+
+  it('allt i ordning är en mening', async () => {
+    medlem('chef', 'kommun')
+    vi.mocked(orgApi.caseload).mockResolvedValue([rad({ antal_deltagare: 7, antal_aktiva_planer: 7 })] as never)
+    visa()
+    const v = await vecka()
+    await waitFor(() => expect(v.querySelectorAll('p')).toHaveLength(1))
+    await waitFor(() => expect(v.textContent).toMatch(/Alla deltagare har en aktiv plan/))
+    expect(screen.getByTestId('chefsvy-uppmarksamhet').textContent).toBe('Ingen ogiltig frånvaro senaste 30 dagarna.')
+  })
+
+  it('utan tvåstegsinloggning och vid läsfel påstås inget om passen', async () => {
+    medlem('chef', 'kommun')
+    vi.mocked(orgApi.caseload).mockResolvedValue([rad({ antal_deltagare: 7, antal_aktiva_planer: 7 })] as never)
+    vi.mocked(chefensVeckaApi.hamta).mockResolvedValue({ status: 'kraver_aal2' })
+    visa()
+    const v = await vecka()
+    await waitFor(() => expect(v.textContent).toMatch(/går inte att räkna utan tvåstegsinloggning/))
+    expect(v.textContent).not.toMatch(/inga avvikelser väntar/)
+    cleanup()
+    vi.mocked(chefensVeckaApi.hamta).mockRejectedValue(new Error('nej'))
+    visa()
+    expect((await within(await vecka()).findByRole('alert')).textContent).toMatch(/kunde inte hämtas/)
+    expect((await vecka()).textContent).not.toMatch(/Alla deltagare/)
   })
 })

@@ -52,6 +52,8 @@ import { PLACERING_STATUS_LABEL, PLACERING_TYP_LABEL } from '@/components/consul
 import { StodPanel } from '@/components/consultant/StodPanel'
 import { ArbetsgivarregisterPanel } from '@/components/consultant/ArbetsgivarregisterPanel'
 import { orgApi } from '@/services/orgApi'
+import { consultantService } from '@/services/consultantService'
+import { useOrgTypVisning } from '@/components/consultant/useRegelverk'
 import { useAuthStore } from '@/stores/authStore'
 import { notifications } from '@/lib/toast'
 
@@ -165,11 +167,19 @@ export function PlatserTab() {
     return map
   }, [foretagsplatser])
 
-  const { data: uppfoljningarForAktiv } = useQuery({
+  const {
+    data: uppfoljningarForAktiv,
+    isLoading: uppfoljningarLoading,
+  } = useQuery({
     queryKey: uppfoljningFor ? QK_UPPFOLJNINGAR(uppfoljningFor.id) : ['placeringar-uppfoljningar', 'none'],
     queryFn: () => placeringarApi.getUppfoljningar(uppfoljningFor!.id),
     enabled: !!uppfoljningFor,
   })
+
+  // AIX18: kundtypsfrågan ställs bara när kundtypen är entydig.
+  const orgTyp = useOrgTypVisning()
+  const kundtyp =
+    orgTyp?.visaAvtalskrav === orgTyp?.visaIvoUnderlag ? null : orgTyp?.visaAvtalskrav ? 'leverantor' : 'kommun'
 
   const createMutation = useMutation({
     mutationFn: (input: PlaceringInput) => placeringarApi.createPlacering(input),
@@ -202,7 +212,21 @@ export function PlatserTab() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: QK_PLACERINGAR }),
   })
   const createUppfoljningMutation = useMutation({
-    mutationFn: (input: PlaceringUppfoljningInput) => placeringarApi.createUppfoljning(input),
+    mutationFn: async (input: PlaceringUppfoljningInput) => {
+      // Milstolparna (vecka 1/5/12/24) finns redan som planerade rader, och
+      // (plats, vecka) är unik i databasen: fyll i den planerade raden i
+      // stället för att skapa en till, som alltid skulle nekas.
+      const befintlig = uppfoljningarForAktiv?.find((u) => u.week_number === input.week_number)
+      const upptagen = `Vecka ${input.week_number} har redan en uppföljning. Välj ett annat veckonummer.`
+      if (befintlig?.is_completed) throw new Error(upptagen)
+      if (befintlig) return placeringarApi.updateUppfoljning(befintlig.id, input)
+      try {
+        return await placeringarApi.createUppfoljning(input)
+      } catch (err) {
+        if ((err as { code?: string })?.code === '23505') throw new Error(upptagen)
+        throw err
+      }
+    },
     onSuccess: (_data, variables) =>
       queryClient.invalidateQueries({ queryKey: QK_UPPFOLJNINGAR(variables.placement_id) }),
   })
@@ -266,7 +290,10 @@ export function PlatserTab() {
 
   const nextWeekNumber = useMemo(() => {
     if (!uppfoljningarForAktiv || uppfoljningarForAktiv.length === 0) return 1
-    return Math.max(...uppfoljningarForAktiv.map((u) => u.week_number)) + 1
+    // Första planerade milstolpen som inte är gjord, annars veckan efter den sista.
+    const planerade = uppfoljningarForAktiv.filter((u) => !u.is_completed).map((u) => u.week_number)
+    if (planerade.length > 0) return Math.min(...planerade)
+    return Math.min(52, Math.max(...uppfoljningarForAktiv.map((u) => u.week_number)) + 1)
   }, [uppfoljningarForAktiv])
 
   // ---- Läge: laddar ----
@@ -484,11 +511,18 @@ export function PlatserTab() {
         }}
       />
 
-      {uppfoljningFor && (
+      {/* Öppnas först när historiken är hämtad: den styr vecka och frågor. */}
+      {uppfoljningFor && !uppfoljningarLoading && (
         <PlaceringUppfoljningModal
           open={!!uppfoljningFor}
           placementId={uppfoljningFor.id}
           nextWeekNumber={nextWeekNumber}
+          placering={uppfoljningFor}
+          tidigare={uppfoljningarForAktiv ?? null}
+          kundtyp={kundtyp}
+          onSaveJournal={(content) =>
+            consultantService.addJournalEntry(uppfoljningFor.participant_id, content, 'PROGRESS')
+          }
           onSave={(input) => createUppfoljningMutation.mutateAsync(input)}
           onClose={() => setUppfoljningFor(null)}
         />

@@ -81,7 +81,7 @@ export function GrundersattningKort() {
           </Button>
           {data.data && rader.length > 0 && (
             <p className="m-0 text-sm text-stone-700 dark:text-stone-300" role="status">
-              {rader.length} deltagare · {kr(total)}{ofullstandiga ? ` · ${ofullstandiga} utan summa (nivå eller deltagandegrad saknas)` : ''}
+              {rader.length} deltagare · {ofullstandiga === rader.length ? '—' : kr(total)}{ofullstandiga ? ` · ${ofullstandiga} utan summa (nivå eller deltagandegrad saknas)` : ''}
             </p>
           )}
         </div>

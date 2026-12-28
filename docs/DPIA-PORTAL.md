@@ -71,6 +71,7 @@ Hjälpa arbetssökande (särskilt långtidsarbetslösa med fysiska/psykologiska 
 | **Anpassningsbakgrund vid arbetsplacering (Art 9-nära)** | `consultant_work_placements.internal_adaptation_notes` — konsulentens fritext om *varför* en praktik-/arbetsträningsplats behöver anpassas (funktionsnedsättning, diagnosnära bakgrund). Skild från `employer_instructions` (*vad* arbetsplatsen ska göra, utan orsak), som får delas | **Konsulenten, inte deltagaren** — den enda Art 9-nära kategorin i tabellen som skrivs av någon annan än den registrerade. Ingen samtyckesgrind vid skrivning (varken UI eller RLS). Deltagaren kan läsa raden (RLS `Deltagaren ser sina platser`). Når aldrig arbetsgivaren: allowlisten `byggArbetsgivarUnderlag()` + vakttest i `placeringarApi.test.ts`. Kolumnen verifierad i prod 2026-09-08; 0 rader. Se ställningstagandet under §1.3 (AS3) |
 | Intressen | RIASEC-resultat, yrkesintressen, drömjobb | Användaren |
 | Beteende | Inloggningstider, klick, AI-anrop (utan innehåll). I `user_activity_log`: nedladdat CV, att en jobbsökning gjorts, skapad jobbevakning, klick på nästa steg och besök högst en gång per dygn — inga söksträngar, gallras efter 12 månader | Automatiskt loggat |
+| Skrivstil (KF13, avstängt tills användaren slår på det) | Högst fem korta stilönskemål för personligt brev | Härleds i webbläsaren ur användarens ändringar; användaren kan ändra raderna |
 | Konsulentkoppling | Vilken konsulent som är tilldelad | Konsulent eller AF |
 | **Företagskontakter (ny kategori registrerade, AG6 2026-09-13)** | Namn, e-post, telefon hos ett företag som tar emot förslag om praktik/arbetsträning; företagets namn och org.nr | Konsulenten (inbjudan via `employer_invitations`) eller en kollega i företaget; personen själv när kontot skapas. Se §1.6 |
 
@@ -80,6 +81,7 @@ Hjälpa arbetssökande (särskilt långtidsarbetslösa med fysiska/psykologiska 
 |---|---|---|
 | Konto-skapande och kärnfunktioner | Avtal (Art 6.1.b) | Användaren behöver konto för att använda portalen |
 | AI-funktioner | Samtycke (Art 6.1.a + 9.2.a för Art 9) `[bekräftas av jurist]` | Servern kräver samtycke för fyra funktioner (dagbok/mående, anpassning, AI-teamet). Övriga stoppas bara vid pausad AI. Öppet beslut, ROADMAP GD1 |
+| Stilpreferenser för brev (KF13) | Samtycke (Art 6.1.a), opt-in `[bekräftas av jurist]` | `user_preferences.brev_stil`, Art. 30 B25. Raderna följer med brevanropet; hälsoord stoppas med ordlista |
 | Hälsodata (energy, mood) | Uttryckligt samtycke (Art 9.2.a) | `HealthConsentGate`, `WellnessConsentGate` |
 | Funktionsförutsättningar (Intresseguiden) | Uttryckligt samtycke (Art 9.2.a) | `profiles.health_consent_at` kontrolleras före lagring i `TestTab`. **Grinden ligger i applikationskoden, inte i RLS** för `interest_guide_progress`/`interest_guide_history` — se R11 |
 | Konsulent-datadelning | Samtycke (Art 6.1.a) — granulärt per kategori | `participant_data_sharing`-tabell. Aktivitetstidslinjen (`deltagare_tidslinje`, typ och dag, 90 dagar) följer kopplingen, inte en egen delningskategori `[bekräftas av jurist]` |
@@ -146,6 +148,7 @@ Hjälpa arbetssökande (särskilt långtidsarbetslösa med fysiska/psykologiska 
 | Datatyp | Retention | Motivering |
 |---|---|---|
 | Aktivt konto | Tills användaren raderar | Avtal |
+| Stilpreferenser för brev (`brev_stil`) | Tills användaren tar bort dem eller raderar kontot | Samtycke |
 | Inaktivt konto | Radering efter 24 mån (i drift). Varning vid 18 mån köas men **skickas inte** | Storage limitation (Art 5.1.e) |
 | AI-promptar (`ai_usage_logs`) | 90 dagar | Säkerhets-/missbruksanalys |
 | Sentry-events | 90 dagar | Vendor default |

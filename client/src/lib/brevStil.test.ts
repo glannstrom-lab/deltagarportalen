@@ -190,3 +190,10 @@ describe('laraAvAndringar', () => {
     expect(stat.upserts).toEqual([])
   })
 })
+
+describe('flaggan (kolumnen finns i prod sedan 2026-10-31)', () => {
+  it('utan uttrycklig parameter skickas raderna för den som slagit på funktionen', async () => {
+    stat.las = { data: { brev_stil: { pa: true, prefs: [{ id: 'a', text: 'Skriv kort.', at: '' }] } }, error: null }
+    expect(await stilForAnrop('u1')).toEqual(['Skriv kort.'])
+  })
+})

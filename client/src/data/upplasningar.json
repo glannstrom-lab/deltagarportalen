@@ -1,0 +1,95 @@
+{
+  "rost": {
+    "voice_id": "OK5EmHXWwHrd5FnZlPcs",
+    "namn": "Stefan - Calm & Instructive (ElevenLabs)"
+  },
+  "modell": "eleven_multilingual_v2",
+  "inspelat": "2026-12-28",
+  "klipp": {
+    "krisstod-ovningar": {
+      "fil": "/upplasning/krisstod-ovningar-sv.mp3",
+      "langd": 51.7,
+      "hash": "988d4434"
+    },
+    "krisstod": {
+      "fil": "/upplasning/krisstod-sv.mp3",
+      "langd": 52.8,
+      "hash": "bca8aa06"
+    },
+    "lattsvenska-a-kassa": {
+      "fil": "/upplasning/lattsvenska-a-kassa-sv.mp3",
+      "langd": 171.3,
+      "hash": "aaca9a7e"
+    },
+    "lattsvenska-aktivitetsstod": {
+      "fil": "/upplasning/lattsvenska-aktivitetsstod-sv.mp3",
+      "langd": 214.3,
+      "hash": "ffba05ec"
+    },
+    "lattsvenska-anstallningsavtal": {
+      "fil": "/upplasning/lattsvenska-anstallningsavtal-sv.mp3",
+      "langd": 178.4,
+      "hash": "a2f3ed67"
+    },
+    "lattsvenska-arbetsgivarintyg": {
+      "fil": "/upplasning/lattsvenska-arbetsgivarintyg-sv.mp3",
+      "langd": 202.2,
+      "hash": "8e0fd1d8"
+    },
+    "lattsvenska-heltid-och-deltid": {
+      "fil": "/upplasning/lattsvenska-heltid-och-deltid-sv.mp3",
+      "langd": 137.1,
+      "hash": "01faeb58"
+    },
+    "lattsvenska-inkomstforsakring": {
+      "fil": "/upplasning/lattsvenska-inkomstforsakring-sv.mp3",
+      "langd": 149.8,
+      "hash": "77534dca"
+    },
+    "lattsvenska-kollektivavtal": {
+      "fil": "/upplasning/lattsvenska-kollektivavtal-sv.mp3",
+      "langd": 197.4,
+      "hash": "fc68c091"
+    },
+    "lattsvenska-lon-och-skatt": {
+      "fil": "/upplasning/lattsvenska-lon-och-skatt-sv.mp3",
+      "langd": 175.3,
+      "hash": "27a57bd9"
+    },
+    "lattsvenska-praktik": {
+      "fil": "/upplasning/lattsvenska-praktik-sv.mp3",
+      "langd": 133.7,
+      "hash": "9b44b031"
+    },
+    "lattsvenska-rusta-och-matcha": {
+      "fil": "/upplasning/lattsvenska-rusta-och-matcha-sv.mp3",
+      "langd": 139.3,
+      "hash": "a2c871dc"
+    },
+    "lattsvenska-sjukersattning": {
+      "fil": "/upplasning/lattsvenska-sjukersattning-sv.mp3",
+      "langd": 174,
+      "hash": "8ba82333"
+    },
+    "lattsvenska-telefonintervju": {
+      "fil": "/upplasning/lattsvenska-telefonintervju-sv.mp3",
+      "langd": 165.7,
+      "hash": "acfccc43"
+    },
+    "lattsvenska-tips-bra-cv": {
+      "fil": "/upplasning/lattsvenska-tips-bra-cv-sv.mp3",
+      "langd": 180.6,
+      "hash": "ec3216d4"
+    },
+    "lattsvenska-uppsagningstid": {
+      "fil": "/upplasning/lattsvenska-uppsagningstid-sv.mp3",
+      "langd": 150.1,
+      "hash": "a0df4cb0"
+    },
+    "lattsvenska-vad-ar-kompetens": {
+      "fil": "/upplasning/lattsvenska-vad-ar-kompetens-sv.mp3",
+      "langd": 173.1,
+      "hash": "5c8cb425"
+    }
+  }
+}

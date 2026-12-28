@@ -423,7 +423,13 @@ function ArticleInner() {
             {/* Ren text. Tidigare skickades rå markdown, så uppläsningen
                 läste tabellpipes, asterisker och hela URL:er — till just den
                 användare som valt att lyssna för att hon inte orkar läsa. */}
-            <TextToSpeech text={textUrMarkdown(article.content)} sprak={article.contentSprak} />
+            <TextToSpeech
+              key={article.id}
+              text={textUrMarkdown(article.content)}
+              sprak={article.contentSprak}
+              klipp={article.id}
+              kalla={article.content}
+            />
 
             {/*
               Skriv ut och Ladda ner, per artikel.

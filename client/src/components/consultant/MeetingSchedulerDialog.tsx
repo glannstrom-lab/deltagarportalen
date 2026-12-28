@@ -3,7 +3,7 @@
  * Dialog för att boka möten med deltagare
  */
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import {
   X,
   Calendar,
@@ -26,6 +26,8 @@ import { cn } from '@/lib/utils'
 import { aktivitetsplanApi } from '@/services/aktivitetApi'
 import { formatLocalDate } from '@/services/aktivitetSchema'
 import { motesVarningar, type PassTid } from '@/services/moteskadens'
+import { orgApi } from '@/services/orgApi'
+import { regelverkForPlan } from './orgTypVisning'
 
 import { anvandareFranSession } from '@/lib/anvandareFranSession'
 interface Participant {
@@ -68,6 +70,14 @@ const durations = [
 ]
 
 /**
+ * KSL20: minsta längd för ett individuellt möte efter deltagarens nivå hos en
+ * Rusta och matcha-leverantör. Källa: AF:s förfrågningsunderlag Rusta och
+ * matcha 2, avsnitt 4.1.1 (kontrollerat 2026-12-28).
+ */
+const MINSTA_LANGD_PER_NIVA = { A: 30, B: 45, C: 60 } as const
+type Niva = keyof typeof MINSTA_LANGD_PER_NIVA
+
+/**
  * Slipningen 2026-10-11: dialogen förvalde i dag även en lördag eller söndag och
  * varnade sedan "Söndag — stämmer dagen?". Förvalet är nu närmaste vardag.
  */
@@ -97,6 +107,10 @@ export function MeetingSchedulerDialog({
   const [selectedDate, setSelectedDate] = useState<Date>(() => nastaVardag(new Date()))
   const [selectedTime, setSelectedTime] = useState<string>('')
   const [duration, setDuration] = useState(30)
+  /** Konsulenten har själv valt längd — då skriver förslaget inte över den. */
+  const harValtLangd = useRef(false)
+  /** `niva: 'fel'` = leverantör, men planen kunde inte läsas. */
+  const [nivaKrav, setNivaKrav] = useState<{ deltagare: string; niva: Niva | 'fel' } | null>(null)
   const [meetingType, setMeetingType] = useState<MeetingType>(forvaldTyp)
   const [location, setLocation] = useState('')
   const [meetingLink, setMeetingLink] = useState('')
@@ -122,6 +136,54 @@ export function MeetingSchedulerDialog({
       .catch(() => { if (aktiv) setDagensPass({ datum: valtDatum, pass: null }) })
     return () => { aktiv = false }
   }, [isOpen, deltagarId, valtDatum, step])
+
+  useEffect(() => {
+    if (!isOpen || !deltagarId) return
+    let aktiv = true
+    harValtLangd.current = false
+    setNivaKrav(null)
+    setDuration(30)
+    void (async () => {
+      let medlemskap: Awaited<ReturnType<typeof orgApi.myMemberships>>
+      try {
+        medlemskap = await orgApi.myMemberships()
+      } catch {
+        return // Kundtypen okänd: inget förslag, inget påstående om nivån.
+      }
+      try {
+        const plan = await aktivitetsplanApi.getForParticipant(deltagarId)
+        const niva = plan?.rom_niva
+        if (!aktiv || !plan || !niva || regelverkForPlan(medlemskap, plan.org_id) !== 'leverantor') return
+        setNivaKrav({ deltagare: deltagarId, niva })
+        if (!harValtLangd.current) setDuration(MINSTA_LANGD_PER_NIVA[niva])
+      } catch {
+        if (aktiv && regelverkForPlan(medlemskap, null) === 'leverantor') {
+          setNivaKrav({ deltagare: deltagarId, niva: 'fel' })
+        }
+      }
+    })()
+    return () => { aktiv = false }
+  }, [isOpen, deltagarId])
+
+  const nivaNu = nivaKrav?.deltagare === deltagarId ? nivaKrav.niva : null
+  const nivaRad = nivaNu && (
+    <p
+      role="status"
+      data-testid="niva-motestid"
+      className={cn(
+        'text-sm mt-2',
+        nivaNu !== 'fel' && duration < MINSTA_LANGD_PER_NIVA[nivaNu]
+          ? 'text-amber-900 dark:text-amber-200'
+          : 'text-stone-600 dark:text-stone-300',
+      )}
+    >
+      {nivaNu === 'fel'
+        ? 'Deltagarens nivå kunde inte hämtas. Kontrollera själv hur långt mötet ska vara.'
+        : duration < MINSTA_LANGD_PER_NIVA[nivaNu]
+          ? `Nivå ${nivaNu} kräver minst ${MINSTA_LANGD_PER_NIVA[nivaNu]} min för ett individuellt möte. ${duration} min räcker inte.`
+          : `Nivå ${nivaNu}: ett individuellt möte ska vara minst ${MINSTA_LANGD_PER_NIVA[nivaNu]} min (Rusta och matcha, avsnitt 4.1.1). Du kan ändra längden.`}
+    </p>
+  )
 
   const passDenDagen = dagensPass?.datum === valtDatum ? dagensPass.pass : undefined
   const varningar = motesVarningar({ veckodag: selectedDate.getDay(), tid: selectedTime || null, langdMin: duration, pass: passDenDagen ?? [] })
@@ -217,6 +279,8 @@ export function MeetingSchedulerDialog({
     setSelectedDate(nastaVardag(new Date()))
     setSelectedTime('')
     setDuration(30)
+    harValtLangd.current = false
+    setNivaKrav(null)
     setMeetingType(forvaldTyp)
     setLocation('')
     setMeetingLink('')
@@ -468,7 +532,8 @@ export function MeetingSchedulerDialog({
                   {durations.map(d => (
                     <button
                       key={d.value}
-                      onClick={() => setDuration(d.value)}
+                      onClick={() => { harValtLangd.current = true; setDuration(d.value) }}
+                      aria-pressed={duration === d.value}
                       className={cn(
                         'py-2 px-4 rounded-lg text-sm font-medium transition-colors',
                         duration === d.value
@@ -480,6 +545,7 @@ export function MeetingSchedulerDialog({
                     </button>
                   ))}
                 </div>
+                {nivaRad}
               </div>
 
               {varningsruta}

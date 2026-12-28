@@ -89,7 +89,9 @@ describe('förifyllt datum är den lokala dagen, inte UTC-dagen', () => {
 
   it('PlaceringUppfoljningModal: uppföljningsdatum är i dag', () => {
     render(
-      <PlaceringUppfoljningModal open placementId="pl-1" nextWeekNumber={1} onSave={vi.fn()} onClose={vi.fn()} />,
+      <PlaceringUppfoljningModal open placementId="pl-1" nextWeekNumber={1} tidigare={[]} kundtyp={null}
+        placering={{ company_name: 'Provbolaget', placement_type: 'praktik', hours_per_week: null, can_ramp_up: false }}
+        onSaveJournal={vi.fn()} onSave={vi.fn()} onClose={vi.fn()} />,
     )
     expect(datumfalt().value).toBe('2026-09-22')
   })

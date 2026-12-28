@@ -4,6 +4,7 @@
  * använda samma uppspelning överallt.
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { narAnnatLjudStartar, taOverLjudet } from '@/lib/ettLjud'
 
 // ── Vilka klipp har hörts den här sessionen ────────────────────────────────
 
@@ -53,7 +54,10 @@ export function useRost(src: string, autostart: boolean, nyckel: string) {
     a.preload = autostart ? 'auto' : 'none'
     ref.current = a
     const setLage = (l: Lage) => setTillstand({ src, lage: l })
-    const onPlay = () => setLage('spelar')
+    const onPlay = () => {
+      taOverLjudet(a)
+      setLage('spelar')
+    }
     const onPause = () => setTillstand((t) => (t.src === src && t.lage === 'spelar' ? { src, lage: 'tyst' } : t))
     const onEnded = () => {
       setLage('klar')
@@ -66,6 +70,10 @@ export function useRost(src: string, autostart: boolean, nyckel: string) {
     a.addEventListener('error', onError)
 
     let avbruten = false
+    const slutaLyssna = narAnnatLjudStartar(a, () => {
+      avbruten = true
+      a.pause()
+    })
     if (autostart) {
       // Ett kort andrum så att sidan hinner ritas innan någon börjar prata.
       const t = window.setTimeout(() => {
@@ -76,6 +84,7 @@ export function useRost(src: string, autostart: boolean, nyckel: string) {
       }, 600)
       return () => {
         avbruten = true
+        slutaLyssna()
         window.clearTimeout(t)
         a.pause()
         a.src = ''
@@ -86,6 +95,7 @@ export function useRost(src: string, autostart: boolean, nyckel: string) {
       }
     }
     return () => {
+      slutaLyssna()
       a.pause()
       a.src = ''
       a.removeEventListener('play', onPlay)

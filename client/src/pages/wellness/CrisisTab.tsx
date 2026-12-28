@@ -11,6 +11,8 @@ import {
 } from '@/components/ui/icons'
 import { Card, Button } from '@/components/ui'
 import { cn } from '@/lib/utils'
+import TextToSpeech from '@/components/knowledge-base/TextToSpeech'
+import { krisstodText, ovningsText } from './krisstodText'
 
 // Contact definitions with i18n keys
 //
@@ -233,6 +235,9 @@ export default function CrisisTab() {
             <p className="text-red-100 mb-6 text-sm">
               {t('wellness.crisis.urgentHelpDescription')}
             </p>
+            <div className="mb-4">
+              <TextToSpeech text={krisstodText(t)} klipp="krisstod" />
+            </div>
             <div className="flex gap-3 flex-wrap">
               <a
                 href="tel:112"
@@ -294,6 +299,10 @@ export default function CrisisTab() {
           <Wind className="w-5 h-5 text-[var(--c-text)] dark:text-[var(--c-text)]" />
           {t('wellness.crisis.breathingExercise')}
         </h3>
+
+        <div className="mb-4">
+          <TextToSpeech text={ovningsText(t)} klipp="krisstod-ovningar" />
+        </div>
 
         {activeExercise === 'breathing' ? (
           <BreathingExercise onStop={() => setActiveExercise(null)} />

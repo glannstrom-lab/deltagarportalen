@@ -7,6 +7,10 @@
  * `topics_to_discuss` (frågor att ta upp) från
  * docs/STA-FORBATTRINGSFORSLAG.md:122-130.
  *
+ * AIX18: fasta frågor (uppfoljningsfragor.ts, ingen AI). Besvarade frågor blir
+ * en journalpost efter att uppföljningen sparats. Misslyckas journalposten är
+ * uppföljningen ändå sparad; dialogen står kvar och säger det.
+ *
  * Samma tillgänglighetsmönster som PlaceringFormModal: role="dialog",
  * aria-modal, useFocusTrap med Escape.
  */
@@ -16,7 +20,14 @@ import { Card } from '@/components/ui/Card'
 import { Button, CloseButton } from '@/components/ui/Button'
 import { ClipboardList, AlertCircle } from '@/components/ui/icons'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
-import type { PlaceringUppfoljningInput } from '@/services/placeringarApi'
+import type { Placering, PlaceringUppfoljning, PlaceringUppfoljningInput } from '@/services/placeringarApi'
+import {
+  PERIOD_ETIKETT,
+  periodForVecka,
+  uppfoljningsAnteckning,
+  uppfoljningsfragor,
+  type Kundtyp,
+} from './uppfoljningsfragor'
 import { formatLocalDate } from '@/services/aktivitetSchema'
 
 interface Props {
@@ -24,6 +35,13 @@ interface Props {
   placementId: string
   /** Nästa lediga veckonummer — föreslås som default. */
   nextWeekNumber: number
+  /** Platsens egna uppgifter — styr vilka frågor som ställs. */
+  placering: Pick<Placering, 'company_name' | 'placement_type' | 'hours_per_week' | 'can_ramp_up'>
+  /** Tidigare uppföljningar på platsen. `null` = de kunde inte hämtas. */
+  tidigare: readonly PlaceringUppfoljning[] | null
+  kundtyp: Kundtyp
+  /** Skriver journalposten med svaren. Kastar vid fel. */
+  onSaveJournal: (content: string) => Promise<unknown>
   onSave: (input: PlaceringUppfoljningInput) => Promise<unknown>
   onClose: () => void
 }
@@ -53,10 +71,23 @@ function tomtFormular(placementId: string, weekNumber: number): PlaceringUppfolj
   }
 }
 
-export function PlaceringUppfoljningModal({ open, placementId, nextWeekNumber, onSave, onClose }: Props) {
+export function PlaceringUppfoljningModal({
+  open,
+  placementId,
+  nextWeekNumber,
+  placering,
+  tidigare,
+  kundtyp,
+  onSaveJournal,
+  onSave,
+  onClose,
+}: Props) {
   const [draft, setDraft] = useState<PlaceringUppfoljningInput>(tomtFormular(placementId, nextWeekNumber))
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [svar, setSvar] = useState<Record<string, string>>({})
+  /** Uppföljningen är sparad men journalposten inte — spara aldrig uppföljningen igen. */
+  const [uppfoljningSparad, setUppfoljningSparad] = useState(false)
 
   const dialogRef = useFocusTrap<HTMLDivElement>(open, { onEscape: onClose })
 
@@ -64,8 +95,13 @@ export function PlaceringUppfoljningModal({ open, placementId, nextWeekNumber, o
     if (open) {
       setDraft(tomtFormular(placementId, nextWeekNumber))
       setError(null)
+      setSvar({})
+      setUppfoljningSparad(false)
     }
-  }, [open, placementId, nextWeekNumber])
+    // nextWeekNumber utanför med flit: listan hämtas om efter en sparning, och
+    // det får inte tömma svaren medan journalfelet visas.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, placementId])
 
   if (!open) return null
 
@@ -73,7 +109,45 @@ export function PlaceringUppfoljningModal({ open, placementId, nextWeekNumber, o
     setDraft((prev) => ({ ...prev, [key]: value }))
   }
 
+  const fragor = uppfoljningsfragor({
+    typ: placering.placement_type,
+    timmarPerVecka: placering.hours_per_week,
+    kanTrappasUpp: placering.can_ramp_up,
+    vecka: draft.week_number,
+    tidigare,
+    kundtyp,
+  })
+  const anteckning = () =>
+    uppfoljningsAnteckning({
+      foretag: placering.company_name,
+      datum: draft.followup_date,
+      vecka: draft.week_number,
+      fragor,
+      svar,
+    })
+
+  /** true = journalposten är skriven (eller behövdes inte). */
+  const sparaAnteckning = async () => {
+    const text = anteckning()
+    if (!text) return true
+    try {
+      await onSaveJournal(text)
+      return true
+    } catch (err) {
+      console.error('Kunde inte spara journalposten:', err)
+      setError('Uppföljningen är sparad. Svaren kom inte in i journalen.')
+      return false
+    }
+  }
+
   const handleSave = async () => {
+    if (uppfoljningSparad) {
+      setSaving(true)
+      setError(null)
+      if (await sparaAnteckning()) onClose()
+      setSaving(false)
+      return
+    }
     if (!draft.followup_date) {
       setError('Datum krävs')
       return
@@ -90,7 +164,8 @@ export function PlaceringUppfoljningModal({ open, placementId, nextWeekNumber, o
     setError(null)
     try {
       await onSave(draft)
-      onClose()
+      setUppfoljningSparad(true)
+      if (await sparaAnteckning()) onClose()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Kunde inte spara')
     } finally {
@@ -172,6 +247,31 @@ export function PlaceringUppfoljningModal({ open, placementId, nextWeekNumber, o
             </div>
           </Field>
 
+          <fieldset className="space-y-3 border-t border-stone-100 dark:border-stone-700 pt-3">
+            <legend className="text-sm font-semibold text-stone-900 dark:text-stone-100">
+              Frågor till besöket
+            </legend>
+            <p className="text-xs text-stone-600 dark:text-stone-300">
+              {PERIOD_ETIKETT[periodForVecka(draft.week_number)]}. Du behöver inte svara. Svaren du skriver
+              sparas som en journalanteckning som deltagaren kan läsa. Skriv inget om hälsa eller diagnos.
+            </p>
+            {tidigare === null && (
+              <p className="text-xs text-amber-800 dark:text-amber-300">
+                Tidigare uppföljningar kunde inte hämtas. Ingen fråga om förra gången visas.
+              </p>
+            )}
+            {fragor.map((f) => (
+              <Field key={f.id} label={f.text}>
+                <textarea
+                  rows={2}
+                  value={svar[f.id] ?? ''}
+                  onChange={(e) => setSvar((prev) => ({ ...prev, [f.id]: e.target.value }))}
+                  className="w-full px-3 py-2 rounded-lg border border-stone-200 text-sm"
+                />
+              </Field>
+            ))}
+          </fieldset>
+
           <Field label="Frågor att ta upp">
             <textarea
               rows={2}
@@ -209,10 +309,10 @@ export function PlaceringUppfoljningModal({ open, placementId, nextWeekNumber, o
             </span>
           )}
           <Button size="sm" variant="ghost" onClick={onClose} disabled={saving}>
-            Avbryt
+            {uppfoljningSparad ? 'Stäng' : 'Avbryt'}
           </Button>
           <Button size="sm" variant="primary" onClick={handleSave} isLoading={saving}>
-            Spara uppföljning
+            {uppfoljningSparad ? 'Försök spara anteckningen igen' : 'Spara uppföljning'}
           </Button>
         </div>
       </Card>

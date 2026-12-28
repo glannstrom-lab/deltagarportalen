@@ -26,6 +26,7 @@
  */
 const fs = require('fs')
 const path = require('path')
+const { hittaAvskaffatDetalj } = require('./lib/avskaffat.cjs')
 
 // Katalogen går att peka om, så grinden själv kan mutationstestas mot en
 // provkatalog i stället för mot den skarpa omgången.
@@ -122,6 +123,11 @@ for (const f of mdFiler) {
   }
 
   if (lankar === 0) fel.push(`${slug}: NOLL externa källänkar`)
+
+  // Avskaffade regler (samma lista som CI-grinden).
+  for (const t of hittaAvskaffatDetalj(`${post.title ?? ''}\n\n${post.summary ?? ''}\n\n${text}`)) {
+    fel.push(`${slug}: avskaffad regel (${t.vad}) — "${t.citat.slice(0, 80)}"`)
+  }
 
   if (/^#\s/m.test(text)) fel.push(`${slug}: har en rå # H1 — titeln sätts av metadatan`)
 

@@ -31,6 +31,8 @@
  * Rusta och matcha (50 per heltid, FFU §4.5.2) — bara för leverantörer.
  * Kommunen har inget tak; där står bara antalet (caseloadKapacitet.ts).
  *
+ * AIX15: överlämningsbladet per egen deltagare ligger sist (OverlamningsbladSektion).
+ *
  * Tre lägen: laddar / fel / klart. Utan medlemskap: ärlig text, ingen knapp
  * som inte gör något — organisationer läggs upp av superadmin i piloten.
  * Konsulentvyn översätts inte (DESIGN.md §2): svenska literaler.
@@ -66,6 +68,7 @@ import {
 import { epostPlatshallare, rollerForOrg } from '@/components/consultant/orgTypVisning'
 import { kapacitet, KAPACITET_REGEL } from './caseloadKapacitet'
 import { antalMotTaket } from './deltagarStatus'
+import { OverlamningsbladSektion } from './OverlamningsbladSektion'
 
 type Medlemskap = OrgMembership & { organization: Organization }
 
@@ -243,11 +246,16 @@ export function OrganisationSektion() {
               )}
             </div>
           )}
+
+          <OverlamningsbladSektion />
         </div>
       )}
     </Card>
   )
 }
+
+/** AIX15: chefen kan inte läsa möten, mål eller journal — bladet tas ut av konsulenten. */
+const BLAD_TIPS = 'Mottagaren kan ta ut ett överlämningsblad per deltagare under Din organisation.'
 
 function arMottagarroll(role: OrgRole): boolean {
   return role === 'konsulent' || role === 'chef' || role === 'admin'
@@ -387,7 +395,7 @@ function CaseloadRad({
       setDeltagarId('')
       setDeltagare(null)
       setLage('alla')
-      onKlar(`${valdDeltagare.namn} överlämnad till ${namn(vald)}.`)
+      onKlar(`${valdDeltagare.namn} överlämnad till ${namn(vald)}. ${BLAD_TIPS}`)
     } catch (e) {
       onFel(felText(e))
     } finally {
@@ -410,7 +418,7 @@ function CaseloadRad({
       const antal = await orgApi.handover(r.org_id, r.consultant_id, vald.user_id)
       setOppen(false)
       setTillId('')
-      onKlar(`${antal} deltagare överlämnade till ${namn(vald)}.`)
+      onKlar(`${antal} deltagare överlämnade till ${namn(vald)}. ${BLAD_TIPS}`)
     } catch (e) {
       onFel(felText(e))
     } finally {

@@ -36,6 +36,12 @@ const mockBjudInForetag = vi.fn()
 const mockListaMinaSomKonsulent = vi.fn()
 const mockRaderaUtkast = vi.fn()
 const mockSkapaForslag = vi.fn()
+const mockUpdateUppfoljning = vi.fn()
+const mockAddJournalEntry = vi.fn()
+
+vi.mock('@/services/consultantService', () => ({
+  consultantService: { addJournalEntry: (...a: unknown[]) => mockAddJournalEntry(...a) },
+}))
 
 vi.mock('@/services/delningsforslagApi', async () => {
   const actual = await vi.importActual<typeof import('@/services/delningsforslagApi')>('@/services/delningsforslagApi')
@@ -67,6 +73,7 @@ vi.mock('@/services/placeringarApi', async () => {
       deletePlacering: (...a: unknown[]) => mockDeletePlacering(...a),
       getUppfoljningar: (...a: unknown[]) => mockGetUppfoljningar(...a),
       createUppfoljning: (...a: unknown[]) => mockCreateUppfoljning(...a),
+      updateUppfoljning: (...a: unknown[]) => mockUpdateUppfoljning(...a),
       getForetagsplatser: (...a: unknown[]) => mockGetForetagsplatser(...a),
       getForetagsavstamningar: (...a: unknown[]) => mockGetForetagsavstamningar(...a),
       bjudInForetag: (...a: unknown[]) => mockBjudInForetag(...a),
@@ -486,5 +493,45 @@ describe('PlatserTab — förifylld ny plats från planen (slipningen 2026-10-11
     renderTab()
     await screen.findByText('ICA Maxi')
     expect(screen.queryByDisplayValue('Demobageriet')).toBeNull()
+  })
+})
+
+describe('PlatserTab — uppföljningen fyller i den planerade milstolpen (AIX18)', () => {
+  const rad = (week_number: number, is_completed: boolean) => ({
+    id: `u${week_number}`, placement_id: 'w1', week_number, is_completed, next_step: null,
+  })
+
+  async function oppna() {
+    mockGetPlaceringar.mockResolvedValue([placering()])
+    mockGetKopplingsbaraDeltagare.mockResolvedValue(DELTAGARE)
+    renderTab()
+    await screen.findByText('ICA Maxi')
+    fireEvent.click(screen.getByRole('button', { name: /Uppföljning/ }))
+    return screen.findByRole('dialog', { name: 'Veckouppföljning' })
+  }
+
+  it('föreslår första ogjorda milstolpen och uppdaterar den raden', async () => {
+    mockGetUppfoljningar.mockResolvedValue([rad(1, true), rad(5, false), rad(12, false), rad(24, false)])
+    mockUpdateUppfoljning.mockResolvedValue({})
+    mockAddJournalEntry.mockResolvedValue({})
+    const dialog = await oppna()
+    expect(within(dialog).getByLabelText('Vecka *')).toHaveValue(5)
+    fireEvent.click(within(dialog).getByLabelText('Går bra'))
+    fireEvent.change(within(dialog).getByLabelText(/Vilka arbetsuppgifter gör/), { target: { value: 'Kassan' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Spara uppföljning' }))
+    await waitFor(() => expect(mockAddJournalEntry).toHaveBeenCalledWith('p1', expect.stringContaining('Kassan'), 'PROGRESS'))
+    expect(mockUpdateUppfoljning).toHaveBeenCalledWith('u5', expect.objectContaining({ week_number: 5, is_completed: true }))
+    expect(mockCreateUppfoljning).not.toHaveBeenCalled()
+  })
+
+  it('en vecka som redan är genomförd skrivs inte över', async () => {
+    mockGetUppfoljningar.mockResolvedValue([rad(1, true)])
+    const dialog = await oppna()
+    fireEvent.change(within(dialog).getByLabelText('Vecka *'), { target: { value: '1' } })
+    fireEvent.click(within(dialog).getByLabelText('Går bra'))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Spara uppföljning' }))
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Vecka 1 har redan en uppföljning')
+    expect(mockUpdateUppfoljning).not.toHaveBeenCalled()
+    expect(mockCreateUppfoljning).not.toHaveBeenCalled()
   })
 })

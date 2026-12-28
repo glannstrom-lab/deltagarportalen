@@ -1,12 +1,12 @@
 import { describe, it, expect } from 'vitest'
-import { byggLagesbildUnderlag, harUnderlag } from './lagesbildUnderlag'
+import { byggLagesbildAiUnderlag, byggLagesbildFakta, harUnderlag } from './lagesbildUnderlag'
 
 const IDAG = '2026-10-18'
 
 describe('KF6: underlaget till Läget just nu — dataminimering', () => {
   it('frånvaroorsaken följer aldrig med — sjuk och giltig/ogiltig blir bara "frånvaro"', () => {
-    const u = byggLagesbildUnderlag({
-      idag: IDAG, journal: [], mal: [], plan: null, moten: [],
+    const u = byggLagesbildFakta({
+      idag: IDAG, plan: null, moten: [],
       pass: [
         { date: '2026-10-01', attendance: 'present' },
         { date: '2026-10-02', attendance: 'sick_certified' },
@@ -23,8 +23,8 @@ describe('KF6: underlaget till Läget just nu — dataminimering', () => {
   })
 
   it('CONCERN-anteckningar utesluts, de senaste kommer först', () => {
-    const u = byggLagesbildUnderlag({
-      idag: IDAG, mal: [], pass: [], plan: null, moten: [],
+    const u = byggLagesbildAiUnderlag({
+      idag: IDAG, mal: [], moten: [],
       journal: [
         { content: 'Gammal', category: 'MEETING', created_at: '2026-09-20T10:00:00Z' },
         { content: 'Intern oro', category: 'CONCERN', created_at: '2026-10-10T10:00:00Z' },
@@ -35,16 +35,16 @@ describe('KF6: underlaget till Läget just nu — dataminimering', () => {
   })
 
   it('planens fritext och försörjningshinder finns inte ens som fält', () => {
-    const u = byggLagesbildUnderlag({
-      idag: IDAG, journal: [], mal: [], pass: [], moten: [],
+    const u = byggLagesbildFakta({
+      idag: IDAG, pass: [], moten: [],
       plan: { status: 'active', start_date: '2026-09-01', end_date: null, weekly_hours_target: 40, template_name: 'Aktivitetskrav' },
     })
     expect(Object.keys(u.plan!)).toEqual(['status', 'start', 'slut', 'timmarPerVecka', 'mall'])
   })
 
   it('nästa möte är det första framtida som inte är inställt', () => {
-    const u = byggLagesbildUnderlag({
-      idag: IDAG, journal: [], mal: [], pass: [], plan: null,
+    const u = byggLagesbildAiUnderlag({
+      idag: IDAG, journal: [], mal: [],
       moten: [
         { scheduled_at: '2026-10-25T09:00:00Z', status: 'scheduled' },
         { scheduled_at: '2026-10-20T09:00:00Z', status: 'cancelled' },
@@ -55,7 +55,7 @@ describe('KF6: underlaget till Läget just nu — dataminimering', () => {
   })
 
   it('utan något underlag anropas inte AI:n', () => {
-    const tom = byggLagesbildUnderlag({ idag: IDAG, journal: [], mal: [], pass: [], plan: null, moten: [] })
+    const tom = byggLagesbildAiUnderlag({ idag: IDAG, journal: [], mal: [], moten: [] })
     expect(harUnderlag(tom)).toBe(false)
   })
 })
