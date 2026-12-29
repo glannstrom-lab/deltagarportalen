@@ -89,3 +89,9 @@ verify_jwt = false
 # fail closed (503 utan hemlighet, 401 vid fel). Ändra inte utan att läsa index.ts.
 [functions.gallring-sopare]
 verify_jwt = false
+
+# DV5 (2026-12-29): anropas av samma workflow som gallring-sopare. Första natten
+# svarade plattformen 401 före funktionens egen kod. Skyddet är CRON_SECRET via
+# _shared/cronAuth.ts, fail closed (503 utan hemlighet, 401 vid fel).
+[functions.send-inactivity-warning]
+verify_jwt = false
