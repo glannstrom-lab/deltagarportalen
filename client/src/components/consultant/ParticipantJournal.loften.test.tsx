@@ -37,7 +37,7 @@ vi.mock('@/lib/supabase', () => ({
 import { ParticipantJournal, type JournalEntry } from './ParticipantJournal'
 
 const post = (id: string, content: string, category: JournalEntry['category'] = 'GENERAL'): JournalEntry => ({
-  id, content, category, createdAt: new Date(2026, 11, 29, 10, 0).toISOString(), consultantId: 'k1',
+  id, content, category, createdAt: '2026-12-29T09:00:00.000Z', consultantId: 'k1',
 })
 const tillRad = (e: JournalEntry) => ({ id: e.id, content: e.content, category: e.category, created_at: e.createdAt, consultant_id: 'k1' })
 
