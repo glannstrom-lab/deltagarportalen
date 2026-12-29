@@ -1,4 +1,3 @@
-/* eslint-disable react-refresh/only-export-components -- legitim samexistens av komponent + konstant-export (etiketter delas med tester och syskonkomponenter) */
 /**
  * ForeslaDialog — konsulenten föreslår deltagaren för företaget (AG5/AG8).
  *
@@ -13,9 +12,10 @@
  * finns i vyn, så kryssrutan finns inte här. Lägg inte till den utan en väg
  * som faktiskt levererar filen.
  *
- * Ingen AI. Presentationstexten skrivs av konsulenten. Det står i dialogen
- * med flit — AG4: inget AI-resultat om en person når ett företag, och ingen
- * rangordning eller kandidatlista finns någonstans i det här flödet.
+ * Ingen AI. Presentationstexten skrivs av konsulenten, eller börjar som ett
+ * utkast med fasta regler ur de ikryssade fälten (AIX20, usePresentationstext).
+ * Det står i dialogen med flit — AG4: inget AI-resultat om en person når ett
+ * företag, och ingen rangordning eller kandidatlista finns i det här flödet.
  */
 
 import { useEffect, useState } from 'react'
@@ -30,6 +30,9 @@ import {
   type DelningsFalt,
   type Delningsforslag,
 } from '@/services/delningsforslagApi'
+import { DELNINGSFALT_ETIKETT } from './delningsfaltEtiketter'
+import { PresentationsFalt } from './PresentationsFalt'
+import { usePresentationstext } from './usePresentationstext'
 
 interface Props {
   open: boolean
@@ -40,13 +43,7 @@ interface Props {
   onSkapad: (forslag: Delningsforslag) => void
 }
 
-export const DELNINGSFALT_ETIKETT: Record<keyof DelningsFalt, { rubrik: string; beskrivning: string }> = {
-  show_contact: { rubrik: 'Kontaktuppgifter', beskrivning: 'E-post, telefon och ort.' },
-  show_summary: { rubrik: 'Egen sammanfattning ur CV', beskrivning: 'Deltagarens egen text — aldrig en AI-sammanfattning.' },
-  show_skills: { rubrik: 'Kompetenser', beskrivning: 'Kompetenslistan från profilen.' },
-  show_experience: { rubrik: 'Arbetslivserfarenhet', beskrivning: 'Arbetslivserfarenheten ur CV:t.' },
-  show_education: { rubrik: 'Utbildning', beskrivning: 'Utbildningarna ur CV:t.' },
-}
+export { DELNINGSFALT_ETIKETT }
 
 export const STANDARD_GILTIGHET_DAGAR = 14
 
@@ -72,7 +69,8 @@ function datumOmDagar(dagar: number): string {
 
 export function ForeslaDialog({ open, placering, deltagarNamn, onClose, onSkapad }: Props) {
   const [falt, setFalt] = useState<DelningsFalt>(tommaFalt)
-  const [text, setText] = useState('')
+  const presentation = usePresentationstext(placering.participant_id, falt)
+  const { nollstall } = presentation
   const [gallerTill, setGallerTill] = useState(() => datumOmDagar(STANDARD_GILTIGHET_DAGAR))
   const [maxVisningar, setMaxVisningar] = useState('')
   const [saving, setSaving] = useState(false)
@@ -81,13 +79,13 @@ export function ForeslaDialog({ open, placering, deltagarNamn, onClose, onSkapad
   useEffect(() => {
     if (open) {
       setFalt(tommaFalt())
-      setText('')
+      nollstall()
       setGallerTill(datumOmDagar(STANDARD_GILTIGHET_DAGAR))
       setMaxVisningar('')
       setError(null)
       setSaving(false)
     }
-  }, [open, placering.id])
+  }, [open, placering.id, nollstall])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -100,6 +98,10 @@ export function ForeslaDialog({ open, placering, deltagarNamn, onClose, onSkapad
       setError('Max antal visningar ska vara ett heltal större än noll, eller tomt.')
       return
     }
+    if (presentation.inaktuella.length > 0 && !presentation.bekraftad) {
+      setError('Presentationen är inaktuell. Gå igenom texten innan du skickar.')
+      return
+    }
     setSaving(true)
     setError(null)
     try {
@@ -107,7 +109,7 @@ export function ForeslaDialog({ open, placering, deltagarNamn, onClose, onSkapad
         placement_id: placering.id,
         participant_id: placering.participant_id,
         ...falt,
-        presentation_text: text.trim() || null,
+        presentation_text: presentation.text.trim() || null,
         expires_at: gallerTill ? new Date(`${gallerTill}T23:59:59`).toISOString() : null,
         max_views: max,
       })
@@ -163,7 +165,11 @@ export function ForeslaDialog({ open, placering, deltagarNamn, onClose, onSkapad
               <input
                 type="checkbox"
                 checked={falt[key]}
-                onChange={(e) => setFalt((prev) => ({ ...prev, [key]: e.target.checked }))}
+                onChange={(e) => {
+                  const nya = { ...falt, [key]: e.target.checked }
+                  setFalt(nya)
+                  presentation.kryssaOm(nya)
+                }}
                 className="mt-0.5 w-4 h-4 accent-stone-700"
               />
               <span>
@@ -177,19 +183,7 @@ export function ForeslaDialog({ open, placering, deltagarNamn, onClose, onSkapad
           </p>
         </fieldset>
 
-        <label className="block">
-          <span className="block text-xs font-medium text-stone-600 mb-1">Din presentation av {deltagarNamn}</span>
-          <textarea
-            rows={4}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="Varför passar den här personen för just den här platsen?"
-            className="w-full px-3 py-2 rounded-lg border border-stone-200 text-sm"
-          />
-          <span className="block mt-1 text-[11px] text-stone-500">
-            Du skriver texten själv — AI används inte här. Deltagaren läser texten först och kan tacka nej.
-          </span>
-        </label>
+        <PresentationsFalt deltagarNamn={deltagarNamn} harKryss={DELNINGSFALT.some((k) => falt[k])} p={presentation} />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <label className="block">

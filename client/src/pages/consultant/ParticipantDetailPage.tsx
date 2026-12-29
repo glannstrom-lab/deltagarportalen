@@ -18,7 +18,7 @@
  */
 
 import { useState, useEffect, useRef } from 'react'
-import { useParams, Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useParams, Link, useNavigate, useLocation, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, Plus, Target } from '@/components/ui/icons'
 import { supabase } from '@/lib/supabase'
@@ -66,6 +66,7 @@ import { formatLocalDate, veckosaldo } from '@/services/aktivitetSchema'
 import type { Placement } from '@/services/consultantService'
 import type { Uppfoljning } from './placeringsmatt'
 import { DeltagarHuvud } from './DeltagarHuvud'
+import { tillbakaTillListan } from './listlank'
 import { lakarintygDag8, lakarintygText } from '@/services/franvaroperiod'
 import { lastText, type Lasbart } from '@/components/consultant/meddelandeLast'
 import type { DeltagarStatus } from '@/components/consultant/deltagarStatus'
@@ -197,6 +198,7 @@ function GoalCard({
 export function ParticipantDetailPage() {
   const { participantId } = useParams()
   const navigate = useNavigate()
+  const listvag = tillbakaTillListan(useLocation().state)
   const { t } = useTranslation()
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -780,7 +782,7 @@ export function ParticipantDetailPage() {
           <Button ton="kvarter" variant="secondary" onClick={() => fetchParticipantData(participantId)}>
             {t('consultant.analytics.tryAgain', 'Försök igen')}
           </Button>
-          <Button ton="kvarter" variant="tertiary" onClick={() => navigate('/consultant/participants')}>
+          <Button ton="kvarter" variant="tertiary" onClick={() => navigate(listvag)}>
             {t('consultant.participantDetail.backToParticipants')}
           </Button>
         </div>
@@ -792,7 +794,7 @@ export function ParticipantDetailPage() {
     return (
       <div className="text-center py-12">
         <p className="text-[var(--j-blak-2)]">{t('consultant.participantDetail.notFound')}</p>
-        <Button ton="kvarter" variant="secondary" className="mt-4" onClick={() => navigate('/consultant/participants')}>
+        <Button ton="kvarter" variant="secondary" className="mt-4" onClick={() => navigate(listvag)}>
           {t('consultant.participantDetail.backToParticipants')}
         </Button>
       </div>
@@ -857,7 +859,7 @@ export function ParticipantDetailPage() {
   return (
     <div className="grid gap-5 sm:gap-6 text-[var(--j-blak)]">
       <Link
-        to="/consultant/participants"
+        to={listvag}
         className={cn('inline-flex items-center gap-2 justify-self-start text-sm font-semibold text-[var(--j-blak-2)] hover:text-[var(--j-blak)] rounded-[var(--j-r-s)] min-h-[44px] sm:min-h-0', KVARTER_FOKUS)}
       >
         <ArrowLeft className="w-4 h-4" aria-hidden="true" />

@@ -129,7 +129,7 @@ function NavExposer() {
   return null
 }
 
-function renderAt(initialPath: string) {
+function renderAt(initialPath: string | { pathname: string; state: unknown }) {
   // AktivitetsplanSektion läser medlemskapen med useQuery (RR2, 2026-09-27) —
   // appen har alltid en QueryClient, testet måste också ha en.
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -156,6 +156,28 @@ const emptyJournal: TableHandler = () => Promise.resolve({ data: [], error: null
 beforeEach(() => {
   testNavigate = null
   getUserMock = vi.fn(() => Promise.resolve({ data: { user: mockUser } }))
+})
+
+describe('ParticipantDetailPage — KA2: tillbaka till listan', () => {
+  const rendera = (start: Parameters<typeof renderAt>[0]) => {
+    fromMock = makeFromMock({
+      consultant_dashboard_participants: () => Promise.resolve({ data: makeParticipant('p1', 'Anna', 'Andersson'), error: null }),
+      consultant_goals: emptyGoals,
+      consultant_journal: emptyJournal,
+    })
+    renderAt(start)
+  }
+  const lank = () => screen.findByRole('link', { name: /deltagar/i })
+
+  it('länken bär listans sökning och filter', async () => {
+    rendera({ pathname: '/consultant/participants/p1', state: { listfraga: 'q=anna&filter=utan-plan' } })
+    expect(await lank()).toHaveAttribute('href', '/consultant/participants?q=anna&filter=utan-plan')
+  })
+
+  it('vid direktlänk går den till listan utan filter', async () => {
+    rendera('/consultant/participants/p1')
+    expect(await lank()).toHaveAttribute('href', '/consultant/participants')
+  })
 })
 
 describe('ParticipantDetailPage — KV1: misslyckad hämtning visar felläge', () => {

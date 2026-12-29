@@ -229,7 +229,21 @@ export function TopBar() {
           <div className="hidden sm:block h-5 w-px bg-stone-200 dark:bg-stone-700/50 mx-1" data-focus-chrome="topbar-extras" />
 
           {/* User Menu */}
-          <div className="relative" ref={menuRef}>
+          {/* KC18: Escape stänger och ger fokus tillbaka; menyn stängs också när
+              fokus lämnar den, så att den inte ligger över det man tabbat till. */}
+          <div
+            className="relative"
+            ref={menuRef}
+            onKeyDown={(e) => {
+              if (e.key !== 'Escape' || !showUserMenu) return
+              e.stopPropagation()
+              setShowUserMenu(false)
+              menuRef.current?.querySelector('button')?.focus()
+            }}
+            onBlur={(e) => {
+              if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) setShowUserMenu(false)
+            }}
+          >
             <button
               onClick={() => setShowUserMenu(!showUserMenu)}
               className={cn(

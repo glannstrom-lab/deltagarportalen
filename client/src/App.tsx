@@ -4,6 +4,7 @@ import { useAuthStore } from './stores/authStore'
 import { useAuthInit } from './hooks/useAuthInit'
 import { medReturnTo, safeReturnTo, taSparatMal } from './lib/returnTo'
 import { rensaGammalGastKopia } from './pages/interest-guide/gast/gastNyckel'
+import { rensaGammalGastCvKopia } from './pages/gast-cv/gastCvNyckel'
 import { RouteErrorBoundary, RouteLoadingFallback } from './components/RouteErrorBoundary'
 import { Loader2 } from '@/components/ui/icons'
 
@@ -19,12 +20,15 @@ const Login = lazy(() => import('./pages/Login'))
 const Register = lazy(() => import('./pages/Register'))
 // TT3/G14: yrkestestet utan konto — det de publika sidornas besökare kom för.
 const GastYrkestest = lazy(() => import('./pages/GastYrkestest'))
+// G14: CV-byggaren utan konto.
+const GastCv = lazy(() => import('./pages/GastCv'))
 const Landing = lazy(() => import('./pages/Landing'))
 // Statiska info-sidor lazy-laddas (E6, 2026-07-10) — låg trafik, ~90 kB ur entry
 const Privacy = lazy(() => import('./pages/Privacy'))
 const Terms = lazy(() => import('./pages/Terms'))
 const AiPolicy = lazy(() => import('./pages/AiPolicy'))
 const Accessibility = lazy(() => import('./pages/Accessibility'))
+const Driftstatus = lazy(() => import('./pages/Driftstatus'))
 import CookieConsent from './components/CookieConsent'
 import { EnergySaveMode } from './components/EnergySaveMode'
 import { FocusModeProvider } from './components/FocusModeProvider'
@@ -356,6 +360,7 @@ function App() {
   useMinnsInloggning()
   // TT3: kopian av gästsvar (e-postvägen) får inte ligga kvar längre än ett dygn.
   useEffect(rensaGammalGastKopia, [])
+  useEffect(rensaGammalGastCvKopia, [])
   useGaTillSparatMal()
   const profilForSamtycke = useAuthStore((state) => state.profile)
 
@@ -389,6 +394,7 @@ function App() {
       <Routes>
         {/* Publik för gäster. Inloggad med väntande gästsvar sparar dem här — därför inte PublicRoute. */}
         <Route path="/prova-yrkestest" element={<LazyRoute><GastYrkestest /></LazyRoute>} />
+        <Route path="/prova-cv" element={<LazyRoute><GastCv /></LazyRoute>} />
 
         {/* Auth routes - redirect if already logged in */}
         <Route path="/login" element={
@@ -428,6 +434,7 @@ function App() {
         <Route path="/visa-som" element={<LazyRoute><VisaSom /></LazyRoute>} />
         <Route path="/tillganglighet" element={<LazyRoute><Accessibility /></LazyRoute>} />
         <Route path="/accessibility" element={<LazyRoute><Accessibility /></LazyRoute>} />
+        <Route path="/driftstatus" element={<LazyRoute><Driftstatus /></LazyRoute>} />
         <Route path="/template-snapshot/:templateId" element={<LazyRoute><TemplateSnapshot /></LazyRoute>} />
         <Route path="/print/cv" element={<LazyRoute><PrintCV /></LazyRoute>} />
 

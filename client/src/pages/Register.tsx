@@ -2,6 +2,7 @@ import { useState, useMemo, useRef, useEffect } from 'react'
 import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { safeReturnTo, medReturnTo } from '../lib/returnTo'
 import { GAST_RUTT, sparaGastKopia } from './interest-guide/gast/gastNyckel'
+import { GAST_CV_RUTT, sparaGastCvKopia } from './gast-cv/gastCvNyckel'
 import { PUBLIC_PAGE_BOTTOM_PADDING } from '@/components/CookieConsent'
 
 /**
@@ -11,6 +12,7 @@ import { PUBLIC_PAGE_BOTTOM_PADDING } from '@/components/CookieConsent'
  */
 const MALNAMN: Record<string, string> = {
   '/cv': 'nav.cv',
+  '/prova-cv': 'nav.cv',
   '/cover-letter': 'nav.coverLetter',
   '/interview-simulator': 'nav.interviewSimulator',
   '/career': 'nav.career',
@@ -164,8 +166,12 @@ export default function Register() {
         }
 
         if (needsConfirmation) {
-          // TT3: mejllänken kan öppnas i en ny flik — följ med med gästsvaren.
-          if (returnToSafe === GAST_RUTT) sparaGastKopia()
+          // TT3/G14: mejllänken kan öppnas i en ny flik — följ med med gästdatan.
+          // Båda kopieras, så att yrkestest och CV inte tränger undan varandra.
+          if (returnToSafe === GAST_RUTT || returnToSafe === GAST_CV_RUTT) {
+            sparaGastKopia()
+            sparaGastCvKopia()
+          }
           setBekraftelseMejl(data.email)
           return
         }

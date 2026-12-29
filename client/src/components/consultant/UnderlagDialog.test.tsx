@@ -12,12 +12,15 @@ vi.mock('@/services/aktivitetApi', async (importOriginal) => {
   return {
     ...orig,
     underlagApi: { lamna: vi.fn(), angra: vi.fn(), list: vi.fn() },
+    aktivitetsplanApi: { listSessions: vi.fn() },
   }
 })
+vi.mock('@/services/orgApi', () => ({ orgApi: { colleagues: vi.fn().mockResolvedValue([]), myMemberships: vi.fn().mockResolvedValue([]) } }))
+vi.mock('@/services/manadsunderlagPdf', () => ({ laddaNerManadsunderlag: vi.fn().mockResolvedValue(undefined) }))
 vi.mock('@/lib/toast', () => ({ notifications: { success: vi.fn(), error: vi.fn() } }))
 vi.mock('@/services/underlagspaketPdf', () => ({ laddaNerUnderlagspaket: vi.fn().mockResolvedValue(undefined) }))
 
-const plan = { id: 'plan1', participant_id: 'p1', org_id: 'org1', start_date: '2026-10-01' }
+const plan = { id: 'plan1', participant_id: 'p1', org_id: 'org1', start_date: '2026-10-01', end_date: null, weekly_hours_target: 11, jobsearch_hours_per_week: 3, status: 'active' as const, case_reference: null }
 const pass = (date: string, attendance: string | null, extra: Record<string, unknown> = {}) => ({ date, attendance, ...extra })
 
 beforeEach(() => {
@@ -47,7 +50,7 @@ describe('UnderlagDialog — lämna', () => {
 
   it('går inte att skicka utan mottagare, och skickar sammanfattningen när mottagaren finns', async () => {
     const { underlagApi } = await import('@/services/aktivitetApi')
-    vi.mocked(underlagApi.lamna).mockResolvedValue({ id: 'h1', recipient: 'Anna', handed_over_at: '2026-10-20T08:00:00Z', withdrawn_at: null } as never)
+    vi.mocked(underlagApi.lamna).mockResolvedValue({ id: 'h1', recipient: 'Anna', period_from: '2026-10-01', period_to: '2026-10-20', handed_over_at: '2026-10-20T08:00:00Z', withdrawn_at: null } as never)
     const onSparat = vi.fn()
     render(<UnderlagDialog lage="lamna" plan={plan} sessions={[pass('2026-10-05', 'present')] as never} onClose={vi.fn()} onSparat={onSparat} />)
 
@@ -89,6 +92,57 @@ describe('UnderlagDialog — lämna', () => {
     fireEvent.change(screen.getByLabelText(/Mottagare/), { target: { value: 'Anna' } })
     expect(screen.getByRole('status')).toHaveTextContent(/Inga pass i perioden/)
     expect(screen.getByRole('button', { name: 'Markera som lämnat' })).toBeDisabled()
+  })
+})
+
+describe('UnderlagDialog — månadsunderlag med faktaredogörelse (AIX12)', () => {
+  const lamnaUnderlag = async (from = '2026-10-01') => {
+    const { underlagApi } = await import('@/services/aktivitetApi')
+    vi.mocked(underlagApi.lamna).mockResolvedValue({ id: 'h1', recipient: 'Anna', period_from: from, period_to: '2026-10-20', handed_over_at: '2026-10-20T08:00:00Z', withdrawn_at: null } as never)
+    render(<UnderlagDialog lage="lamna" plan={plan} participantName="Omar Deltagare" sessions={[pass('2026-10-05', 'present')] as never} onClose={vi.fn()} onSparat={vi.fn()} />)
+    fireEvent.change(screen.getByLabelText(/Mottagare/), { target: { value: 'Anna' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Markera som lämnat' }))
+    await screen.findByRole('heading', { name: 'Månadsunderlag' })
+  }
+  const oktoberPass = [{ date: '2026-10-05', start_time: '09:00', end_time: '12:00', activity_type: 'jobsearch', attendance: 'present' }]
+
+  it('visar texten ur månadens pass och skickar med den i PDF:en', async () => {
+    const { aktivitetsplanApi } = await import('@/services/aktivitetApi')
+    const { laddaNerManadsunderlag } = await import('@/services/manadsunderlagPdf')
+    vi.mocked(aktivitetsplanApi.listSessions).mockResolvedValue(oktoberPass as never)
+    await lamnaUnderlag()
+
+    await screen.findByText('Närvaro är registrerad på 1 pass, sammanlagt 3 timmar: 3 timmar anvisad aktivitet och 0 timmar eget jobbsökande.')
+    expect(aktivitetsplanApi.listSessions).toHaveBeenCalledWith('plan1', '2026-10-01', '2026-10-31')
+    fireEvent.click(screen.getByRole('button', { name: 'Ladda ner månadsunderlag för oktober 2026 (PDF)' }))
+    await vi.waitFor(() => expect(laddaNerManadsunderlag).toHaveBeenCalledWith({ plan, ym: '2026-10', participantName: 'Omar Deltagare', medRedogorelse: true }))
+  })
+
+  it('går att välja bort', async () => {
+    const { aktivitetsplanApi } = await import('@/services/aktivitetApi')
+    const { laddaNerManadsunderlag } = await import('@/services/manadsunderlagPdf')
+    vi.mocked(aktivitetsplanApi.listSessions).mockResolvedValue(oktoberPass as never)
+    await lamnaUnderlag()
+    fireEvent.click(screen.getByRole('checkbox', { name: /Ta med faktaredogörelsen/ }))
+    expect(screen.queryByRole('region', { name: /Faktaredogörelse/ })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Ladda ner månadsunderlag/ }))
+    await vi.waitFor(() => expect(laddaNerManadsunderlag).toHaveBeenCalledWith(expect.objectContaining({ medRedogorelse: false })))
+  })
+
+  it('går passen inte att hämta kan texten inte följa med osedd', async () => {
+    const { aktivitetsplanApi } = await import('@/services/aktivitetApi')
+    vi.mocked(aktivitetsplanApi.listSessions).mockRejectedValue(new Error('nät'))
+    await lamnaUnderlag()
+    await screen.findByText(/Passen kunde inte hämtas/, undefined, { timeout: 5000 })
+    expect(screen.getByRole('button', { name: /Ladda ner månadsunderlag/ })).toBeDisabled()
+  })
+
+  it('en period över två månader får ett månadsval', async () => {
+    const { aktivitetsplanApi } = await import('@/services/aktivitetApi')
+    vi.mocked(aktivitetsplanApi.listSessions).mockResolvedValue([])
+    await lamnaUnderlag('2026-09-15')
+    expect(screen.getByLabelText('Stödmånad')).toHaveValue('2026-09')
+    await screen.findByText('Inga pass är registrerade i september 2026. Det finns därför inga timmar att redovisa.')
   })
 })
 

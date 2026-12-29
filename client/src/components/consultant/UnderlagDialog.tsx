@@ -15,6 +15,9 @@
  * rad. Efter att underlaget lämnats stannar dialogen kvar med knappen
  * "Ladda ner underlaget (PDF)" (underlagspaketPdf.ts). `onSparat` anropas när
  * dialogen stängs, så föräldern får raden oavsett hur den stängs.
+ *
+ * AIX12: samma vy erbjuder månadsunderlaget med en faktaredogörelse som
+ * konsulenten ser först och kan välja bort.
  */
 import { useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -34,10 +37,11 @@ import {
 import { formatLocalDate } from '@/services/aktivitetSchema'
 import { laddaNerUnderlagspaket } from '@/services/underlagspaketPdf'
 import { useAuthStore } from '@/stores/authStore'
+import { ManadsunderlagMedText } from './ManadsunderlagMedText'
 
 interface LamnaProps {
   lage: 'lamna'
-  plan: Pick<ActivityPlan, 'id' | 'participant_id' | 'org_id' | 'start_date'>
+  plan: Pick<ActivityPlan, 'id' | 'participant_id' | 'org_id' | 'start_date' | 'end_date' | 'weekly_hours_target' | 'jobsearch_hours_per_week' | 'status' | 'case_reference'>
   /** Deltagarens namn till PDF:en. Utelämnat läses det ur profilen. */
   participantName?: string | null
   sessions: readonly (Pick<ActivitySession, 'date' | 'attendance'> & { absence_reported_at?: string | null })[]
@@ -180,6 +184,7 @@ export function UnderlagDialog(props: UnderlagDialogProps) {
           <p className="text-xs text-stone-500 dark:text-stone-400">
             PDF:en visar varje pass dag för dag, frånvaro med anteckning, om sjukintyg kommit in, och vem som markerade och när.
           </p>
+          <ManadsunderlagMedText plan={props.plan} from={lamnat.period_from} to={lamnat.period_to} participantName={props.participantName} />
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={stang} disabled={laddar}>Klar</Button>
             <Button onClick={() => void laddaNer()} disabled={laddar}>

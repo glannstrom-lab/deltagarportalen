@@ -100,6 +100,9 @@ export function CookieConsent() {
       root.style.setProperty(COOKIE_BANNER_HEIGHT_VAR, `${Math.round(bannerEl.getBoundingClientRect().height)}px`)
     }
     matt()
+    // KC18 (WCAG 2.4.11): tabbar man ned i sidan ska det fokuserade skrollas
+    // ovanför bannern, inte hamna bakom den.
+    root.style.scrollPaddingBottom = `var(${COOKIE_BANNER_HEIGHT_VAR})`
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(matt) : null
     ro?.observe(bannerEl)
     window.addEventListener('resize', matt)
@@ -107,6 +110,7 @@ export function CookieConsent() {
       ro?.disconnect()
       window.removeEventListener('resize', matt)
       root.style.removeProperty(COOKIE_BANNER_HEIGHT_VAR)
+      root.style.scrollPaddingBottom = ''
     }
   }, [bannerEl])
 

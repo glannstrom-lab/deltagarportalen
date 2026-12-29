@@ -145,6 +145,22 @@ describe('hälsningen på en verktygssida', () => {
     toast.mockRestore()
   })
 
+  it('"Dölj" lämnar fokus på sidans innehåll, inte på ingenting (KC18)', () => {
+    useSettingsStore.setState({ _saveToServer: vi.fn(() => Promise.resolve(true)) })
+    const toast = vi.spyOn(showToast, 'custom').mockReturnValue('t')
+    const huvud = document.createElement('main')
+    huvud.id = 'main-content'
+    huvud.tabIndex = -1
+    document.body.appendChild(huvud)
+    rendera('/jobb')
+    const knapp = screen.getByRole('button', { name: /dölj rådgivarna/i })
+    knapp.focus()
+    fireEvent.click(knapp)
+    expect(document.activeElement).toBe(huvud)
+    huvud.remove()
+    toast.mockRestore()
+  })
+
   it('andra besöket samma session: hopfälld och tyst', () => {
     rendera('/jobb')
     act(() => vi.advanceTimersByTime(700))

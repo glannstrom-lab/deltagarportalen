@@ -31,6 +31,7 @@ vi.mock('./aktivitetNotiser', () => ({
 }))
 
 import { aktivitetsplanApi } from './aktivitetApi'
+import { INGET_ANDRADES } from './skrivfel'
 import { notisOgiltigFranvaro, notisPassAndrat } from './aktivitetNotiser'
 
 beforeEach(() => { vi.clearAllMocks(); svar = { data: rad, error: null }; fore = { data: { ...rad, attendance: null }, error: null } })
@@ -73,6 +74,15 @@ describe('aktivitetApi × notiser', () => {
     expect(notisPassAndrat).toHaveBeenLastCalledWith(expect.objectContaining({ id: 's1', participant_id: 'delt' }), { typ: 'tillagt' })
     await aktivitetsplanApi.removeSession('s1')
     expect(notisPassAndrat).toHaveBeenLastCalledWith(expect.objectContaining({ id: 's1' }), { typ: 'borttaget' })
+  })
+
+  it('ST2: en kollegas pass — noll rader blir en begriplig text, också vid borttagning', async () => {
+    svar = { data: null, error: { code: 'PGRST116', message: 'JSON object requested, multiple (or no) rows returned' } }
+    fore = { data: null, error: null }
+    await expect(aktivitetsplanApi.markAttendance('s1', { attendance: 'absent_invalid' })).rejects.toThrow(INGET_ANDRADES)
+    await expect(aktivitetsplanApi.removeSession('s1')).rejects.toThrow(INGET_ANDRADES)
+    expect(notisOgiltigFranvaro).not.toHaveBeenCalled()
+    expect(notisPassAndrat).not.toHaveBeenCalled()
   })
 
   it('databasfel i huvudoperationen kastas — och ingen notis skickas', async () => {

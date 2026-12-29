@@ -103,7 +103,12 @@ function makeParticipant(overrides: Partial<Record<string, unknown>> = {}) {
 /** Exponerar aktuell URL i DOM:en så testerna kan läsa searchParams (KA2). */
 function LocationProbe() {
   const location = useLocation()
-  return <div data-testid="location-probe">{location.pathname}{location.search}</div>
+  return (
+    <>
+      <div data-testid="location-probe">{location.pathname}{location.search}</div>
+      <div data-testid="state-probe">{JSON.stringify(location.state)}</div>
+    </>
+  )
 }
 
 function renderTab(initialEntries: string[] = ['/consultant/participants']) {
@@ -217,6 +222,16 @@ describe('ParticipantsTab — KA2: sök/sortering/vy i URL:en', () => {
     await waitFor(() => {
       expect(screen.getByTestId('location-probe').textContent).toContain('q=anna')
     })
+  })
+})
+
+describe('ParticipantsTab — KA2: filtren följer med till deltagarsidan', () => {
+  it.each(['Öppna', 'Anna Andersson'])('via "%s" skickas listans querysträng i state', async (mal) => {
+    renderTab(['/consultant/participants?q=anna&sort=name'])
+    await screen.findByText('Anna Andersson')
+    fireEvent.click(mal === 'Öppna' ? screen.getAllByRole('button', { name: /Öppna/ }).at(-1)! : screen.getByText(mal))
+    expect(screen.getByTestId('location-probe').textContent).toBe('/consultant/participants/p1')
+    expect(JSON.parse(screen.getByTestId('state-probe').textContent!)).toEqual({ listfraga: 'q=anna&sort=name' })
   })
 })
 

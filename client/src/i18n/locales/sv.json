@@ -6252,6 +6252,16 @@
         "q": "Kan jag spara artiklar?",
         "a": "Ja! Klicka på bokmärkes-ikonen på valfri artikel för att spara den till dina bokmärken."
       }
+    },
+    "mal": {
+      "cv": "CV-byggaren",
+      "intresseguide": "Intresseguiden",
+      "jobbsok": "Sök jobb",
+      "brev": "Personligt brev",
+      "installningar": "Inställningar",
+      "kunskapsbank": "Kunskapsbanken",
+      "ovningar": "Övningar",
+      "dokument": "Dina dokument"
     }
   },
   "crisis": {
@@ -8239,6 +8249,88 @@
       "review": {
         "title": "Granska",
         "description": "Granska och spara"
+      }
+    },
+    "gast": {
+      "doljForhandsvisning": "Dölj förhandsvisningen",
+      "visaForhandsvisning": "Visa förhandsvisning",
+      "rensaFraga": "Ta bort allt du skrivit?",
+      "jaTaBort": "Ja, ta bort",
+      "nejBehall": "Nej, behåll",
+      "rensa": "Ta bort det jag skrivit",
+      "rubrik": "Skriv ett CV utan konto",
+      "ingress": "Det du skriver stannar i den här webbläsaren. Inget sparas på jobin.se förrän du skapar ett konto. Du kan skriva ut gratis. PDF-nedladdning kräver konto.",
+      "steg": "Steg {{nu}} av {{totalt}}",
+      "allaValfria": "Fyll i det du vill. Inget fält måste vara ifyllt.",
+      "personnummerVarning": "Det ser ut som ett personnummer. Ta bort det — det hör inte hemma i ett CV.",
+      "fornamn": "Förnamn",
+      "efternamn": "Efternamn",
+      "epost": "E-post",
+      "telefon": "Telefon",
+      "ort": "Ort",
+      "ingetPersonnummer": "Skriv inte ditt personnummer. Det behövs inte i ett CV.",
+      "yrke": "Jobb eller yrkesroll",
+      "yrkeHint": "Till exempel Butikssäljare eller Lagerarbetare.",
+      "omMig": "Kort om dig",
+      "omMigHint": "Två eller tre meningar: vad du kan och vad du vill göra.",
+      "erfarenhetHint": "Jobb, praktik och uppdrag räknas. Har du inget ännu kan du hoppa över steget.",
+      "jobbNr": "Jobb {{nr}}",
+      "jobbtitel": "Jobbtitel",
+      "arbetsplats": "Arbetsplats",
+      "borjade": "Började",
+      "slutade": "Slutade",
+      "jobbarHar": "Jag jobbar här nu",
+      "gjorde": "Vad gjorde du?",
+      "laggTillJobb": "Lägg till ett jobb",
+      "utbildningNr": "Utbildning {{nr}}",
+      "utbildningNamn": "Utbildning eller kurs",
+      "skola": "Skola",
+      "laggTillUtbildning": "Lägg till en utbildning",
+      "kompetens": "Något du är bra på",
+      "laggTill": "Lägg till",
+      "taBortPost": "Ta bort {{namn}}",
+      "sprakNr": "Språk {{nr}}",
+      "sprak": "Språk",
+      "niva": "Nivå",
+      "laggTillSprak": "Lägg till ett språk",
+      "tillbaka": "Tillbaka",
+      "nasta": "Nästa",
+      "visaMittCv": "Visa mitt CV",
+      "taBort": "Ta bort",
+      "klarRubrik": "Så här ser ditt CV ut",
+      "klarText": "Du kan skriva ut det nu, gratis. För att ladda ner det som PDF, byta mall eller spara det behöver du ett konto.",
+      "skrivUt": "Skriv ut",
+      "skapaKonto": "Skapa konto och spara CV:t",
+      "utskriftTips": "I utskriftsrutan kan du ofta välja ”Spara som PDF”. Stäng av sidhuvud och sidfot för ett renare papper.",
+      "andra": "Ändra uppgifterna",
+      "forhandsvisning": "Förhandsvisning av ditt CV",
+      "versionsnamn": "CV utan konto {{datum}}",
+      "sparar": "Sparar ditt CV",
+      "felRubrik": "Vi kunde inte spara ditt CV",
+      "felText": "Det du skrev finns kvar i den här webbläsaren. Försök igen.",
+      "forsokIgen": "Försök igen",
+      "finnsRubrik": "Det finns redan ett CV på ditt konto",
+      "finnsText": "Vi ändrar inte det. Du kan spara det du just skrev som en egen version. Den ligger sedan under Mina CV.",
+      "sparaVersion": "Spara som egen version",
+      "kasta": "Ta bort det jag skrev",
+      "bekraftaRubrik": "Spara CV:t på ditt konto?",
+      "bekraftaText": "I den här webbläsaren finns ett påbörjat CV. Spara det bara om det var du som skrev det.",
+      "sparaCv": "Spara CV:t",
+      "sparatRubrik": "Ditt CV är sparat",
+      "ocksaTest": "Du har också gjort ett yrkestest som inte är sparat än.",
+      "sparaTest": "Spara yrkestestet",
+      "tillMittCv": "Till mitt CV",
+      "rubriker": {
+        "kontakt": "Kontakt",
+        "omDig": "Om dig",
+        "erfarenhet": "Erfarenhet",
+        "utbildning": "Utbildning och kompetenser"
+      },
+      "nivaer": {
+        "0": "Grundläggande",
+        "1": "God",
+        "2": "Flytande",
+        "3": "Modersmål"
       }
     }
   },
@@ -11198,5 +11290,40 @@
     "finns": "Du bevakar redan den här sökningen.",
     "pausad": "Du har redan den här bevakningen, men den är pausad.",
     "visaBevakningar": "Se dina bevakningar"
+  },
+  "driftstatus": {
+    "parts": {
+      "website": "Webbplatsen",
+      "database": "Databasen",
+      "files": "Lagringen av filer"
+    },
+    "checking": "Kontrollerar …",
+    "ok": "Det vi kontrollerar fungerar",
+    "disruption": "Störning",
+    "unknown": "Vi kunde inte kontrollera läget",
+    "state": {
+      "ok": "Fungerar",
+      "error": "Störning",
+      "noAnswer": "Vi fick inget svar om den här delen."
+    },
+    "backToHome": "Till startsidan",
+    "title": "Driftstatus",
+    "intro": "Här ser du läget just nu. Vi sparar ingen historik, så sidan visar inte hur det har varit tidigare.",
+    "unknownHelp": "Det kan bero på ditt eget nät eller på att tjänsten inte svarar. Se efter att du har internet och försök igen.",
+    "checkedAt": "Kontrollerat",
+    "notChecked": "Inloggningen, AI-verktygen, jobbsökningen och e-posten kontrolleras inte här.",
+    "again": "Kontrollera igen",
+    "wait": "Du kan kontrollera igen om en liten stund.",
+    "help": {
+      "title": "Det här kan du göra",
+      "database": "Det kan bli problem att logga in och att spara. Har du skrivit en text, spara en kopia hos dig själv.",
+      "files": "Det kan bli problem att ladda upp eller öppna filer. Vänta med det om du kan.",
+      "retry": "Vänta en stund och kontrollera igen.",
+      "deadline": "Har du en ansökan som måste in snart? Skicka den direkt till arbetsgivaren."
+    },
+    "contact": {
+      "title": "Kontakta oss",
+      "text": "Fungerar det inte för dig? Mejla oss och berätta vad du försökte göra."
+    }
   }
 }

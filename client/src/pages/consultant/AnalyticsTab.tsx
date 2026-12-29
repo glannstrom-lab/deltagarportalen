@@ -675,7 +675,7 @@ export function AnalyticsTab() {
       <p className="text-sm text-stone-700 dark:text-stone-300 max-w-prose" data-testid="rapporter-omfang">
         {rapportOmfang.omfang === 'enheten' ? (
           <>
-            Nyckeltalen, målen, placeringarna och konsultrapporten gäller <strong>dina egna deltagare</strong>.
+            Nyckeltalen, målen, placeringarna och konsultrapporten gäller <strong>dina egna deltagare</strong>.{' '}
             {/* SL5: nämn bara de delar kundtypen har — en leverantör har ingen nämnd och inget IVO-underlag. */}
             {forstaStor([
               kundtypsVisning?.visaIvoUnderlag && 'IVO-underlaget, nämndrapporten och månadsunderlagen',

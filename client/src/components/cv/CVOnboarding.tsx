@@ -189,7 +189,7 @@ export function CVOnboarding({ onComplete, onSkip }: CVOnboardingProps) {
         aria-modal="true"
         aria-labelledby="cv-onboarding-title"
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-lg bg-white dark:bg-stone-900 rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300"
+        className="relative w-full max-w-lg max-h-[calc(100dvh-2rem)] bg-white dark:bg-stone-900 rounded-2xl shadow-2xl overflow-y-auto animate-in zoom-in-95 duration-300"
       >
         {/* Header with progress */}
         <div className="bg-[var(--c-solid)] p-6 text-white">

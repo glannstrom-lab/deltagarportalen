@@ -591,7 +591,21 @@ function SearchTab() {
         {isSearchExpanded && (
           <div className="px-4 pb-4 border-t border-stone-100 dark:border-stone-700 space-y-4">
             {/* Search Input */}
-            <div className="pt-4 relative">
+            {/* KC18: förslagen täcker filtren — Escape stänger dem, och de stängs
+                när tangentbordsfokus går vidare. */}
+            <div
+              className="pt-4 relative"
+              onKeyDown={(e) => {
+                if (e.key !== 'Escape' || !showSuggestions) return
+                e.preventDefault()
+                // Fokus först: fältets onFocus öppnar listan, stängningen sist vinner.
+                document.getElementById('job-search-input')?.focus()
+                setShowSuggestions(false)
+              }}
+              onBlur={(e) => {
+                if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) setShowSuggestions(false)
+              }}
+            >
               <label htmlFor="job-search-input" className="sr-only">
                 {t('jobSearch.whatDoYouWantToWork')}
               </label>

@@ -6252,6 +6252,16 @@
         "q": "Can I save articles?",
         "a": "Yes! Click the bookmark icon on any article to save it to your bookmarks."
       }
+    },
+    "mal": {
+      "cv": "the CV builder",
+      "intresseguide": "the interest guide",
+      "jobbsok": "job search",
+      "brev": "cover letter",
+      "installningar": "settings",
+      "kunskapsbank": "the knowledge base",
+      "ovningar": "exercises",
+      "dokument": "your documents"
     }
   },
   "crisis": {
@@ -8239,6 +8249,88 @@
       "review": {
         "title": "Review",
         "description": "Review and save"
+      }
+    },
+    "gast": {
+      "rubrik": "Write a CV without an account",
+      "ingress": "What you write stays in this browser. Nothing is saved on jobin.se until you create an account. You can print for free. To download a PDF you need an account.",
+      "steg": "Step {{nu}} of {{totalt}}",
+      "allaValfria": "Fill in what you want. No field is required.",
+      "personnummerVarning": "This looks like a Swedish personal identity number (personnummer). Remove it. It does not belong in a CV.",
+      "fornamn": "First name",
+      "efternamn": "Last name",
+      "epost": "Email",
+      "telefon": "Phone",
+      "ort": "Town or city",
+      "ingetPersonnummer": "Do not write your personal identity number (personnummer). A CV does not need it.",
+      "yrke": "Job or work role",
+      "yrkeHint": "For example Shop assistant or Warehouse worker.",
+      "omMig": "Short about you",
+      "omMigHint": "Two or three sentences: what you can do and what you want to do.",
+      "erfarenhetHint": "Jobs, work practice and volunteer work count. If you have none yet, you can skip this step.",
+      "jobbNr": "Job {{nr}}",
+      "jobbtitel": "Job title",
+      "arbetsplats": "Workplace",
+      "borjade": "Started",
+      "slutade": "Ended",
+      "jobbarHar": "I work here now",
+      "gjorde": "What did you do?",
+      "laggTillJobb": "Add a job",
+      "utbildningNr": "Education {{nr}}",
+      "utbildningNamn": "Education or course",
+      "skola": "School",
+      "laggTillUtbildning": "Add an education",
+      "kompetens": "Something you are good at",
+      "laggTill": "Add",
+      "sprakNr": "Language {{nr}}",
+      "sprak": "Language",
+      "niva": "Level",
+      "laggTillSprak": "Add a language",
+      "tillbaka": "Back",
+      "nasta": "Next",
+      "visaMittCv": "Show my CV",
+      "taBort": "Remove",
+      "taBortPost": "Remove {{namn}}",
+      "klarRubrik": "This is your CV",
+      "klarText": "You can print it now, for free. To download it as a PDF, change the design or save it, you need an account.",
+      "skrivUt": "Print",
+      "skapaKonto": "Create an account and save the CV",
+      "utskriftTips": "In the print window you can often choose “Save as PDF”. Turn off headers and footers for a cleaner page.",
+      "andra": "Change my details",
+      "forhandsvisning": "Preview of your CV",
+      "visaForhandsvisning": "Show preview",
+      "doljForhandsvisning": "Hide preview",
+      "rensa": "Delete what I wrote",
+      "rensaFraga": "Delete everything you wrote?",
+      "jaTaBort": "Yes, delete",
+      "nejBehall": "No, keep it",
+      "sparar": "Saving your CV",
+      "felRubrik": "We could not save your CV",
+      "felText": "What you wrote is still in this browser. Try again.",
+      "forsokIgen": "Try again",
+      "finnsRubrik": "Your account already has a CV",
+      "finnsText": "We will not change it. You can save what you just wrote as a separate version. You find it under My CVs.",
+      "sparaVersion": "Save as a separate version",
+      "kasta": "Delete what I wrote",
+      "bekraftaRubrik": "Save the CV to your account?",
+      "bekraftaText": "This browser has a CV that was started. Save it only if you wrote it.",
+      "sparaCv": "Save the CV",
+      "versionsnamn": "CV without account {{datum}}",
+      "sparatRubrik": "Your CV is saved",
+      "ocksaTest": "You also did a career test that is not saved yet.",
+      "sparaTest": "Save the career test",
+      "tillMittCv": "Go to my CV",
+      "rubriker": {
+        "kontakt": "Contact",
+        "omDig": "About you",
+        "erfarenhet": "Experience",
+        "utbildning": "Education and skills"
+      },
+      "nivaer": {
+        "0": "Basic",
+        "1": "Good",
+        "2": "Fluent",
+        "3": "Native language"
       }
     }
   },
@@ -11198,5 +11290,40 @@
     "finns": "You already have a job alert for this search.",
     "pausad": "You already have this job alert, but it is paused.",
     "visaBevakningar": "See your job alerts"
+  },
+  "driftstatus": {
+    "checking": "Checking …",
+    "ok": "The things we check are working",
+    "disruption": "Problem",
+    "unknown": "We could not check right now",
+    "parts": {
+      "website": "The website",
+      "database": "The database",
+      "files": "File storage"
+    },
+    "state": {
+      "ok": "Working",
+      "error": "Problem",
+      "noAnswer": "We got no answer about this part."
+    },
+    "backToHome": "To the start page",
+    "title": "Service status",
+    "intro": "Here you see how things are right now. We do not save any history, so this page does not show how it was before.",
+    "unknownHelp": "The cause can be your own internet connection, or the service is not answering. Check that you have internet and try again.",
+    "checkedAt": "Checked",
+    "notChecked": "Login, the AI tools, the job search and email are not checked here.",
+    "again": "Check again",
+    "wait": "You can check again in a little while.",
+    "help": {
+      "title": "What you can do",
+      "database": "It can be hard to log in and to save. If you have written a text, save a copy yourself.",
+      "files": "It can be hard to upload or open files. Wait with this if you can.",
+      "retry": "Wait a little and check again.",
+      "deadline": "Do you have an application that must be sent soon? Send it directly to the employer."
+    },
+    "contact": {
+      "title": "Contact us",
+      "text": "Is something not working for you? Email us and tell us what you tried to do."
+    }
   }
 }

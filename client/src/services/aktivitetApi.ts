@@ -16,6 +16,7 @@
  * deterministiskt och spårbart (AI-förordningen bilaga III p. 5 a).
  */
 
+import { skrivfel, INGET_ANDRADES } from './skrivfel'
 import { supabase } from '@/lib/supabase'
 import {
   generateSessions,
@@ -494,7 +495,7 @@ export const aktivitetsplanApi = {
       .eq('consultant_id', user.id)
       .select('*')
       .single()
-    if (error) throw error
+    if (error) throw skrivfel(error)
     return data as ActivityPlan
   },
 
@@ -515,7 +516,7 @@ export const aktivitetsplanApi = {
       .eq('consultant_id', user.id)
       .select('*')
       .single()
-    if (error) throw error
+    if (error) throw skrivfel(error)
     return data as ActivityPlan
   },
 
@@ -570,7 +571,7 @@ export const aktivitetsplanApi = {
       .eq('id', sessionId)
       .select('*')
       .single()
-    if (error) throw error
+    if (error) throw skrivfel(error)
     const markerad = mapSession(data as Record<string, unknown>)
     if (input.attendance === 'absent_invalid' && fore?.attendance !== 'absent_invalid') {
       await notisBonus('ogiltig frånvaro', () => notisOgiltigFranvaro(markerad, input.regelverk))
@@ -595,7 +596,7 @@ export const aktivitetsplanApi = {
       .in('attendance', ['absent_valid', 'absent_invalid'])
       .select('*')
       .single()
-    if (error) throw error
+    if (error) throw skrivfel(error)
     const andrad = mapSession(data as Record<string, unknown>)
     if (!anmald) await notisBonus('ogiltig frånvaro', () => notisOgiltigFranvaro(andrad, regelverk))
     return andrad
@@ -615,7 +616,7 @@ export const aktivitetsplanApi = {
       .eq('id', sessionId)
       .select('*')
       .single()
-    if (error) throw error
+    if (error) throw skrivfel(error)
     return mapSession(data as Record<string, unknown>)
   },
 
@@ -709,7 +710,7 @@ export const aktivitetsplanApi = {
       .eq('id', sessionId)
       .select('*')
       .single()
-    if (error) throw error
+    if (error) throw skrivfel(error)
     const andrat = mapSession(data as Record<string, unknown>)
     await notisBonus('pass ändrat', () => notisPassAndrat(andrat, { typ: 'andrat' }))
     return andrat
@@ -784,7 +785,7 @@ export const aktivitetsplanApi = {
       .eq('id', sessionId)
       .select('*')
       .single()
-    if (error) throw error
+    if (error) throw skrivfel(error)
     return mapSession(data as Record<string, unknown>)
   },
 
@@ -798,7 +799,8 @@ export const aktivitetsplanApi = {
       .select('*')
       .maybeSingle()
     if (error) throw error
-    if (rad) await notisBonus('pass borttaget', () => notisPassAndrat(mapSession(rad as Record<string, unknown>), { typ: 'borttaget' }))
+    if (!rad) throw new Error(INGET_ANDRADES)
+    await notisBonus('pass borttaget', () => notisPassAndrat(mapSession(rad as Record<string, unknown>), { typ: 'borttaget' }))
   },
 }
 
@@ -1059,7 +1061,7 @@ export const underlagApi = {
       .eq('id', id)
       .select('*')
       .single()
-    if (error) throw error
+    if (error) throw skrivfel(error)
     return data as PlanHandover
   },
 }

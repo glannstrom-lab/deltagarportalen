@@ -18,7 +18,8 @@
  * `useOrgTypVisning().visaAvtalskrav` (slipningen 2026-10-11).
  *
  * KA2 (2026-08-31): sök, filter och sortering lever i URL:en (q/filter/status/
- * sort) så att de överlever navigering till en deltagare och tillbaka.
+ * sort) så att de överlever navigering till en deltagare och tillbaka
+ * (deltagarsidan får dem via listlank.ts).
  *
  * Konsulentvyn är svensk med flit (DESIGN.md §2).
  */
@@ -47,6 +48,7 @@ import { getTagLabel } from '@/components/consultant/participantTags'
 import { senasteKontakt } from '@/services/senasteKontakt'
 import { formatLocalDate } from '@/services/aktivitetSchema'
 import { hamtaMotenForKonsulent, kadens as raknaKadens, kadensText, KADENS_REGEL, type Kadens, type KadensLage } from '@/services/moteskadens'
+import { listState } from './listlank'
 import { DYGN_MS, deltagarLage, hamtaVeckansUnderlag, kontaktText, type DeltagarLage } from '@/lib/deltagarlage'
 
 interface Participant {
@@ -313,6 +315,9 @@ export function ParticipantsTab() {
     fetchParticipants()
   }
 
+  // KA2: skickar med listans filter så att "Till deltagarlistan" kan återställa dem.
+  const oppna = (id: string) => navigate(`/consultant/participants/${id}`, { state: listState(searchParams) })
+
   const selectedParticipantData = participants.filter(p => selectedParticipants.includes(p.participant_id))
 
   if (loading) {
@@ -553,9 +558,9 @@ export function ParticipantsTab() {
                 detalj={detaljer.join(' · ') || undefined}
                 fler={lage && visaVecka ? lage.fler : undefined}
                 bildUrl={p.avatar_url}
-                onOppna={() => navigate(`/consultant/participants/${p.participant_id}`)}
+                onOppna={() => oppna(p.participant_id)}
                 mitten={mitten.length > 0 ? <>{mitten}</> : undefined}
-                handling={{ etikett: 'Öppna', variant: 'tertiary', onClick: () => navigate(`/consultant/participants/${p.participant_id}`) }}
+                handling={{ etikett: 'Öppna', variant: 'tertiary', onClick: () => oppna(p.participant_id) }}
               />
             )
 

@@ -35,6 +35,19 @@ interface FaqCategory {
   items: FaqItem[]
 }
 
+// KC18: länken namnger sidan den går till, inte frågans kategori
+// ("Gå till komma igång" ledde till CV-byggaren).
+const MALNAMN: Record<string, [string, string]> = {
+  '/cv': ['cv', 'CV-byggaren'],
+  '/interest-guide': ['intresseguide', 'Intresseguiden'],
+  '/job-search': ['jobbsok', 'Sök jobb'],
+  '/cover-letter': ['brev', 'Personligt brev'],
+  '/settings': ['installningar', 'Inställningar'],
+  '/knowledge-base': ['kunskapsbank', 'Kunskapsbanken'],
+  '/exercises': ['ovningar', 'Övningar'],
+  '/resources': ['dokument', 'Dina dokument'],
+}
+
 const faqCategoryDefs: FaqCategory[] = [
   {
     titleKey: 'helpPage.categories.gettingStarted',
@@ -166,7 +179,7 @@ export default function Help() {
                         to={item.link}
                         className="inline-flex items-center gap-1 text-sm text-[var(--c-text)] hover:text-[var(--c-solid)] font-medium transition-colors"
                       >
-                        {t('helpPage.goTo', { section: t(category.titleKey).toLowerCase() })}
+                        {t('helpPage.goTo', { section: t(`helpPage.mal.${MALNAMN[item.link][0]}`, MALNAMN[item.link][1]) })}
                         <ChevronRight className="w-4 h-4" />
                       </Link>
                     )}

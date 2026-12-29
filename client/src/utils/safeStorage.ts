@@ -143,6 +143,8 @@ export const USER_SCOPED_STORAGE_KEYS: readonly string[] = [
   // SX6: gästläget i yrkestestet (sessionStorage). Raderas vid utloggning men
   // INTE vid kontobyte, se rensaVidAgarbyte.
   'jobin-gast-yrkestest',
+  // G14: CV utan konto. Samma regler som yrkestestet.
+  'jobin-gast-cv',
 ] as const
 
 /** Nycklar med rörligt slut: allt som börjar så här rensas. */
@@ -197,7 +199,7 @@ export const DATA_AGARE_KEY = 'jobin-data-agare'
 const DEMO_NYCKLAR = ['jobin_visa_som', 'jobin_demo_ursprung', 'jobin_demo_konton'] as const
 
 /** Gästsvar som ska följa med in i det konto som just skapas. */
-const GAST_NYCKLAR = ['jobin-gast-yrkestest'] as const
+const GAST_NYCKLAR = ['jobin-gast-yrkestest', 'jobin-gast-cv'] as const
 
 function lasAgare(lager: () => Storage): string | null {
   try {

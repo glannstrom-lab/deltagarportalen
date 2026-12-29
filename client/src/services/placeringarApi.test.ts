@@ -12,6 +12,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- supabase-builder-mock kräver any-typad chainable */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { placeringarApi, type Placering } from './placeringarApi'
+import { INGET_ANDRADES } from './skrivfel'
 
 const mockGetUser = vi.fn()
 const mockGetSession = vi.fn()
@@ -198,7 +199,7 @@ describe('placeringarApi.deletePlacering', () => {
 
   it('raderar bara rader som ägs av inloggad konsulent', async () => {
     loggedIn()
-    queueResult({ data: null, error: null })
+    queueResult({ data: [{ id: 'w1' }], error: null })
     await placeringarApi.deletePlacering('w1')
     expect(mockFromBuilder.delete).toHaveBeenCalled()
     expect(mockFromBuilder.eq).toHaveBeenNthCalledWith(1, 'id', 'w1')
@@ -209,6 +210,16 @@ describe('placeringarApi.deletePlacering', () => {
     loggedIn()
     queueResult({ data: null, error: new Error('delete-fel') })
     await expect(placeringarApi.deletePlacering('w1')).rejects.toThrow('delete-fel')
+  })
+})
+
+describe('ST2: en kollegas plats — noll rader säger vad som hände', () => {
+  it('vid ändring och vid borttagning', async () => {
+    loggedIn()
+    queueResult({ data: null, error: { code: 'PGRST116', message: 'JSON object requested' } })
+    await expect(placeringarApi.updatePlacering('w1', {})).rejects.toThrow(INGET_ANDRADES)
+    queueResult({ data: [], error: null })
+    await expect(placeringarApi.deletePlacering('w1')).rejects.toThrow(INGET_ANDRADES)
   })
 })
 
@@ -270,7 +281,7 @@ describe('placeringarApi.updateUppfoljning / deleteUppfoljning', () => {
 
   it('deleteUppfoljning raderar bara rader som ägs av inloggad konsulent', async () => {
     loggedIn()
-    queueResult({ data: null, error: null })
+    queueResult({ data: [{ id: 'f1' }], error: null })
     await placeringarApi.deleteUppfoljning('f1')
     expect(mockFrom).toHaveBeenCalledWith('consultant_work_placement_followups')
     expect(mockFromBuilder.eq).toHaveBeenNthCalledWith(1, 'id', 'f1')

@@ -131,7 +131,7 @@ export function MatchningTab() {
           let jobb = hamtat.get(term) ?? []
           if (orter.length > 1) jobb = jobb.filter((j) => orter.some((o) => j.workplace_address?.municipality?.toLowerCase().includes(o.toLowerCase())))
           for (const job of jobb) {
-            const p = poangsatt(job, term, underlag, aktiva, t)
+            const p = poangsatt(job, term, underlag, aktiva, (nyckel, svenska, vars) => t(nyckel, svenska, vars ?? {}))
             if (!p) continue
             const fore = basta.get(job.id)
             if (!fore || p.score > fore.score) basta.set(job.id, { job, score: p.score, matchDetails: p.skal })

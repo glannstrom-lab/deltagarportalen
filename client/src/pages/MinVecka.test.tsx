@@ -289,6 +289,16 @@ describe('Min vecka', () => {
     expect(screen.queryByText(/En ledig vecka enligt planen/)).not.toBeInTheDocument()
   })
 
+  it('KC18: fokus står kvar på "Nästa vecka" när veckan har laddat', async () => {
+    getMyPlan.mockResolvedValue(plan)
+    listMySessions.mockResolvedValue([])
+    render(<MinVecka />)
+    await screen.findByText(/En ledig vecka enligt planen/)
+    await userEvent.click(screen.getByRole('button', { name: 'Nästa vecka' }))
+    await screen.findByText(/Inga pass inplanerade än den här veckan/)
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Nästa vecka' }))
+  })
+
   it('F5/F8: närvarointyget kan laddas ner för en vald månad, och varje anvisat pass har "Fråga om passet"', async () => {
     getMyPlan.mockResolvedValue(plan)
     listMySessions.mockResolvedValue([

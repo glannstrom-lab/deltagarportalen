@@ -40,9 +40,9 @@ const BYTE_PER_SEKUND = 6000
 describe('förinspelade uppläsningar', () => {
   const poster = Object.entries(UPPLASNINGAR)
 
-  it('har krisstödet och femton lättlästa guider', () => {
-    expect(poster.length).toBe(17)
-    expect(poster.filter(([n]) => n.startsWith('lattsvenska-')).length).toBe(15)
+  it('har krisstödet och tjugotre lättlästa guider', () => {
+    expect(poster.length).toBe(25)
+    expect(poster.filter(([n]) => n.startsWith('lattsvenska-')).length).toBe(23)
   })
 
   it.each(poster)('%s: texten är oförändrad sedan inspelningen', (nyckel, klipp) => {

@@ -252,6 +252,7 @@ export default function Landing() {
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label={t('landing.nav.openMenu')}
               aria-expanded={mobileMenuOpen}
+              aria-controls="landing-mobilmeny"
             >
               {mobileMenuOpen ? (
                 <X className="w-6 h-6 text-stone-700 dark:text-stone-300" />
@@ -262,7 +263,8 @@ export default function Landing() {
           </div>
 
           {/* Mobile Menu */}
-          <div className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out ${
+          {/* KC18: stängd meny är `inert` — annars tabbade man genom fem osynliga länkar. */}
+          <div id="landing-mobilmeny" inert={!mobileMenuOpen} className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out ${
             mobileMenuOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
           }`}>
             <div className="space-y-1 pt-4 pb-6 border-t border-stone-100 dark:border-stone-700">
@@ -306,6 +308,8 @@ export default function Landing() {
       </nav>
 
       {/* Hero Section */}
+      {/* KC18: huvudinnehållet som landmärke — skärmläsare hoppar hit. */}
+      <main>
       <section id="main-content" className="relative min-h-[100svh] flex items-center overflow-hidden">
         {/* Hero Image - bakgrund på alla viewports, med olika overlay för mobil/desktop */}
         <div className="absolute inset-0">
@@ -957,6 +961,8 @@ export default function Landing() {
         </div>
       </section>
 
+      </main>
+
       {/* Footer */}
       <footer className="bg-stone-900 text-stone-300">
         <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 py-12 sm:py-16">
@@ -1017,6 +1023,7 @@ export default function Landing() {
                 <li><Link to="/terms" className="hover:text-white transition-colors inline-flex items-center min-h-[44px] py-2">{t('landing.footer.termsOfUse')}</Link></li>
                 <li><Link to="/ai-policy" className="hover:text-white transition-colors inline-flex items-center min-h-[44px] py-2">{t('landing.footer.aiPolicy', 'AI-policy')}</Link></li>
                 <li><Link to="/tillganglighet" className="hover:text-white transition-colors inline-flex items-center min-h-[44px] py-2">{t('landing.footer.accessibility', 'Tillgänglighet')}</Link></li>
+                <li><Link to="/driftstatus" className="hover:text-white transition-colors inline-flex items-center min-h-[44px] py-2">{t('driftstatus.title', 'Driftstatus')}</Link></li>
               </ul>
             </div>
 

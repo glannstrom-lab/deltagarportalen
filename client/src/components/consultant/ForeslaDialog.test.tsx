@@ -14,6 +14,30 @@ import type { Placering } from '@/services/placeringarApi'
 const mockInsert = vi.fn()
 const mockFrom = vi.fn()
 let insertResultat: { data: unknown; error: unknown } = { data: null, error: null }
+const mockSelect = vi.fn()
+
+// Prod-form. profile_skills ger [] för konsulenten (RLS har bara ägarpolicyn).
+const RADER: Record<string, unknown> = {
+  profiles: { location: 'Gävle' },
+  cvs: {
+    summary: 'Jag gillar ordning.',
+    work_experience: [{ id: '1', title: 'Lagerarbetare', company: 'Lagret AB', startDate: '2019-01', endDate: '2021-06', current: false }],
+    education: [{ id: '2', degree: 'Truckutbildning', school: 'Komvux', startDate: '2018', endDate: '2018' }],
+  },
+  profile_skills: [],
+}
+
+function lasKedja(tabell: string) {
+  const svar = { data: RADER[tabell], error: null }
+  const kedja: Record<string, unknown> = {
+    eq: () => kedja,
+    order: () => kedja,
+    limit: () => kedja,
+    maybeSingle: async () => svar,
+    then: (ok: (v: unknown) => unknown) => Promise.resolve(svar).then(ok),
+  }
+  return kedja
+}
 
 vi.mock('@/lib/supabase', () => ({
   supabase: {
@@ -21,6 +45,10 @@ vi.mock('@/lib/supabase', () => ({
     from: (tabell: string) => {
       mockFrom(tabell)
       return {
+        select: (kolumner: string) => {
+          mockSelect(tabell, kolumner)
+          return lasKedja(tabell)
+        },
         insert: (rad: unknown) => {
           mockInsert(rad)
           return { select: () => ({ single: async () => insertResultat }) }
@@ -140,5 +168,84 @@ describe('ForeslaDialog — opt-in per fält', () => {
     fireEvent.click(screen.getByRole('button', { name: /Skicka frågan/ }))
     expect(await screen.findByRole('alert')).toHaveTextContent('saknar företagskonto')
     expect(mockInsert).not.toHaveBeenCalled()
+  })
+})
+
+describe('ForeslaDialog — AIX20: utkastet', () => {
+  const ruta = () => screen.getByLabelText(/Din presentation av Anna/) as HTMLTextAreaElement
+  const kryssa = (namn: RegExp) => fireEvent.click(screen.getByRole('checkbox', { name: namn }))
+  const skrivUtkast = () => fireEvent.click(screen.getByRole('button', { name: /Skriv ett utkast/ }))
+
+  it('hämtar och skriver bara det ikryssade', async () => {
+    renderDialog()
+    expect(screen.getByRole('button', { name: /Skriv ett utkast/ })).toBeDisabled()
+    kryssa(/Arbetslivserfarenhet/)
+    skrivUtkast()
+    await waitFor(() => expect(ruta().value).toContain('Lagerarbetare på Lagret AB'))
+    expect(ruta().value).not.toMatch(/Gävle|ordning|Truck/)
+    expect(mockSelect.mock.calls).toEqual([['cvs', 'work_experience']])
+    expect(mockInsert).not.toHaveBeenCalled()
+  })
+
+  it('ett orört utkast följer med när ett kryss tas bort', async () => {
+    renderDialog()
+    kryssa(/Arbetslivserfarenhet/)
+    kryssa(/Utbildning/)
+    skrivUtkast()
+    await waitFor(() => expect(ruta().value).toContain('Truckutbildning'))
+    kryssa(/Arbetslivserfarenhet/)
+    expect(ruta().value).not.toContain('Lagerarbetare')
+    expect(ruta().value).toContain('Truckutbildning')
+    expect(screen.queryByText(/Texten är inaktuell/)).toBeNull()
+    // Även när allt kryssas ur och i igen.
+    kryssa(/Utbildning/)
+    expect(ruta().value).toBe('')
+    kryssa(/Utbildning/)
+    expect(ruta().value).toContain('Truckutbildning')
+  })
+
+  it('egen text skrivs inte över, markeras inaktuell och stoppas tills den bekräftats', async () => {
+    renderDialog()
+    kryssa(/Arbetslivserfarenhet/)
+    skrivUtkast()
+    await waitFor(() => expect(ruta().value).toContain('Lagerarbetare'))
+    const egen = `${ruta().value} Punktlig.`
+    fireEvent.change(ruta(), { target: { value: egen } })
+    kryssa(/Arbetslivserfarenhet/)
+
+    expect(ruta().value).toBe(egen)
+    expect(screen.getByText(/Texten är inaktuell/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Skicka frågan/ }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('inaktuell')
+    expect(mockInsert).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole('checkbox', { name: /Jag har gått igenom texten/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Skicka frågan/ }))
+    await waitFor(() => expect(mockInsert).toHaveBeenCalledTimes(1))
+    expect(mockInsert.mock.calls[0][0]).toMatchObject({ show_experience: false, presentation_text: egen })
+  })
+
+  it('frågar innan ett nytt utkast ersätter egen text', async () => {
+    renderDialog()
+    fireEvent.change(ruta(), { target: { value: 'Min egen text' } })
+    kryssa(/Arbetslivserfarenhet/)
+    skrivUtkast()
+    expect(screen.getByText(/Du har skrivit i texten/)).toBeInTheDocument()
+    expect(mockSelect).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Behåll den' }))
+    expect(ruta().value).toBe('Min egen text')
+
+    skrivUtkast()
+    fireEvent.click(screen.getByRole('button', { name: 'Ersätt min text' }))
+    await waitFor(() => expect(ruta().value).toContain('Lagerarbetare'))
+  })
+
+  it('säger ärligt att kompetenserna inte kunde läsas', async () => {
+    renderDialog()
+    kryssa(/Kompetenser/)
+    skrivUtkast()
+    expect(await screen.findByText(/inga kompetenser kunde läsas/)).toBeInTheDocument()
+    expect(ruta().value).toBe('')
   })
 })

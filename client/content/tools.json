@@ -4,6 +4,8 @@
     {
       "slug": "cv",
       "route": "/cv",
+      "gastRoute": "/prova-cv",
+      "gastNot": "Du kan skriva ditt CV utan konto, med en mall, och skriva ut det. Konto behövs för att spara det, välja bland alla mallar eller ladda ner det.",
       "h1": "Skriv ditt CV online gratis: välj mall och ladda ner",
       "title": "CV-byggare gratis: skapa CV online och ladda ner",
       "description": "Skapa CV gratis online med 12 mallar. Få hjälp med profiltexten, byt mall när du vill och ladda ner som PDF eller Word. Gratis, på svenska.",

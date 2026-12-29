@@ -65,3 +65,17 @@ describe('TR1: kakbannerns höjd reserveras på publika sidor', () => {
     expect(ytter.style.paddingBottom).toBe(PUBLIC_PAGE_BOTTOM_PADDING)
   })
 })
+
+// KC18 (2026-12-29, WCAG 2.4.11): fokus får inte hamna bakom bannern.
+describe('kakbannern och tangentbordsfokus', () => {
+  it('sidan får scroll-padding så länge bannern syns', () => {
+    localStorage.removeItem('jobin_cookie_consent')
+    vi.useFakeTimers()
+    const { unmount } = render(<MemoryRouter><CookieConsent /></MemoryRouter>)
+    act(() => { vi.advanceTimersByTime(600) })
+    expect(document.documentElement.style.scrollPaddingBottom).toBe('var(--cookie-banner-h)')
+    unmount()
+    expect(document.documentElement.style.scrollPaddingBottom).toBe('')
+    vi.useRealTimers()
+  })
+})

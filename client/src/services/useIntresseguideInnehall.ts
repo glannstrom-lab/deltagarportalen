@@ -74,7 +74,7 @@ export function useMatchKontext(): MatchKontext {
   const icf = useIcfAnpassningar()
   return useMemo(
     () => ({
-      texter: (nyckel, svenska, vars) => t(nyckel, svenska, vars) as string,
+      texter: (nyckel, svenska, vars) => t(nyckel, svenska, vars ?? {}),
       icf,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- t byter identitet med språket

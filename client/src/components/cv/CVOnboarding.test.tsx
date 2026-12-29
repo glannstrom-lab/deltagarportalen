@@ -158,3 +158,14 @@ describe('CVOnboarding — engelska', () => {
     }
   })
 })
+
+describe('CVOnboarding — får plats vid zoom (KC18)', () => {
+  it('rutan begränsas till fönstrets höjd och går att skrolla', () => {
+    // Mätt i prod 2026-12-29: vid 200 % (720×450) låg rutans topp på −21 px och
+    // vid 320×256 på −129 px, utan något sätt att skrolla dit.
+    renderGate()
+    const klasser = screen.getByRole('dialog').className
+    expect(klasser).toContain('overflow-y-auto')
+    expect(klasser).toContain('max-h-[calc(100dvh-2rem)]')
+  })
+})

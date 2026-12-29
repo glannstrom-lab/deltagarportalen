@@ -53,7 +53,7 @@
  * m.fl.): svensk text rakt av, ingen `t()`.
  */
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import {
   BookOpen,
   Plus,
@@ -93,6 +93,8 @@ import {
   type Kontaktform,
 } from '@/services/journalSol'
 import { JournalHistorik } from './JournalHistorik'
+import { JournalLoften } from './JournalLoften'
+import { JournalSok, Markerad } from './JournalSok'
 import { callAI, AiConsentRequiredError } from '@/services/aiApi'
 import { UtkastGranskning } from './UtkastGranskning'
 import { hittaHalsoord } from './utkastGranskare'
@@ -199,6 +201,15 @@ export function ParticipantJournal({
   const [klockslag, setKlockslag] = useState('')
   const [kontaktform, setKontaktform] = useState<Kontaktform | ''>('')
   const [historikFor, setHistorikFor] = useState<string | null>(null)
+  // AIX22: anteckningen man hoppat till från en sökträff.
+  const [hoppad, setHoppad] = useState<{ id: string; ord: string[] } | null>(null)
+
+  useEffect(() => {
+    if (!hoppad) return
+    const kort = document.getElementById(`journalpost-${hoppad.id}`)
+    kort?.scrollIntoView?.({ block: 'center' })
+    kort?.focus({ preventScroll: true })
+  }, [hoppad])
 
   // AIX11: journalpost från stolpar. Förslaget sparas aldrig av sig självt — det läggs i
   // textrutan först när konsulenten kryssat "läst" och klickat "Använd förslaget".
@@ -565,6 +576,26 @@ export function ParticipantJournal({
         </div>
       )}
 
+      {!loadError && entries.length > 0 && (
+        <>
+          <JournalLoften entries={entries} participantName={participantName} />
+          {/* Nyckeln nollställer sökningen när man byter deltagare. */}
+          <JournalSok
+            key={participantName}
+            entries={entries}
+            onVisa={(id, ord) => { setExpandedId(id); setHoppad({ id, ord }) }}
+            onRensa={() => setHoppad(null)}
+          />
+        </>
+      )}
+
+      {/* Föräldern hämtar de 20 senaste — säg det, annars ser listan hel ut. */}
+      {!loadError && entries.length >= 20 && (
+        <p className="m-0 px-4 sm:px-6 pt-3 text-xs text-[var(--j-blak-3)]">
+          Listan visar de senaste anteckningarna. Sök för att hitta äldre.
+        </p>
+      )}
+
       {/* Fel vid hämtning — ett eget läge, aldrig tom lista */}
       {loadError && (
         <div role="alert" className="p-6 text-center">
@@ -609,7 +640,9 @@ export function ParticipantJournal({
                       return (
                         <div
                           key={entry.id}
-                          className={cn('p-4 rounded-[var(--j-r-m)] border bg-[var(--j-kort)]', config.border)}
+                          id={`journalpost-${entry.id}`}
+                          tabIndex={-1}
+                          className={cn('focus:outline-none focus:ring-2 focus:ring-[var(--c-solid)] p-4 rounded-[var(--j-r-m)] border bg-[var(--j-kort)]', config.border)}
                         >
                           <div className="flex items-start gap-3">
                             <div className={cn('w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0', config.badge)}>
@@ -638,7 +671,7 @@ export function ParticipantJournal({
                               </span>
 
                               <p className={cn('text-[var(--j-blak)] whitespace-pre-wrap', !isExpanded && 'line-clamp-2')}>
-                                {entry.content}
+                                {hoppad?.id === entry.id ? <Markerad text={entry.content} ord={hoppad.ord} /> : entry.content}
                               </p>
 
                               {entry.updatedAt && (

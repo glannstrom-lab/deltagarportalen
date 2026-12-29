@@ -18,13 +18,18 @@
  * 2026-08-09). Ingen AI. Svenska literaler (DESIGN.md §2). jsPDF lazy-laddas,
  * `doc.save()` (aldrig window.open efter await), bindestreck i stället för
  * tankstreck (Helvetica skriver inte U+2013/2014).
+ *
+ * AIX12: `medRedogorelse` lägger till en kort faktaredogörelse efter tabellerna
+ * (manadsunderlagText.ts). Den är av om anroparen inte ber om den, så att
+ * konsulenten aldrig skickar en text hen inte har sett.
  */
 
 import type { jsPDF } from 'jspdf'
 import { supabase } from '@/lib/supabase'
 import { aktivitetsplanApi, sammanfattaNarvaro, type ActivityPlan } from './aktivitetApi'
-import { addDays, arAnvisad, arNarvaro, isoVeckonummer, timmar, veckansMandag, type PassTyp } from './aktivitetSchema'
+import { addDays, isoVeckonummer, veckansMandag, type PassTyp } from './aktivitetSchema'
 import { manadGranser } from './aktivitetslogg'
+import { faktaredogorelse, manadEtikett, narvaroTimmar, timText } from './manadsunderlagText'
 import { forklaringAv } from './franvaroApi'
 import { orgApi } from './orgApi'
 import { regelverkForPlan } from '@/components/consultant/orgTypVisning'
@@ -42,15 +47,10 @@ import {
 
 import { anvandareFranSession } from '@/lib/anvandareFranSession'
 const STRECK = '-'
-const MANAD_NAMN = ['', 'januari', 'februari', 'mars', 'april', 'maj', 'juni', 'juli', 'augusti', 'september', 'oktober', 'november', 'december']
 const MANAD_KORT = ['', 'jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec']
 const VECKODAGAR = ['sön', 'mån', 'tis', 'ons', 'tor', 'fre', 'lör'] as const
 
-/** "oktober 2026" för `2026-10`. */
-export function manadEtikett(ym: string): string {
-  const [ar, manad] = ym.split('-').map(Number)
-  return `${MANAD_NAMN[manad]} ${ar}`
-}
+export { manadEtikett }
 
 /** Innevarande månad och de tolv före, nyast först — samma val som avtalsloggen. */
 export function stodmanadAlternativ(idag: Date): { value: string; label: string }[] {
@@ -93,10 +93,6 @@ export function manadensVeckor(ym: string): ManadsVecka[] {
 
 type ManadsPass = PaketPass & { activity_type: PassTyp }
 
-function timText(h: number): string {
-  return String(Math.round(h * 10) / 10).replace('.', ',')
-}
-
 /**
  * En rad per vecka: Vecka | Dagar | Pass | Närvaro anvisat h | Eget jobbsökande kvitterat h |
  * Giltig | Ogiltig | Sjuk med intyg | Sjuk utan intyg | Ej markerade.
@@ -107,8 +103,7 @@ export function veckoRader(sessions: readonly ManadsPass[], ym: string): string[
   return manadensVeckor(ym).map((v) => {
     const veckans = sessions.filter((s) => s.date >= v.fran && s.date <= v.till)
     const s = sammanfattaNarvaro(veckans, v.fran, v.till)
-    const anvisat = veckans.filter((p) => arAnvisad(p) && arNarvaro(p.attendance)).reduce((sum, p) => sum + timmar(p.start_time, p.end_time), 0)
-    const eget = veckans.filter((p) => p.activity_type === 'jobsearch_own' && arNarvaro(p.attendance)).reduce((sum, p) => sum + timmar(p.start_time, p.end_time), 0)
+    const { anvisat, eget } = narvaroTimmar(veckans)
     const tom = veckans.length === 0
     return [
       `v. ${v.vecka}`,
@@ -140,15 +135,21 @@ export function manadsAnteckning(s: ManadsPass): string {
   return delar.length ? delar.join('\n') : STRECK
 }
 
+/** KSL21: hos en leverantör är frånvaron fakta, aldrig giltig/ogiltig. */
+function franvaroOrd(text: string, regelverk?: 'kommun' | 'leverantor' | null): string {
+  if (regelverk !== 'leverantor') return text
+  return text.replace('Frånvaro, giltig', 'Frånvaro, anmäld i förväg').replace('Frånvaro, ogiltig', 'Frånvaro, inte anmäld')
+}
+
 /** Passen i månaden, dag för dag: Vecka | Datum | Tid | Aktivitet | Utfall | Intyg | Anteckning | Markerat av | Markerat. */
-export function passRader(sessions: readonly ManadsPass[], ym: string, participantId: string, namn: Readonly<Record<string, string>>): string[][] {
+export function passRader(sessions: readonly ManadsPass[], ym: string, participantId: string, namn: Readonly<Record<string, string>>, regelverk?: 'kommun' | 'leverantor' | null): string[][] {
   const { from, to } = manadGranser(ym)
   return periodensPass(sessions, from, to).map((s) => [
     String(isoVeckonummer(s.date)),
     datumMedVeckodag(s.date),
     `${s.start_time.slice(0, 5)}-${s.end_time.slice(0, 5)}`,
     s.title,
-    paketUtfall(s),
+    franvaroOrd(paketUtfall(s), regelverk),
     intygStatus(s),
     manadsAnteckning(s),
     markeradAv(s, participantId, namn),
@@ -182,13 +183,13 @@ export function manadsunderlagCsv(input: ManadsunderlagInput): string {
     ...veckoRader(input.sessions, input.ym).map(rad),
     '',
     rad(['Vecka', 'Datum', 'Tid', 'Aktivitet', 'Utfall', 'Intyg', 'Anteckning', 'Markerat av', 'Markerat']),
-    ...passRader(input.sessions, input.ym, input.plan.participant_id, input.namn).map(rad),
+    ...passRader(input.sessions, input.ym, input.plan.participant_id, input.namn, input.regelverk).map(rad),
   ].join('\r\n')
 }
 
 export interface ManadsunderlagInput {
   ym: string
-  plan: Pick<ActivityPlan, 'id' | 'participant_id' | 'start_date' | 'end_date' | 'weekly_hours_target' | 'jobsearch_hours_per_week'> & { case_reference?: string | null }
+  plan: Pick<ActivityPlan, 'id' | 'participant_id' | 'start_date' | 'end_date' | 'weekly_hours_target' | 'jobsearch_hours_per_week'> & { case_reference?: string | null; status?: ActivityPlan['status'] }
   participantName: string
   /** Den som tar fram underlaget. */
   framtagetAv: string
@@ -198,6 +199,8 @@ export interface ManadsunderlagInput {
   regelverk?: 'kommun' | 'leverantor' | null
   /** Visa ärendenumret (RK40) — standard: när kolumnen finns. */
   visaArende?: boolean
+  /** AIX12: lägg till faktaredogörelsen efter tabellerna. */
+  medRedogorelse?: boolean
   nu?: Date
 }
 
@@ -270,7 +273,7 @@ export async function generateManadsunderlagPDF(input: ManadsunderlagInput): Pro
     theme: 'grid',
     styles: { fontSize: 9, cellPadding: 0.9 },
     columnStyles: { 0: { cellWidth: 70 }, 1: { cellWidth: 40 } },
-    body: sammanfattningRader(sammanfattaNarvaro(input.sessions, from, to)),
+    body: sammanfattningRader(sammanfattaNarvaro(input.sessions, from, to)).map(([etikett, varde]) => [franvaroOrd(etikett, input.regelverk), varde]),
     margin: { left: marg, right: marg },
     tableWidth: 110,
   })
@@ -293,7 +296,7 @@ export async function generateManadsunderlagPDF(input: ManadsunderlagInput): Pro
   })
   y = doc.lastAutoTable.finalY + 6
 
-  const rader = passRader(input.sessions, input.ym, plan.participant_id, input.namn)
+  const rader = passRader(input.sessions, input.ym, plan.participant_id, input.namn, input.regelverk)
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(12)
   if (y + 20 > hojd - 12) {
@@ -322,6 +325,34 @@ export async function generateManadsunderlagPDF(input: ManadsunderlagInput): Pro
       margin: { left: marg, right: marg },
     })
     y = doc.lastAutoTable.finalY + 6
+  }
+
+  if (input.medRedogorelse) {
+    const plats = (behov: number) => {
+      if (y + behov > hojd - 12) {
+        doc.addPage()
+        y = marg
+      }
+    }
+    plats(20)
+    doc.setFont('helvetica', 'bold')
+    doc.setFontSize(12)
+    doc.text('Faktaredogörelse (tillägg till tabellerna)', marg, y)
+    y += 6
+    for (const m of faktaredogorelse({ ym: input.ym, plan, sessions: input.sessions, regelverk: input.regelverk, nu })) {
+      doc.setFont('helvetica', 'normal')
+      doc.setFontSize(10)
+      const rader = doc.splitTextToSize(m.text, bredd - marg * 2) as string[]
+      plats(rader.length * 4.5 + 5)
+      doc.text(rader, marg, y)
+      y += rader.length * 4.5
+      doc.setFontSize(8)
+      doc.setTextColor(110)
+      doc.text(`Källa: ${m.kalla}`, marg, y)
+      doc.setTextColor(0)
+      y += 5
+    }
+    y += 2
   }
 
   if (y + 14 > hojd - 12) {
@@ -374,6 +405,8 @@ export async function laddaNerManadsunderlag(args: {
   participantName?: string | null
   /** KF3: 'csv' ger samma rader som strukturerad fil. Standard: PDF. */
   format?: 'pdf' | 'csv'
+  /** AIX12: bara PDF. */
+  medRedogorelse?: boolean
 }): Promise<void> {
   const { plan, ym } = args
   const { from, to } = manadGranser(ym)
@@ -406,6 +439,7 @@ export async function laddaNerManadsunderlag(args: {
     sessions,
     namn,
     regelverk: medlemskap ? regelverkForPlan(medlemskap, plan.org_id) : null,
+    medRedogorelse: args.medRedogorelse,
   }
   if (args.format === 'csv') {
     const url = URL.createObjectURL(new Blob([manadsunderlagCsv(indata)], { type: 'text/csv;charset=utf-8' }))

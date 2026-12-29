@@ -63,7 +63,7 @@ describe('resolvePageTitleRule', () => {
     // raden i PAGE_TITLE_RULES, annars ärver den nya sidan varumärkestiteln.
     const routes = [
       '/', '/login', '/register', '/invite/abc', '/privacy', '/terms', '/ai-policy',
-      '/tillganglighet', '/accessibility', '/template-snapshot/modern', '/print/cv',
+      '/tillganglighet', '/accessibility', '/driftstatus', '/template-snapshot/modern', '/print/cv',
       '/profile/shared/kod', '/oversikt', '/oversikt/historik', '/jobb', '/karriar',
       '/resurser', '/min-vardag', '/cv', '/cover-letter', '/interest-guide',
       '/knowledge-base', '/knowledge-base/article/1', '/profile', '/my-consultant',

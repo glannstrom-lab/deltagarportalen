@@ -15,7 +15,7 @@ const mall = require('../../scripts/lib/guide-template.cjs') as {
   renderGuide: (a: unknown, r: unknown[]) => string
   renderTool: (t: unknown, g: unknown[]) => string
 }
-const VERKTYG = (require('../../content/tools.json') as { verktyg: unknown[] }).verktyg
+const VERKTYG = (require('../../content/tools.json') as { verktyg: { slug: string; gastRoute?: string; gastNot?: string }[] }).verktyg
 const B2B = require('../../content/b2b.json') as { sidor: Record<string, unknown>[] }
 const SAKERHET = require('../../content/sakerhet-och-avtal.json') as Record<string, unknown>
 const { startpaket, forhamtningsskript } = require('../../scripts/lib/forhamta.cjs') as {
@@ -32,8 +32,19 @@ const artikel = (over: Record<string, unknown> = {}) => ({
 
 describe('TT3: kontokravet sägs vid knappen', () => {
   it('guide och verktygssida säger det, och lovar inte "direkt"', () => {
-    for (const html of [mall.renderGuide(artikel(), []), mall.renderTool(VERKTYG[0], [])]) {
-      expect(html).toContain('Kräver gratis konto.')
+    const medKonto = VERKTYG.find((v) => !v.gastRoute)
+    const html = mall.renderTool(medKonto, [])
+    expect(html).toContain('Kräver gratis konto.')
+    expect(html).not.toContain('kommer igång direkt')
+  })
+
+  it('verktyg som går att prova utan konto säger var gränsen går, även på guiden', () => {
+    const cv = VERKTYG.find((v) => v.slug === 'cv')!
+    expect(cv.gastRoute).toBe('/prova-cv')
+    for (const html of [mall.renderGuide(artikel({ related_tools: ['/cv'] }), []), mall.renderTool(cv, [])]) {
+      expect(html).toContain(cv.gastNot)
+      expect(html).toContain('#/prova-cv')
+      expect(html).not.toContain('Kräver gratis konto.')
       expect(html).not.toContain('kommer igång direkt')
     }
   })

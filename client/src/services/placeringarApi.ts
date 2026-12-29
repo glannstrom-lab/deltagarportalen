@@ -25,6 +25,7 @@
  * services i filen: policyn är golvet, inte den enda spärren.
  */
 
+import { skrivfel, INGET_ANDRADES } from './skrivfel'
 import { supabase } from '@/lib/supabase'
 import { MILSTOLPE_VECKOR, PERIOD_RIKTVARDE } from '@/components/consultant/placeringLabels'
 
@@ -481,20 +482,22 @@ async function updatePlacering(id: string, updates: Partial<PlaceringInput>): Pr
     .select('*')
     .single()
 
-  if (error) throw error
+  if (error) throw skrivfel(error)
   return data
 }
 
 async function deletePlacering(id: string): Promise<void> {
   const consultantId = await kravInloggadAnvandare()
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('consultant_work_placements')
     .delete()
     .eq('id', id)
     .eq('consultant_id', consultantId)
+    .select('id')
 
   if (error) throw error
+  if (!data?.length) throw new Error(INGET_ANDRADES)
 }
 
 // ============================================================================
@@ -541,20 +544,22 @@ async function updateUppfoljning(
     .select('*')
     .single()
 
-  if (error) throw error
+  if (error) throw skrivfel(error)
   return data
 }
 
 async function deleteUppfoljning(id: string): Promise<void> {
   const consultantId = await kravInloggadAnvandare()
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('consultant_work_placement_followups')
     .delete()
     .eq('id', id)
     .eq('consultant_id', consultantId)
+    .select('id')
 
   if (error) throw error
+  if (!data?.length) throw new Error(INGET_ANDRADES)
 }
 
 // ============================================================================

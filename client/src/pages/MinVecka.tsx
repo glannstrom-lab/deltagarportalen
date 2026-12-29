@@ -18,7 +18,7 @@
  * Platsbandet och rådgivarens hälsning ritas av PageLayout och rörs inte här.
  */
 
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -98,6 +98,20 @@ export default function MinVecka() {
   const dagens = idag()
   const idagsMandag = veckansMandag(dagens)
   const visarDennaVecka = mandag === idagsMandag
+
+  // KC18: vid veckobyte ersätts sidan av laddningsläget och knappen man tryckte
+  // på försvinner. Fokus ges tillbaka när den ritas igen.
+  const fokusEfterByte = useRef<'forra' | 'nasta' | null>(null)
+  const aterfokus = (vilken: 'forra' | 'nasta') => (el: HTMLButtonElement | null) => {
+    if (el && fokusEfterByte.current === vilken) {
+      fokusEfterByte.current = null
+      el.focus()
+    }
+  }
+  const bytVecka = (dagar: number) => {
+    fokusEfterByte.current = dagar < 0 ? 'forra' : 'nasta'
+    setMandag(addDays(mandag, dagar))
+  }
 
   const planQuery = useQuery({
     queryKey: MIN_VECKA_PLAN_KEY,
@@ -418,7 +432,7 @@ export default function MinVecka() {
         {/* 2. Veckan */}
         <section aria-labelledby="min-vecka-remsa" className="space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <Button ton="kvarter" variant="tertiary" size="sm" onClick={() => setMandag(addDays(mandag, -7))} aria-label={t('minVecka.forraVeckan', 'Förra veckan')}
+            <Button ton="kvarter" variant="tertiary" size="sm" ref={aterfokus('forra')} onClick={() => bytVecka(-7)} aria-describedby="min-vecka-remsa" aria-label={t('minVecka.forraVeckan', 'Förra veckan')}
               className="!px-2.5">
               <KvarterIkon namn="tillbaka" size={22} />
             </Button>
@@ -430,7 +444,7 @@ export default function MinVecka() {
                 {kortdatum(mandag)} – {kortdatum(addDays(mandag, 4))}
               </span>
             </h2>
-            <Button ton="kvarter" variant="tertiary" size="sm" onClick={() => setMandag(addDays(mandag, 7))} aria-label={t('minVecka.nastaVeckan', 'Nästa vecka')}
+            <Button ton="kvarter" variant="tertiary" size="sm" ref={aterfokus('nasta')} onClick={() => bytVecka(7)} aria-describedby="min-vecka-remsa" aria-label={t('minVecka.nastaVeckan', 'Nästa vecka')}
               className="!px-2.5">
               <KvarterIkon namn="pil" size={22} />
             </Button>

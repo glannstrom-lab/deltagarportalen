@@ -222,8 +222,10 @@ export function ConfirmDialogProvider({ children }: ConfirmDialogProviderProps) 
                 </button>
                 <button
                   onClick={handleConfirm}
+                  /* Ingen autoFocus: den hann före fokusfällan, som då sparade
+                     den här knappen som "föregående fokus" — efter stängning
+                     hamnade fokus på <body> (KC18, 2026-12-29). */
                   className={cn('flex-1 px-4 py-2.5 font-medium rounded-xl transition-colors', currentVariant.confirmBtn)}
-                  autoFocus
                 >
                   {state.confirmText}
                 </button>

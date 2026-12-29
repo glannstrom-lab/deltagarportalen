@@ -83,6 +83,8 @@ export function Dialogruta({ coachId, repliker, variant = 'kort', vidByte, class
     const st = useSettingsStore.getState()
     if (!st.showCoachWidget) return
     st.toggleCoachWidget()
+    // Knappen försvinner med rutan — utan detta landar fokus på <body> (KC18).
+    document.getElementById('main-content')?.focus({ preventScroll: true })
     showToast.custom({
       type: 'info',
       title: t('radgivare.halsning.hiddenTitle', 'Rådgivarna är dolda'),

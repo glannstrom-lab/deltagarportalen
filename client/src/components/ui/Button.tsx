@@ -35,6 +35,8 @@ const KVARTER_VARIANT: Record<'primary' | 'secondary' | 'tertiary', string> = {
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'tertiary' | 'outline' | 'ghost' | 'danger' | 'default'
+  /** React 19: ref följer med propsen till knappen. */
+  ref?: React.Ref<HTMLButtonElement>
   /** "kvarter" = omtagets knappar (tokens --j-*). Standard: portalens äldre knappar. */
   ton?: 'standard' | 'kvarter'
   size?: 'sm' | 'md' | 'lg' | 'touch' | 'touch-lg'

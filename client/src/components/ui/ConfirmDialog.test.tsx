@@ -141,3 +141,31 @@ describe('ConfirmDialog ovanpå en Dialog', () => {
     expect(onClose).not.toHaveBeenCalled()
   })
 })
+
+/*
+ * KC18 (2026-12-29): `autoFocus` på bekräfta-knappen hann före fokusfällan, som
+ * därför sparade knappen I dialogen som "föregående fokus". Efter Escape hamnade
+ * fokus på <body> (mätt i prod, CV-byggarens "Fyll i med exempeldata").
+ * Mutation: sätt tillbaka autoFocus → faller.
+ */
+describe('ConfirmDialog — fokus efter stängning', () => {
+  it('Escape lämnar tillbaka fokus till knappen som öppnade frågan', async () => {
+    function Sida() {
+      const { confirm } = useConfirmDialog()
+      return <button onClick={() => void confirm({ title: 'Fråga', message: 'a' })}>Öppna</button>
+    }
+    render(
+      <ConfirmDialogProvider>
+        <Sida />
+      </ConfirmDialogProvider>
+    )
+    const knapp = screen.getByRole('button', { name: 'Öppna' })
+    knapp.focus()
+    await act(async () => { fireEvent.click(knapp) })
+    await act(async () => { await new Promise((r) => requestAnimationFrame(() => r(null))) })
+    expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(true)
+    await act(async () => { fireEvent.keyDown(document.activeElement!, { key: 'Escape' }) })
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(document.activeElement).toBe(knapp)
+  })
+})

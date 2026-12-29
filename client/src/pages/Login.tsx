@@ -21,6 +21,7 @@ import { PUBLIC_PAGE_BOTTOM_PADDING } from '@/components/CookieConsent'
  */
 const MALNAMN: Record<string, string> = {
   '/cv': 'nav.cv',
+  '/prova-cv': 'nav.cv',
   '/cover-letter': 'nav.coverLetter',
   '/interview-simulator': 'nav.interviewSimulator',
   '/career': 'nav.career',

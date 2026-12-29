@@ -10,7 +10,7 @@
  * utanför HashRoutern) är kvar som vanliga <a href>.
  */
 import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, within, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import i18n from '@/i18n/config'
 import en from '@/i18n/locales/en.json'
@@ -134,5 +134,22 @@ describe('Landing — engelska', () => {
     expect(fore(org, cta)).toBe(true)
     expect(screen.queryByText('Who are you?')).toBeNull()
     expect(screen.queryByText('Most popular')).toBeNull()
+  })
+})
+
+describe('Landing — tangentbord och landmärken (KC18)', () => {
+  it('den stängda mobilmenyns länkar går inte att tabba till', () => {
+    renderLanding()
+    const knapp = screen.getByRole('button', { expanded: false, name: /meny/i })
+    const panel = document.getElementById(knapp.getAttribute('aria-controls') ?? '')!
+    expect(panel).not.toBeNull()
+    expect(panel.hasAttribute('inert')).toBe(true)
+    fireEvent.click(knapp)
+    expect(panel.hasAttribute('inert')).toBe(false)
+  })
+
+  it('sidan har ett huvudinnehåll-landmärke', () => {
+    renderLanding()
+    expect(screen.getByRole('main')).toBeInTheDocument()
   })
 })

@@ -34,6 +34,8 @@ import { manadGranser } from '@/services/aktivitetslogg'
 import { deltagarEtikett } from './rapportOmfang'
 import { useRapportOmfang } from './useRapportOmfang'
 import { OmfangRad } from './OmfangRad'
+import { FaktaredogorelseVal } from './FaktaredogorelseVal'
+import { useFaktaredogorelse } from './useFaktaredogorelse'
 
 type Lage =
   | { status: 'laddar' }
@@ -139,12 +141,16 @@ export function IvoUnderlagSektion() {
     : []
   const valdManadPlan = planerIManad.find((x) => x.plan.id === manadPlan) ?? null
 
+  // AIX12: texten visas här innan den kan följa med i PDF:en.
+  const [medRedogorelse, setMedRedogorelse] = useState(true)
+  const redogorelse = useFaktaredogorelse(valdManadPlan?.plan ?? null, manad)
+
   const laddaNerManad = async (format: 'pdf' | 'csv' = 'pdf') => {
     if (!valdManadPlan) return
     setManadLaddar(true)
     setManadFel(null)
     try {
-      await laddaNerManadsunderlag({ plan: valdManadPlan.plan, ym: manad, participantName: valdManadPlan.namn, format })
+      await laddaNerManadsunderlag({ plan: valdManadPlan.plan, ym: manad, participantName: valdManadPlan.namn, format, medRedogorelse: format === 'pdf' && medRedogorelse })
     } catch (err) {
       setManadFel(err instanceof Error ? `Månadsunderlaget kunde inte tas fram: ${err.message}` : 'Månadsunderlaget kunde inte tas fram.')
     } finally {
@@ -267,7 +273,7 @@ export function IvoUnderlagSektion() {
                 onChange={(e) => { setManadPlan(e.target.value); setManadFel(null) }}
                 disabled={planerIManad.length === 0}
               />
-              <Button size="sm" variant="outline" onClick={() => void laddaNerManad()} disabled={!valdManadPlan || manadLaddar}>
+              <Button size="sm" variant="outline" onClick={() => void laddaNerManad()} disabled={!valdManadPlan || manadLaddar || (medRedogorelse && !redogorelse.meningar)}>
                 <Download className="w-4 h-4 mr-1.5" aria-hidden="true" />
                 {manadLaddar ? 'Tar fram…' : 'Ladda ner månadsunderlag (PDF)'}
               </Button>
@@ -276,6 +282,9 @@ export function IvoUnderlagSektion() {
                 Som CSV
               </Button>
             </div>
+            {valdManadPlan && (
+              <FaktaredogorelseVal ym={manad} redogorelse={redogorelse} med={medRedogorelse} onMed={setMedRedogorelse} />
+            )}
             {manadFel && <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">{manadFel}</p>}
           </section>
 

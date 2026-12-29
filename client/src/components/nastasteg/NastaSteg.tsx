@@ -31,7 +31,9 @@ export function NastaStegPrick({ aktiv, className }: { aktiv: boolean; className
   const { t } = useTranslation()
   if (!aktiv) return null
   return (
-    <span className={cn('inline-flex shrink-0 items-center', className)} data-testid="nasta-steg-prick">
+    // `relative`: sr-only-texten är absolut placerad och sköt annars ut ur
+    // mobilens flikrad → sidledsscroll vid 375/320 px (KC18, 2026-12-29).
+    <span className={cn('relative inline-flex shrink-0 items-center', className)} data-testid="nasta-steg-prick">
       <span className="nasta-steg-prick" aria-hidden="true" />
       <span className="sr-only">{t('nastaSteg.finnsHar', 'Ditt nästa steg finns här')}</span>
     </span>
